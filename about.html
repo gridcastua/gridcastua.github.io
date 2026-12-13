@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gridcast — про модель</title>
+<meta name="description" content="Як працює прогноз цін РДН Gridcast: дані, модель, оновлення, обмеження.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7l1-8z' fill='%23FFD000'/%3E%3C/svg%3E">
+<style>.prose{max-width:760px;display:flex;flex-direction:column;gap:12px;line-height:1.6}.prose h2{margin-top:14px}.prose li{margin:4px 0}</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="wrap">
+<article class="prose">
+<h1>Про модель</h1>
+<p class="lead">Gridcast — відкритий прогноз погодинних цін ринку «на добу наперед» (РДН) для України, Угорщини, Румунії та Сербії, а також Польщі на дві доби наперед.</p>
+<h2>Коли оновлюється</h2>
+<ul>
+<li>Прогноз на завтра — щоранку до ~09:30 за Києвом, до закриття аукціонів.</li>
+<li>Факт і точність — удень, після публікації результатів аукціонів.</li>
+<li>Години на графіках — CET (час аукціонів у Європі). Для України: Київ = CET + 1.</li>
+</ul>
+<h2>Які дані використовує модель</h2>
+<ul>
+<li>Ціни РДН сусідніх ринків за минулі дні, тип доби і свята.</li>
+<li>Прогноз погоди в місцях розташування вітрових і сонячних станцій — з нього наша оцінка генерації ВЕС і СЕС.</li>
+<li>Прогноз попиту і генерація за даними ENTSO-E, залишковий попит Німеччини.</li>
+<li>Ціни газу TTF і квот CO₂ — собівартість газової генерації.</li>
+<li>Дані про перетини, ремонти станцій та інші відкриті ринкові дані.</li>
+</ul>
+<h2>Як рахується</h2>
+<p>Ансамбль моделей градієнтного бустингу (дерева рішень) для кожного ринку з поправкою на собівартість газової генерації; модель також враховує свої недавні похибки. Кожну зміну перевіряємо на історії з березня 2025 року і беремо, лише якщо вона зменшує похибку.</p>
+<h2>Обмеження</h2>
+<ul>
+<li>Прогноз — орієнтир, а не торгова порада. Ми не відповідаємо за рішення, ухвалені на його основі.</li>
+<li>Різкі стрибки ціни (безвітря, аварії станцій) модель ловить гірше, ніж звичайні дні.</li>
+<li>Для України частина даних закрита, тому прогноз UA менш точний за європейські.</li>
+<li>Різниця цін між ринками на сторінці «Між ринками» — без вартості перетину і зборів.</li>
+</ul>
+<h2>Джерела</h2>
+<p>ENTSO-E Transparency Platform, JAO, АТ «Оператор ринку», HUPX, OPCOM, SEEPEX, TGE, OKTE, AGSI (GIE), open-meteo, НБУ. Біржові ціни належать біржам; ми показуємо їх для порівняння й не вивантажуємо. Наші прогнози можна вивантажити на сторінці «Дані» з посиланням на Gridcast.</p>
+</article>
+</main>
+<div id="ftr"></div>
+<script src="assets/app.js"></script>
+<script>G.shell('about.html');</script>
+</body>
+</html>

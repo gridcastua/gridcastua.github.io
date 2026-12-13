@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gridcast — прогноз цін РДН на завтра</title>
+<meta name="description" content="Погодинний прогноз цін ринку на добу наперед (РДН) для України, Угорщини, Румунії та Сербії: прогноз на завтра, факт, точність.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7l1-8z' fill='%23FFD000'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="hdr"></div>
+<main class="wrap">
+<section style="display:flex;flex-direction:column;gap:14px">
+<span class="pill" id="pill">Завантаження…</span>
+<h1 id="h1">Прогноз цін РДН</h1>
+<p class="lead">Погодинний прогноз цін на добу наперед для України та сусідніх ринків. Години — за центральноєвропейським часом (CET); Київ = CET + 1.</p>
+<div class="row"><div class="seg" id="tabs" role="tablist" aria-label="Ринок"></div><div class="ctl"><div class="seg" id="cur" role="group" aria-label="Валюта" hidden></div><div class="ctl" id="dates"></div></div></div>
+<div class="cards" id="cards"></div>
+<div class="chart">
+<div class="row"><h2 id="ct">Прогноз по годинах</h2><div class="legend" id="leg"></div></div>
+<div class="panel" id="panel"></div>
+<div id="plot"></div><p class="note" id="srcl" style="margin:8px 0 0"></p>
+</div>
+</section>
+<section style="display:flex;flex-direction:column;gap:14px">
+<h2 id="allh">Усі ринки</h2>
+<div class="cards" id="all"></div>
+</section>
+<section class="links">
+<a class="card" href="accuracy.html"><h3>Точність →</h3><span class="sub">Наскільки прогноз помилявся щодня і порівняно з простим «як учора».</span></a>
+<a class="card" href="spreads.html"><h3>Між ринками →</h3><span class="sub">Де дорожче: різниця цін UA, HU, RO, RS по годинах.</span></a>
+<a class="card" href="market.html"><h3>Стан ринку →</h3><span class="sub">Вітер і сонце, газ і CO₂, попит, газосховища.</span></a>
+</section>
+</main>
+<div id="ftr"></div>
+<script src="assets/app.js"></script>
+<script>
+{
+  G.shell('index.html');
+  const Z = ['UA', 'HU', 'RO', 'RS'];
+  const S = { z: 'HU', d: null, cur: 'eur', h: null };
+  let D, days, tm;
+  const $ = id => document.getElementById(id);
+  const kurs = d => (D.days[d] && D.days[d].kurs) || (D.days[G.addDays(d, -1)] || {}).kurs || 49;
+  function series(z, d, kind) {
+    const e = (D.days[d] || {})[z] || {}; let v = e[kind];
+    if (!v) return null;
+    if (z === 'UA') { const k = kurs(d); v = S.cur === 'loc' ? v : v.map(x => x == null ? null : x / k); }
+    return v;
+  }
+  function draw() {
+    const d = S.d, z = S.z, fut = d === tm && !(D.days[d][z] || {}).fa;
+    const fc = series(z, d, 'fc') || Array(24).fill(null);
+    const fd = fut ? G.addDays(d, -1) : d;
+    const faAll = series(z, fd, 'fa') || Array(24).fill(null);
+    const showFa = !fut || S.cmp, fa = showFa ? faAll : Array(24).fill(null);
+    const cu = z === 'UA' && S.cur === 'loc' ? 'грн' : '€';
+    const faLab = fut ? 'Факт ' + G.dShort(fd) : 'Факт';
+    const tk = G.todayKyiv(), rel = d > tk ? 'Завтра · ' : d === tk ? 'Сьогодні · ' : 'Архів · ';
+    $('pill').textContent = rel + G.dWd(d) + ', ' + G.dLong(d);
+    $('pill').className = 'pill' + (d >= tk ? '' : ' arch');
+    const ip = G.imax(fc), im = G.imin(fc), iy = G.imax(faAll);
+    const top3 = fc.map((v, i) => [v, i]).filter(x => x[0] != null).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
+    const t3 = top3.slice().sort((a, b) => a - b).map(i => i + 1);
+    $('h1').textContent = fut ? `Ціни РДН на завтра: пік о ${ip + 1} год` : (d > tk ? 'Завтра, ' : '') + `${G.dLong(d)}: прогноз і факт`;
+    G.seg($('tabs'), Z.map(k => [k, G.NAME[k]]), z, k => { S.z = k; S.h = null; draw(); });
+    $('cur').hidden = z !== 'UA';
+    if (z === 'UA') G.seg($('cur'), [['eur', '€'], ['loc', 'грн']], S.cur, k => { S.cur = k; draw(); });
+    G.dateCtl($('dates'), days, d, x => { S.d = x; S.h = null; draw(); });
+    const err = fc.map((v, i) => v != null && fa[i] != null ? Math.abs(v - fa[i]) : null);
+    const k = cu === 'грн' ? kurs(d) : 1;
+    const chg = fc[ip] != null && faAll[iy] ? (fc[ip] - faAll[iy]) / faAll[iy] * 100 : null;
+    const card = (l, v, s, c, sm) => `<div class="card"><span class="lab">${G.esc(l)}</span><span class="big num" style="${c ? 'color:' + c + ';' : ''}${sm ? 'font-size:clamp(20px,2.4vw,26px);letter-spacing:-1px;word-spacing:-4px' : ''}">${G.esc(v)}</span><span class="sub">${G.esc(s)}</span></div>`;
+    $('cards').innerHTML = card('Пік прогнозу · ' + G.NAME[z], G.fmt(fc[ip]) + ' ' + cu, 'о ' + (ip + 1) + ' год', '#FFD000')
+      + card('Мінімум прогнозу', G.fmt(fc[im]) + ' ' + cu, 'о ' + (im + 1) + ' год')
+      + card(fut ? 'Пік учора · ' + G.dShort(fd) : 'Пік · факт', iy >= 0 ? G.fmt(faAll[iy]) + ' ' + cu : '—', chg == null ? '' : G.pct(chg) + (fut ? ' пік завтра проти ' + G.dShort(fd) : ' пік прогнозу проти факту'))
+      + (fut ? card('Пікові години (3 найдорожчі)', t3.join(', ') + ' год', z === 'UA' ? 'години CET · Київ +1' : 'години CET', null, true)
+             : card('Сума відхилень за добу', err.some(x => x != null) ? G.fmt(G.sum(err)) + ' ' + cu : '—', 'промахів ≥ 50 €: ' + err.filter(x => x != null && x / k >= 50).length + ' год'));
+    $('srcl').textContent = G.src([z]);
+    $('ct').textContent = G.NAME[z] + ': ' + (fut ? 'прогноз на завтра по годинах' : 'прогноз і факт по годинах');
+    $('leg').innerHTML = `<span><i class="sw" style="background:#FFD000"></i>Прогноз${fut ? ' на ' + G.dShort(d) : ''}</span>` + (showFa ? `<span><i class="sw" style="border:2px solid ${G.COL[z]};background:${G.COL[z]}22;box-sizing:border-box"></i>${G.esc(faLab)}</span>` : '')
+      + (fut ? `<button class="btn${S.cmp ? ' on' : ''}" id="cmp" aria-pressed="${!!S.cmp}">${S.cmp ? 'Сховати факт ' + G.dShort(fd) : 'Порівняти з фактом ' + G.dShort(fd)}</button>` : '');
+    if (fut) $('cmp').onclick = () => { S.cmp = !S.cmp; draw(); };
+    const hv = S.h == null ? Math.max(ip, 0) : S.h;
+    const dd = fc[hv] != null && fa[hv] != null ? fc[hv] - fa[hv] : null;
+    G.panel($('panel'), (hv + 1) + ' год' + (z === 'UA' ? ' CET · ' + G.kyivH(hv + 1) + ' год Київ' : ' CET'),
+      !showFa ? [['Прогноз на ' + G.dShort(d), G.fmt(fc[hv]) + ' ' + cu, '#FFD000']] : [['Прогноз', G.fmt(fc[hv]) + ' ' + cu, '#FFD000'], [faLab, G.fmt(fa[hv]) + ' ' + cu, G.COL[z]],
+       ['', dd == null ? '' : G.sgn(dd) + ' ' + cu + ' (' + G.pct(fa[hv] ? dd / fa[hv] * 100 : null) + ')' + (fut ? ' проти ' + G.dShort(fd) : ' прогноз − факт'), dd == null ? null : dd >= 0 ? '#FFD000' : '#4ADE80']],
+      z === 'UA' ? 'Київ = CET + 1' : 'Наведіть на годину');
+    G.bars($('plot'), { labels: fc.map((_, i) => String(i + 1)), sel: hv, onSel: i => { S.h = i; draw(); },
+      series: [{ vals: fc, color: i => i === hv ? '#FFE45C' : '#FFD000' }, { vals: fa, color: G.COL[z], outline: true }] });
+    $('allh').textContent = 'Усі ринки · ' + (fut ? 'завтра' : G.dLong(d));
+    $('all').innerHTML = Z.map(q => { const v = series(q, d, 'fc'); if (!v) return ''; const a = G.imax(v), b = G.imin(v); const c = q === 'UA' && S.cur === 'loc' ? 'грн' : '€';
+      return `<button class="card${q === z ? ' on' : ''}" data-z="${q}"><span style="display:flex;align-items:center;gap:8px;font-weight:700"><i class="sw" style="border-radius:50%;background:${G.COL[q]}"></i>${G.NAME[q]}</span><span class="big num">${G.fmt(v[a])} ${c}</span><span class="sub">пік о ${a + 1} · мін ${G.fmt(v[b])} ${c} о ${b + 1}</span></button>`; }).join('')
+      + (D.d2 && D.d2.PL ? (() => { const v = D.d2.PL, a = G.imax(v); return `<div class="card"><span style="display:flex;align-items:center;gap:8px;font-weight:700"><i class="sw" style="border-radius:50%;background:${G.COL.PL}"></i>Польща · ${G.dShort(D.d2.date)}</span><span class="big num">${G.fmt(v[a])} €</span><span class="sub">пік о ${a + 1} · попередній прогноз на 2 доби</span></div>`; })() : '');
+    $('all').querySelectorAll('button[data-z]').forEach(b => b.onclick = () => { S.z = b.dataset.z; S.h = null; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  G.load('forecast').then(j => {
+    D = j; days = Object.keys(D.days).filter(d => (D.days[d].HU || {}).fc);
+    tm = days[days.length - 1]; S.d = tm; draw();
+  }).catch(e => G.err($('cards'), e));
+}
+</script>
+</body>
+</html>

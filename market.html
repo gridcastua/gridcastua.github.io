@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gridcast — стан ринку</title>
+<meta name="description" content="Що рухає ціни РДН: газ TTF і CO₂, собівартість газової генерації, очікуваний вітер і сонце, попит і газосховища в регіоні.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7l1-8z' fill='%23FFD000'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="hdr"></div>
+<main class="wrap">
+<section style="display:flex;flex-direction:column;gap:14px">
+<h1 id="h1">Стан ринку</h1>
+<p class="lead">Що рухає ціни: паливо, вітер і сонце, попит, запаси газу.</p>
+</section>
+<section style="display:flex;flex-direction:column;gap:14px">
+<h2>Паливо і собівартість</h2>
+<div class="cards" id="fuel"></div>
+<p class="note">Собівартість газової станції — орієнтовно: ККД 50 % плюс CO₂ (2 × TTF + 0,37 × CO₂). Що вище співвідношення вечірнього піку до собівартості, то напруженіша система ввечері; вище 2× — зона ризику стрибка.</p>
+</section>
+<section style="display:flex;flex-direction:column;gap:14px">
+<div class="row"><div><h2 id="rh">Вітер і сонце</h2><p class="note" style="margin:4px 0 0">Наша оцінка за прогнозом погоди в місцях розташування станцій, МВт по годинах CET. Факт — ENTSO-E.</p></div>
+<div class="ctl"><div class="seg" id="rz" role="tablist" aria-label="Країна"></div><button class="btn" id="cmp" aria-pressed="false">Порівняти з фактом</button><div class="ctl" id="dates"></div></div></div>
+<div class="cards" id="rcards"></div>
+<div class="chart"><div class="legend" id="leg"></div><div class="panel" id="panel"></div><div id="plot"></div><p class="note" id="rnote"></p></div>
+</section>
+<section class="split">
+<div style="display:flex;flex-direction:column;gap:14px"><h2>Попит</h2><div class="cards" id="load"></div><p class="note">Прогноз операторів систем (ENTSO-E), сума за добу.</p></div>
+<div style="display:flex;flex-direction:column;gap:14px"><h2>Газосховища</h2><div class="card" id="gst" style="gap:12px"></div></div>
+</section>
+<section style="display:flex;flex-direction:column;gap:14px">
+<div class="row"><div><h2>Атомна генерація</h2><p class="note" style="margin:4px 0 0">Фактичне вироблення АЕС за даними ENTSO-E. Різке падіння — зазвичай зупинка блоку, і ціни в регіоні ростуть.</p></div><div class="seg" id="nz" role="tablist" aria-label="Країна"></div></div>
+<div class="cards" id="ncards"></div>
+<div class="chart"><div class="panel" id="npanel"></div><div id="nplot"></div><p class="note" style="margin:8px 0 0">Останній стовпчик — сьогодні: заповнюється щогодини в міру виходу даних; білий контур — очікуване вироблення за добу (як учора).</p></div>
+<div id="nplan"></div>
+<div class="scroll"><table class="t" id="nev"></table></div>
+</section>
+<section class="split">
+<div class="stub"><b style="color:var(--ink)">Ремонти станцій</b><br>Недоступні енергоблоки регіону за повідомленнями ENTSO-E і REMIT — наступний етап.</div>
+<div class="stub"><b style="color:var(--ink)">Водосховища ГЕС</b><br>Запаси води Румунії, Болгарії, Австрії, Сербії — наступний етап.</div>
+</section>
+</main>
+<div id="ftr"></div>
+<script src="assets/app.js"></script>
+<script>
+{
+  G.shell('market.html');
+  const $ = id => document.getElementById(id);
+  const S = { z: 'DE', d: null, cmp: false, h: null };
+  const NOTE = { DE: 'Сильний вітер у Німеччині тисне на ціни вдень; коли він слабшає ввечері, ціни в регіоні ростуть.', HU: 'В Угорщині взимку майже немає вітрової генерації; сонце — лише в середині дня.', RO: 'Вітер у Румунії часто посилюється ввечері — саме в години піку.', PL: 'Польща — великий вітровий ринок поруч; її вітер впливає на перетоки в регіоні.' };
+  let F, M, rdays;
+  const card = (l, v, s, c) => `<div class="card"><span class="lab">${G.esc(l)}</span><span class="big num" style="${c ? 'color:' + c : ''}">${G.esc(v)}</span><span class="sub">${G.esc(s)}</span></div>`;
+  function fuel() {
+    const fu = (M.fuel || []).slice();
+    const ttf = [...fu].reverse().find(r => r[1] != null), co2 = [...fu].reverse().find(r => r[2] != null);
+    if (!ttf || !co2) { $('fuel').innerHTML = '<div class="stub">Немає даних про паливо.</div>'; return; }
+    const gc = 2 * ttf[1] + 0.37 * co2[2];
+    const days = Object.keys(F.days).filter(d => (F.days[d].HU || {}).fc), tm = days[days.length - 1];
+    const pk = z => { const v = ((F.days[tm] || {})[z] || {}).fc; return v ? Math.max(...v.filter(x => x != null)) : null; };
+    const ps = ['HU', 'RO', 'RS'].map(z => [z, pk(z)]).filter(x => x[1]);
+    const r = ps.length ? Math.max(...ps.map(x => x[1])) / gc : null;
+    $('h1').textContent = r ? `Стан ринку: вечірній пік у ${r.toFixed(1).replace('.', ',')} раза дорожчий за газову генерацію` : 'Стан ринку';
+    $('fuel').innerHTML = card('Газ TTF · закриття ' + G.dShort(ttf[0]), G.fmt(ttf[1], 1) + ' €', 'за МВт·год газу')
+      + card('CO₂ (EUA) · закриття ' + G.dShort(co2[0]), G.fmt(co2[2], 1) + ' €', 'за тонну')
+      + card('Собівартість газової станції', '≈ ' + G.fmt(gc) + ' €', 'за МВт·год електроенергії', '#FFD000')
+      + card('Пік ' + G.dShort(tm) + ' / собівартість', r ? r.toFixed(1).replace('.', ',') + '×' : '—', ps.map(([z, v]) => z + ' ' + G.fmt(v) + ' €').join(' · '), r && r >= 2 ? '#FF7A85' : null);
+  }
+  function res() {
+    const day = (M.res || {})[S.d] || {}, zs = ['DE', 'HU', 'RO', 'PL'].filter(z => day[z]);
+    if (!zs.includes(S.z)) S.z = zs[0];
+    const d = day[S.z]; if (!d) { $('rcards').innerHTML = '<div class="stub">Немає оцінки на цю дату.</div>'; return; }
+    const has = !!(d.wa && d.sa), cmp = S.cmp && has;
+    G.seg($('rz'), zs.map(z => [z, G.NAME[z]]), S.z, k => { S.z = k; S.h = null; res(); });
+    G.dateCtl($('dates'), rdays, S.d, x => { S.d = x; S.h = null; res(); });
+    $('cmp').classList.toggle('on', S.cmp); $('cmp').setAttribute('aria-pressed', S.cmp); $('cmp').onclick = () => { S.cmp = !S.cmp; res(); };
+    const tm = rdays[rdays.length - 1];
+    $('rh').textContent = 'Вітер і сонце · ' + (S.d === tm ? 'завтра, ' : '') + G.dLong(S.d);
+    const s = d.s.map(v => v || 0), w = d.w.map(v => v || 0), sum = a => G.sum(a) / 1000;
+    const pe = (e, a) => a ? G.pct((e - a) / a * 100) : '—';
+    // Похибка по годинах: сума |оцінка − факт| / сума факту — плюс і мінус різних годин не гасять одне одного
+    const ae = (e, a) => { let se = 0, sa = 0; e.forEach((v, i) => { if (a[i] != null) { se += Math.abs(v - a[i]); sa += a[i]; } }); return sa ? (se / sa * 100).toFixed(1).replace('.', ',') + ' %' : '—'; };
+    const he = (e, a) => a == null ? '—' : a > 0 ? G.pct((e - a) / a * 100) : G.sgn(e - a) + ' МВт';
+    const iw = G.imax(w), is = G.imax(s);
+    $('rcards').innerHTML = card('Вітер за добу · оцінка', G.fmt(sum(w), 1) + ' ГВт·год', cmp ? 'факт ' + G.fmt(sum(d.wa), 1) + ' ГВт·год · похибка по годинах ' + ae(w, d.wa) + ' (за добу ' + pe(sum(w), sum(d.wa)) + ')' : 'максимум ' + G.fmt(w[iw]) + ' МВт о ' + (iw + 1) + ' год', '#22D3C5')
+      + card('Сонце за добу · оцінка', G.fmt(sum(s), 1) + ' ГВт·год', cmp ? 'факт ' + G.fmt(sum(d.sa), 1) + ' ГВт·год · похибка по годинах ' + ae(s, d.sa) + ' (за добу ' + pe(sum(s), sum(d.sa)) + ')' : 'максимум ' + G.fmt(s[is]) + ' МВт о ' + (is + 1) + ' год', '#FFD000');
+    $('leg').innerHTML = '<span><i class="sw" style="background:#22D3C5"></i>Вітер</span><span><i class="sw" style="background:#FFD000"></i>Сонце</span>' + (cmp ? '<span><i class="sw" style="border:2px solid #EAF0F7;box-sizing:border-box"></i>Факт (контур' + ($('plot').clientWidth / 96 < 5 ? ', білий' : '') + ')</span>' : '');
+    const tot = s.map((v, i) => v + w[i]), hv = S.h == null ? G.imax(tot) : S.h;
+    G.panel($('panel'), (hv + 1) + ' год CET', cmp ? [['Вітер: оцінка', G.fmt(w[hv]) + ' МВт', '#22D3C5'], ['факт', G.fmt(d.wa[hv]) + ' МВт'], ['похибка', he(w[hv], d.wa[hv])], ['Сонце: оцінка', G.fmt(s[hv]) + ' МВт', '#FFD000'], ['факт', G.fmt(d.sa[hv]) + ' МВт'], ['похибка', he(s[hv], d.sa[hv])]]
+      : [['Вітер', G.fmt(w[hv]) + ' МВт', '#22D3C5'], ['Сонце', G.fmt(s[hv]) + ' МВт', '#FFD000'], ['Разом', G.fmt(tot[hv]) + ' МВт']], 'Наведіть на годину');
+    const ser = [{ vals: s, color: '#FFD000' }];
+    if (cmp) ser.push({ vals: d.sa, color: '#FFD000', outline: true });
+    ser.push({ vals: w, color: '#22D3C5' });
+    if (cmp) ser.push({ vals: d.wa, color: '#22D3C5', outline: true });
+    G.bars($('plot'), { labels: s.map((_, i) => String(i + 1)), sel: hv, onSel: i => { S.h = i; res(); }, series: ser });
+    $('rnote').textContent = S.cmp && !has ? 'Факт за цю добу ще не опубліковано — порівняння з’явиться після публікації ENTSO-E.' : NOTE[S.z] || '';
+  }
+  function load() {
+    const L = M.load || {}, ds = Object.keys(L).sort(), d = ds[ds.length - 1];
+    if (!d) { $('load').innerHTML = '<div class="stub">Немає прогнозу попиту.</div>'; return; }
+    const prev = L[ds[ds.length - 2]] || {};
+    $('load').innerHTML = Object.entries(L[d]).map(([z, v]) => card(G.NAME[z] + ' · ' + G.dShort(d), G.fmt(v) + ' ГВт·год', prev[z] ? 'проти ' + G.dShort(ds[ds.length - 2]) + ': ' + G.pct((v - prev[z]) / prev[z] * 100) : '')).join('');
+  }
+  function gst() {
+    const g = M.gstor; if (!g) { $('gst').innerHTML = 'Немає даних.'; return; }
+    const N = { eu: 'ЄС загалом', PL: 'Польща', RO: 'Румунія', HU: 'Угорщина', AT: 'Австрія', DE: 'Німеччина', SK: 'Словаччина', CZ: 'Чехія', BG: 'Болгарія', IT: 'Італія' };
+    const rows = Object.entries(g.v).filter(([c]) => N[c]).sort((a, b) => a[0] === 'eu' ? -1 : b[0] === 'eu' ? 1 : b[1] - a[1]);
+    const eu = g.v.eu, ep = (g.prev || {}).eu;
+    $('gst').innerHTML = rows.map(([c, v]) => `<div class="hbar"><span class="n" style="${c === 'eu' ? 'font-weight:700' : ''}">${N[c]}</span><span class="tr"><i style="width:${v}%;background:${c === 'eu' ? '#FFD000' : '#22D3C5'}"></i></span><span class="v num">${G.fmt(v, 1)} %</span></div>`).join('')
+      + `<span class="sub">Заповненість на ${G.dShort(g.date)}, AGSI.${eu != null && ep != null ? ' ЄС за добу ' + (eu - ep >= 0 ? '+' : '−') + Math.abs(eu - ep).toFixed(2).replace('.', ',') + ' п. п.' : ''}</span>`;
+  }
+  function npp() {
+    const N = M.npp; if (!N || !Object.keys(N.days || {}).length) { $('ncards').innerHTML = '<div class="stub">Немає даних про АЕС.</div>'; return; }
+    const NN = { HU: 'Угорщина', RO: 'Румунія', BG: 'Болгарія', SK: 'Словаччина' }, zs = Object.keys(N.days);
+    if (!zs.includes(S.nz)) S.nz = zs[0];
+    $('ncards').innerHTML = zs.map(z => { const l = N.last[z] || {}, d = l.p != null ? l.v - l.p : null;
+      return card(NN[z] + ' · зараз', G.fmt(l.v) + ' МВт', (d == null ? '' : 'за добу ' + (d >= 0 ? '+' : '−') + G.fmt(Math.abs(d)) + ' МВт · ') + 'дані на ' + (l.t || '').slice(11) + ' ' + G.dShort((l.t || '').slice(0, 10)), d != null && d <= -300 ? '#FF7A85' : null); }).join('');
+    G.seg($('nz'), zs.map(z => [z, NN[z]]), S.nz, k => { S.nz = k; S.nh = null; npp(); });
+    const D = N.days[S.nz], ds = Object.keys(D).sort(), v = ds.map(d => D[d]), ex = ds.map(() => null);
+    const T = (N.today || {})[S.nz];  // сьогодні: заповнюється в міру виходу даних, контур — очікування (як учора)
+    if (T && T.h > 0 && !D[T.d]) { ds.push(T.d); v.push(T.sum); ex.push(T.exp); }
+    const hv = S.nh == null || S.nh >= ds.length ? ds.length - 1 : S.nh, isT = T && ds[hv] === T.d && !D[T.d];
+    G.panel($('npanel'), G.dShort(ds[hv]) + (isT ? ' · сьогодні' : ''), isT
+      ? [['Вже вироблено', G.fmt(v[hv], 1) + ' ГВт·год', '#B794F6'], ['годин', T.h + ' з 24'], ['Очікується за добу', T.exp != null ? '≈ ' + G.fmt(T.exp, 1) + ' ГВт·год (як учора)' : '—']]
+      : [['Вироблення', G.fmt(v[hv], 1) + ' ГВт·год', '#B794F6'], ['Проти попередньої доби', hv > 0 ? G.pct((v[hv] - v[hv - 1]) / v[hv - 1] * 100) : '—']], 'Наведіть на день');
+    G.bars($('nplot'), { overlay: true, labels: ds.map(d => d.slice(8)), sel: hv, onSel: i => { S.nh = i; npp(); }, series: [{ vals: v, color: (i) => ex[i] != null ? '#B794F680' : '#B794F6' }, { vals: ex, color: '#B794F6', outline: true }] });
+    const P = N.plan || [];
+    $('nplan').innerHTML = '<h3 style="font-size:16px;margin:4px 0 8px">Заплановані зупинки АЕС у регіоні (найближчі 3 тижні)</h3>' + (P.length
+      ? '<div class="scroll"><table class="t"><thead><tr><th scope="col">Країна</th><th scope="col">З (CET)</th><th scope="col">По</th><th scope="col">Недоступно, МВт</th><th scope="col">Тип</th></tr></thead><tbody>'
+        + P.map(([z, a, b, u, t]) => `<tr><th scope="row">${NN[z] || ({ CZ: 'Чехія' })[z] || z}</th><td>${G.dShort(a.slice(0, 10))} ${a.slice(11)}</td><td>${G.dShort(b.slice(0, 10))} ${b.slice(11)}</td><td style="font-weight:700">${G.fmt(u)}</td><td style="${t === 'аварійна' ? 'color:#FF7A85' : ''}">${t}</td></tr>`).join('') + '</tbody></table></div>'
+      : '<p class="note" style="margin:0">Немає оголошених зупинок — генерація, найімовірніше, буде як учора.</p>');
+    $('nev').innerHTML = N.ev && N.ev.length ? '<thead><tr><th scope="col">Коли (CET)</th><th scope="col">Країна</th><th scope="col">Було, МВт</th><th scope="col">Стало, МВт</th><th scope="col">Зміна</th></tr></thead><tbody>'
+      + N.ev.map(([t, z, a, b]) => `<tr><td>${G.dShort(t.slice(0, 10))} ${t.slice(11)}</td><th scope="row">${NN[z] || z}</th><td>${G.fmt(a)}</td><td>${G.fmt(b)}</td><td style="font-weight:700;color:${b < a ? '#FF7A85' : '#4ADE80'}">${b < a ? '−' : '+'}${G.fmt(Math.abs(b - a))}</td></tr>`).join('') + '</tbody>' : '';
+  }
+  Promise.all([G.load('forecast'), G.load('market')]).then(([f, m]) => {
+    F = f; M = m; rdays = Object.keys(M.res || {}).sort(); S.d = rdays[rdays.length - 1];
+    fuel(); if (S.d) res(); load(); gst(); npp();
+  }).catch(e => G.err($('fuel'), e));
+}
+</script>
+</body>
+</html>

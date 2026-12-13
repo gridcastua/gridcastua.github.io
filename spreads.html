@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gridcast — різниця цін між ринками</title>
+<meta name="description" content="Різниця цін РДН між Україною, Угорщиною, Румунією та Сербією по годинах: за прогнозом на завтра і за фактом.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7l1-8z' fill='%23FFD000'/%3E%3C/svg%3E">
+<style>
+.two{height:300px;display:flex;gap:2px}.two .c{flex:1;display:flex;flex-direction:column;cursor:pointer;border-radius:6px}.two .c.on{background:var(--line)}
+.two .u{flex:1;display:flex;align-items:flex-end;border-bottom:1px solid #2A3A55}.two .d{flex:1;display:flex;align-items:flex-start}
+.two i{display:block;width:100%;margin:0 1px}.two .u i{background:var(--acc);border-radius:3px 3px 0 0}.two .d i{background:var(--RO);border-radius:0 0 3px 3px}
+.paircards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+<main class="wrap">
+<section style="display:flex;flex-direction:column;gap:14px">
+<h1>Між ринками</h1>
+<p class="lead">Різниця цін між сусідніми ринками по годинах, €/МВт·год. Без зборів і вартості перетину — орієнтир, де електроенергія дорожча. Години — CET; Київ = CET + 1.</p>
+<div class="row"><div class="seg" id="mode" role="group" aria-label="Дані"></div><div class="ctl" id="dates"></div></div>
+<div class="paircards" id="pairs"></div>
+<div class="chart">
+<div class="row"><h2 id="ct"></h2><div class="legend" id="leg"></div></div>
+<div class="panel" id="panel"></div>
+<div class="plot"><div class="axis" style="height:322px"><span class="num" id="a1"></span><span>0</span><span class="num" id="a2"></span></div><div class="area"><div class="two" id="two"></div><div class="labs" id="labs"></div></div></div><p class="note" id="srcl" style="margin:8px 0 0"></p>
+</div>
+<div class="stub">Ціни добових аукціонів перетинів і різниця цін мінус вартість перетину — наступний етап цієї сторінки.</div>
+</section>
+</main>
+<div id="ftr"></div>
+<script src="assets/app.js"></script>
+<script>
+{
+  G.shell('spreads.html');
+  const P = [['UA', 'HU'], ['UA', 'RO'], ['HU', 'RO'], ['HU', 'RS'], ['RO', 'RS']];
+  const S = { p: 0, d: null, mode: 'fc', h: null };
+  const $ = id => document.getElementById(id);
+  let D, days;
+  const val = (z, d, k) => { const e = (D.days[d] || {})[z]; if (!e || !e[k]) return null; const ku = D.days[d].kurs || 49; return z === 'UA' ? e[k].map(x => x == null ? null : x / ku) : e[k]; };
+  function draw() {
+    const d = S.d, hasFa = P.some(([a, b]) => val(a, d, 'fa') && val(b, d, 'fa'));
+    if (!hasFa) S.mode = 'fc';
+    G.seg($('mode'), hasFa ? [['fc', 'За прогнозом'], ['fa', 'За фактом']] : [['fc', 'За прогнозом']], S.mode, k => { S.mode = k; S.h = null; draw(); });
+    G.dateCtl($('dates'), days, d, x => { S.d = x; S.h = null; draw(); });
+    const sp = P.map(([a, b]) => { const x = val(a, d, S.mode), y = val(b, d, S.mode); return x && y ? x.map((v, i) => v == null || y[i] == null ? null : v - y[i]) : null; });
+    $('pairs').innerHTML = P.map(([a, b], k) => { const s = sp[k]; if (!s) return ''; const i = G.imax(s), pos = s.filter(v => v > 0).length;
+      return `<button class="card${k === S.p ? ' on' : ''}" data-k="${k}"><span style="font-weight:700">${G.NAME[a]} − ${G.NAME[b]}</span><span class="num" style="font-size:22px;font-weight:800">${G.sgn(s[i])} €</span><span class="sub">макс о ${i + 1} год · ${G.NAME[a]} дорожча ${pos} з 24 год</span></button>`; }).join('');
+    $('pairs').querySelectorAll('button').forEach(b => b.onclick = () => { S.p = +b.dataset.k; S.h = null; draw(); });
+    if (!sp[S.p]) S.p = sp.findIndex(x => x);
+    const [a, b] = P[S.p], s = sp[S.p];
+    $('srcl').textContent = S.mode === 'fa' ? G.src([a, b]) : 'Наш прогноз.';
+    $('ct').textContent = `${G.NAME[a]} − ${G.NAME[b]} · ${G.dLong(d)} · ${S.mode === 'fc' ? 'прогноз' : 'факт'}`;
+    $('leg').innerHTML = `<span><i class="sw" style="background:#FFD000"></i>${G.NAME[a]} дорожча</span><span><i class="sw" style="background:#6EA8FE"></i>${G.NAME[b]} дорожча</span>`;
+    const ax = G.niceMax(Math.max(1, ...s.filter(v => v != null).map(Math.abs)));
+    $('a1').textContent = '+' + G.fmt(ax); $('a2').textContent = '−' + G.fmt(ax);
+    const hv = S.h == null ? G.imax(s.map(Math.abs)) : S.h;
+    const x = val(a, d, S.mode), y = val(b, d, S.mode);
+    G.panel($('panel'), (hv + 1) + ' год CET' + (a === 'UA' ? ' · ' + G.kyivH(hv + 1) + ' год Київ' : ''),
+      [['Різниця', G.sgn(s[hv]) + ' €', s[hv] > 0 ? '#FFD000' : '#6EA8FE'], [G.NAME[a], G.fmt(x[hv]) + ' €'], [G.NAME[b], G.fmt(y[hv]) + ' €']], 'Наведіть на годину');
+    $('two').innerHTML = s.map((v, i) => `<div class="c${i === hv ? ' on' : ''}" data-i="${i}" role="button" tabindex="0" aria-label="${i + 1} год"><div class="u"><i style="height:${v > 0 ? (v / ax * 100).toFixed(1) : 0}%"></i></div><div class="d"><i style="height:${v < 0 ? (-v / ax * 100).toFixed(1) : 0}%"></i></div></div>`).join('');
+    $('two').querySelectorAll('.c').forEach(c => { const f = () => { if (S.h !== +c.dataset.i) { S.h = +c.dataset.i; draw(); } }; c.onmouseenter = f; c.onclick = f; });
+    $('labs').innerHTML = s.map((_, i) => `<span class="num">${i + 1}</span>`).join('');
+  }
+  G.load('forecast').then(j => { D = j; days = Object.keys(D.days).filter(d => (D.days[d].HU || {}).fc); S.d = days[days.length - 1]; draw(); }).catch(e => G.err($('pairs'), e));
+}
+</script>
+</body>
+</html>

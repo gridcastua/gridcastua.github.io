@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gridcast — точність прогнозу</title>
+<meta name="description" content="Наскільки точний прогноз цін РДН: щоденні відхилення від факту для України, Угорщини, Румунії й Сербії порівняно з простим прогнозом «як учора».">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7l1-8z' fill='%23FFD000'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="hdr"></div>
+<main class="wrap">
+<section style="display:flex;flex-direction:column;gap:14px">
+<h1>Точність прогнозу</h1>
+<p class="lead">Сума відхилень прогнозу від факту за добу, €/МВт·год. Порівнюємо з простим прогнозом «як учора»: завтра буде так само, як сьогодні. Менше — краще.</p>
+<div class="row"><div class="seg" id="tabs" role="tablist" aria-label="Ринок"></div><div class="seg" id="per" role="group" aria-label="Період"></div></div>
+<div class="cards" id="cards"></div>
+<div class="chart">
+<div class="row"><h2 id="ct">Відхилення по днях</h2><div class="legend" id="leg"></div></div>
+<div class="panel" id="panel"></div>
+<div id="plot"></div><p class="note" id="srcl" style="margin:8px 0 0"></p>
+</div>
+</section>
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 id="th">Остання доба</h2>
+<div class="scroll"><table class="t" id="tab"></table></div>
+</section>
+</main>
+<div id="ftr"></div>
+<script src="assets/app.js"></script>
+<script>
+{
+  G.shell('accuracy.html');
+  const Z = ['HU', 'RO', 'RS', 'UA'];
+  const S = { z: 'HU', per: 15, h: null };
+  const $ = id => document.getElementById(id);
+  let D;
+  function rows(z) {
+    const out = [];
+    for (const d of Object.keys(D.days)) {
+      const e = D.days[d][z] || {}, p = (D.days[G.addDays(d, -1)] || {})[z] || {};
+      if (!e.fc || !e.fa || !p.fa) continue;
+      const k = z === 'UA' ? (D.days[d].kurs || 49) : 1;
+      let m = 0, n = 0, b = 0, c = 0, b30 = 0;
+      for (let i = 0; i < 24; i++) {
+        if (e.fc[i] == null || e.fa[i] == null || p.fa[i] == null) continue;
+        const em = Math.abs(e.fc[i] - e.fa[i]) / k; m += em; n += Math.abs(p.fa[i] - e.fa[i]) / k; c++;
+        if (em >= 50) b++; if (em >= 30) b30++;
+      }
+      if (c >= 20) out.push({ d, m, n, b, b30 });
+    }
+    return out;
+  }
+  function draw() {
+    const z = S.z, all = rows(z), R = S.per ? all.slice(-S.per) : all;
+    G.seg($('tabs'), Z.map(k => [k, G.NAME[k]]), z, k => { S.z = k; S.h = null; draw(); });
+    G.seg($('per'), [['7', '7 діб'], ['15', '15 діб'], ['30', '30 діб'], ['0', 'Усе']], String(S.per), k => { S.per = +k; S.h = null; draw(); });
+    if (!R.length) { $('cards').innerHTML = '<div class="stub">Ще немає даних для порівняння.</div>'; return; }
+    const sm = G.sum(R.map(r => r.m)), sn = G.sum(R.map(r => r.n));
+    const card = (l, v, s, c) => `<div class="card"><span class="lab">${G.esc(l)}</span><span class="big num" style="${c ? 'color:' + c : ''}">${G.esc(v)}</span><span class="sub" style="${s[1] ? 'color:' + s[1] : ''}">${G.esc(s[0])}</span></div>`;
+    const bt = (1 - sm / sn) * 100;
+    $('cards').innerHTML = card('Наш прогноз · ' + R.length + ' діб', G.fmt(sm) + ' €', ['сума відхилень'], '#FFD000')
+      + card('«Як учора» · ' + R.length + ' діб', G.fmt(sn) + ' €', [(bt >= 0 ? 'наш прогноз точніший на ' : 'наш прогноз гірший на ') + Math.abs(bt).toFixed(0) + ' %', bt >= 0 ? '#4ADE80' : '#FF7A85'])
+      + card('Діб, коли ми точніші', R.filter(r => r.m < r.n).length + ' з ' + R.length, ['порівняно з «як учора»'])
+      + card('Годин з промахом ≥ 50 €', String(G.sum(R.map(r => r.b))), ['із ' + R.length * 24 + ' · ≥ 30 €: ' + G.sum(R.map(r => r.b30))]);
+    $('srcl').textContent = G.src([z]);
+    $('ct').textContent = G.NAME[z] + ': відхилення по днях';
+    $('leg').innerHTML = `<span><i class="sw" style="background:${G.COL[z]}"></i>Наш прогноз</span><span><i class="sw" style="background:#2A3A55"></i>«Як учора»</span>`;
+    const hv = S.h == null || S.h >= R.length ? R.length - 1 : S.h, r = R[hv], b = (1 - r.m / r.n) * 100;
+    G.panel($('panel'), G.dShort(r.d), [['Наш прогноз', G.fmt(r.m) + ' €', G.COL[z]], ['«Як учора»', G.fmt(r.n) + ' €'], [b >= 0 ? 'Точніше на' : 'Гірше на', Math.abs(b).toFixed(0) + ' %', b >= 0 ? '#4ADE80' : '#FF7A85'], ['Промахів ≥ 50 €', r.b + ' год']], 'Наведіть на день');
+    G.bars($('plot'), { labels: R.map(x => R.length > 20 ? G.dShort(x.d).slice(0, 2) : G.dShort(x.d)), sel: hv, onSel: i => { S.h = i; draw(); },
+      series: [{ vals: R.map(x => x.m), color: G.COL[z] }, { vals: R.map(x => x.n), color: '#2A3A55' }] });
+    const last = all.length ? all[all.length - 1].d : null;
+    $('th').textContent = last ? 'Остання доба з фактом: ' + G.dLong(last) : 'Остання доба';
+    if (last) $('tab').innerHTML = '<thead><tr><th scope="col">Ринок</th><th scope="col">Наш прогноз, €</th><th scope="col">«Як учора», €</th><th scope="col">Годин ≥ 30 €</th><th scope="col">Годин ≥ 50 €</th></tr></thead><tbody>'
+      + Z.map(q => { const x = rows(q).find(y => y.d === last); return x ? `<tr><th scope="row">${G.NAME[q]}</th><td style="font-weight:700">${G.fmt(x.m)}</td><td style="color:#8A9BB4">${G.fmt(x.n)}</td><td>${x.b30}</td><td>${x.b}</td></tr>` : ''; }).join('') + '</tbody>';
+  }
+  G.load('forecast').then(j => { D = j; draw(); }).catch(e => G.err($('cards'), e));
+}
+</script>
+</body>
+</html>
