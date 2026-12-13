@@ -14,7 +14,7 @@
 .two .u{flex:1;display:flex;align-items:flex-end;border-bottom:1px solid #2A3A55}.two .d{flex:1;display:flex;align-items:flex-start}
 .two i{display:block;width:100%;margin:0 1px}.two .u i{background:#FFD000;border-radius:3px 3px 0 0}.two .d i{background:#6EA8FE;border-radius:0 0 3px 3px}
 .t tr.sel th,.t tr.sel td{background:#16233A}.t tbody tr{cursor:pointer}
-.pos{color:#4ADE80}.neg{color:#FF7A85}.mut{color:#8A9BB4}
+.t td{white-space:nowrap}.pos{color:#4ADE80}.neg{color:#FF7A85}.mut{color:#8A9BB4}
 </style>
 </head>
 <body>
@@ -54,7 +54,7 @@
   const $ = id => document.getElementById(id);
   const ZD = ['UA', 'HU', 'RO', 'RS'], ZT = ['UA', 'HU', 'RO', 'RS', 'PL', 'SK', 'DE'];
   const CFGN = { '1h': '1 год', '2h': '2 год', '4h': '4 год', '2h×2': '2 год, 2 цикли' };
-  const PERN = { H: 'бер–сер 2025', '0': 'вер 2025 – кві 2026', '1': 'тра – жов 2026', R: 'з 30.10.2026' };
+  const PERN = { H: 'бер–сер 2025', '0': 'вер 2025 – кві 2026', '1': 'тра – жов 2026', R: 'з 30.10.2026 (живі прогнози)' };
   const S = { z: 'HU', d: null, h: null, cfg: '2h', per: '1', tz: 'HU', m: null };
   let B, F;
   const eur = (z, d, k) => { const e = ((F.days[d] || {})[z] || {})[k]; if (!e) return null; const ku = F.days[d].kurs; return z === 'UA' ? (ku ? e.map(x => x == null ? null : x / ku) : null) : e; };
@@ -93,7 +93,11 @@
     const T = B.bt; if (!T) { $('tab').innerHTML = ''; return; }
     G.seg($('cfg'), Object.keys(CFGN).map(k => [k, CFGN[k]]), S.cfg, k => { S.cfg = k; tab(); });
     G.seg($('per'), Object.keys(PERN).map(k => [k, PERN[k]]), S.per, k => { S.per = k; tab(); });
-    const rows = ZT.map(z => { const e = ((T.tab[z] || {})[S.cfg] || {})[S.per]; if (!e) return '';
+    const rows = ZT.map(z => { let e = ((T.tab[z] || {})[S.cfg] || {})[S.per]; if (!e) return '';
+      if (S.per === 'R' && S.cfg === B.cfg && ZD.includes(z)) {           // останні доби — живі прогнози (ті, що публікувались зранку)
+        const ds = Object.keys(B.days).filter(d => d >= T.per.R[0] && (B.days[d][z] || {}).real != null && B.days[d][z].ideal != null), rs = ds.map(d => B.days[d][z]);
+        if (ds.length) e = { ...e, n: ds.length, ideal: G.sum(rs.map(r => r.ideal)), fc: G.sum(rs.map(r => r.real)), fc_loss: rs.filter(r => r.real < 0).length };
+      }
       const yr = e.ideal * 365 / e.n, adv = e.fc != null && e.yday != null ? e.fc - e.yday : null;
       return `<tr data-z="${z}" class="${z === S.tz ? 'sel' : ''}"><th scope="row">${G.NAME[z]}</th><td>${e.n}</td><td style="font-weight:700">${G.fmt(e.ideal)}</td><td class="mut">≈ ${G.fmt(yr / 1000)} тис.</td>`
         + `<td style="color:#FFD000;font-weight:700">${e.fc != null ? G.fmt(e.fc) + ' <span class="mut">(' + pc(e.fc, e.ideal) + ')</span>' : '<span class="mut">—</span>'}</td>`
