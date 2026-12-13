@@ -79,7 +79,6 @@
     G.panel($('p3'), (h3 + 1) + ' год CET', [['Наш прогноз', G.fmt(hm[h3]) + ' €', C], ['«Як учора»', G.fmt(hn[h3]) + ' €'], [b3 == null ? '' : b3 >= 0 ? 'Точніше на' : 'Гірше на', b3 == null ? '' : Math.abs(b3).toFixed(0) + ' %', b3 >= 0 ? '#4ADE80' : '#FF7A85']], 'Наведіть на годину');
     G.bars($('plot3'), { labels: hm.map((_, i) => String(i + 1)), sel: h3, onSel: i => { S.h3 = i; detail(z, R); }, series: [{ vals: hm, color: C }, { vals: hn, color: N }] });
     const up = H.filter(x => x[2] > x[3]), dn = H.filter(x => x[2] < x[3]), sm = a => G.sum(a.map(x => Math.abs(x[2] - x[3])));
-    detail(z, R);
     const card = (l, v, s, c) => `<div class="card"><span class="lab">${G.esc(l)}</span><span class="big num" style="${c ? 'color:' + c : ''}">${G.esc(v)}</span><span class="sub">${G.esc(s)}</span></div>`;
     $('dir').innerHTML = card('Прогноз вищий за факт', up.length + ' год', 'сума завищення ' + G.fmt(sm(up)) + ' €', '#FFD000') + card('Прогноз нижчий за факт', dn.length + ' год', 'сума заниження ' + G.fmt(sm(dn)) + ' €', '#6EA8FE');
     const pk = x => x[1] >= 9 && x[1] <= 20, row = (l, A) => { const m = G.sum(A.map(x => Math.abs(x[2] - x[3]))), n = G.sum(A.map(x => Math.abs(x[4] - x[3]))), b = n ? (1 - m / n) * 100 : 0;
@@ -112,6 +111,7 @@
     G.seg($('per'), [['7', '7 діб'], ['15', '15 діб'], ['30', '30 діб'], ['0', 'Усе']], String(S.per), k => { S.per = +k; S.h = S.h2 = S.h3 = null; draw(); });
     if (!R.length) { $('cards').innerHTML = '<div class="stub">Ще немає даних для порівняння.</div>'; return; }
     const sm = G.sum(R.map(r => r.m)), sn = G.sum(R.map(r => r.n));
+    detail(z, R);
     const card = (l, v, s, c) => `<div class="card"><span class="lab">${G.esc(l)}</span><span class="big num" style="${c ? 'color:' + c : ''}">${G.esc(v)}</span><span class="sub" style="${s[1] ? 'color:' + s[1] : ''}">${G.esc(s[0])}</span></div>`;
     const bt = (1 - sm / sn) * 100;
     $('cards').innerHTML = card('Наш прогноз · ' + R.length + ' діб', G.fmt(sm) + ' €', ['сума відхилень'], '#FFD000')
