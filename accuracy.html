@@ -24,6 +24,25 @@
 <div id="plot"></div><p class="note" id="srcl" style="margin:8px 0 0"></p>
 </div>
 </section>
+<section style="display:flex;flex-direction:column;gap:14px">
+<h2>Розподіл промахів</h2>
+<p class="note" style="margin:0">Скільки годин прогноз відхилився від факту на кожну величину, за обраний період.</p>
+<div class="chart"><div class="row"><span></span><div class="legend" id="leg2"></div></div><div class="panel" id="p2"></div><div id="plot2"></div></div>
+</section>
+<section style="display:flex;flex-direction:column;gap:14px">
+<h2>Похибка по годинах доби</h2>
+<p class="note" style="margin:0">Сума відхилень за кожну годину (CET) за період: де модель помиляється найбільше.</p>
+<div class="chart"><div class="row"><span></span><div class="legend" id="leg3"></div></div><div class="panel" id="p3"></div><div id="plot3"></div></div>
+</section>
+<section style="display:flex;flex-direction:column;gap:14px">
+<h2>Напрямок помилки, пік і непік</h2>
+<div class="cards" id="dir"></div>
+<div class="scroll"><table class="t" id="pk"></table></div>
+</section>
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2>Найбільші промахи за період</h2>
+<div class="scroll"><table class="t" id="top"></table></div>
+</section>
 <section style="display:flex;flex-direction:column;gap:12px">
 <h2 id="th">Остання доба</h2>
 <div class="scroll"><table class="t" id="tab"></table></div>
@@ -38,6 +57,39 @@
   const S = { z: 'HU', per: 15, h: null };
   const $ = id => document.getElementById(id);
   let D;
+  function hrs(z, R) {  // усі години періоду: [d, h, fc, fa, naive] у €
+    const out = [];
+    for (const r of R) { const e = D.days[r.d][z], p = D.days[G.addDays(r.d, -1)][z], k = z === 'UA' ? (D.days[r.d].kurs || 49) : 1;
+      for (let i = 0; i < 24; i++) if (e.fc[i] != null && e.fa[i] != null && p.fa[i] != null) out.push([r.d, i + 1, e.fc[i] / k, e.fa[i] / k, p.fa[i] / k]); }
+    return out;
+  }
+  const BK = [[0, 5, 'до 5 €'], [5, 10, '5–10'], [10, 30, '10–30'], [30, 50, '30–50'], [50, 1e9, '50+']];
+  function detail(z, R) {
+    const H = hrs(z, R), C = G.COL[z], N = '#2A3A55';
+    const leg = `<span><i class="sw" style="background:${C}"></i>Наш прогноз</span><span><i class="sw" style="background:${N}"></i>«Як учора»</span>`;
+    $('leg2').innerHTML = leg; $('leg3').innerHTML = leg;
+    const bm = BK.map(([a, b]) => H.filter(x => Math.abs(x[2] - x[3]) >= a && Math.abs(x[2] - x[3]) < b).length);
+    const bn = BK.map(([a, b]) => H.filter(x => Math.abs(x[4] - x[3]) >= a && Math.abs(x[4] - x[3]) < b).length);
+    const h2 = S.h2 == null ? 0 : S.h2;
+    G.panel($('p2'), BK[h2][2] + (h2 ? ' €' : ''), [['Наш прогноз', bm[h2] + ' год', C], ['«Як учора»', bn[h2] + ' год'], ['з', H.length + ' год']], 'Наведіть на стовпчик');
+    G.bars($('plot2'), { labels: BK.map(b => b[2]), sel: h2, onSel: i => { S.h2 = i; detail(z, R); }, series: [{ vals: bm, color: C }, { vals: bn, color: N }] });
+    const hm = Array(24).fill(0), hn = Array(24).fill(0);
+    H.forEach(x => { hm[x[1] - 1] += Math.abs(x[2] - x[3]); hn[x[1] - 1] += Math.abs(x[4] - x[3]); });
+    const h3 = S.h3 == null ? G.imax(hm) : S.h3, b3 = hn[h3] ? (1 - hm[h3] / hn[h3]) * 100 : null;
+    G.panel($('p3'), (h3 + 1) + ' год CET', [['Наш прогноз', G.fmt(hm[h3]) + ' €', C], ['«Як учора»', G.fmt(hn[h3]) + ' €'], [b3 == null ? '' : b3 >= 0 ? 'Точніше на' : 'Гірше на', b3 == null ? '' : Math.abs(b3).toFixed(0) + ' %', b3 >= 0 ? '#4ADE80' : '#FF7A85']], 'Наведіть на годину');
+    G.bars($('plot3'), { labels: hm.map((_, i) => String(i + 1)), sel: h3, onSel: i => { S.h3 = i; detail(z, R); }, series: [{ vals: hm, color: C }, { vals: hn, color: N }] });
+    const up = H.filter(x => x[2] > x[3]), dn = H.filter(x => x[2] < x[3]), sm = a => G.sum(a.map(x => Math.abs(x[2] - x[3])));
+    detail(z, R);
+    const card = (l, v, s, c) => `<div class="card"><span class="lab">${G.esc(l)}</span><span class="big num" style="${c ? 'color:' + c : ''}">${G.esc(v)}</span><span class="sub">${G.esc(s)}</span></div>`;
+    $('dir').innerHTML = card('Прогноз вищий за факт', up.length + ' год', 'сума завищення ' + G.fmt(sm(up)) + ' €', '#FFD000') + card('Прогноз нижчий за факт', dn.length + ' год', 'сума заниження ' + G.fmt(sm(dn)) + ' €', '#6EA8FE');
+    const pk = x => x[1] >= 9 && x[1] <= 20, row = (l, A) => { const m = G.sum(A.map(x => Math.abs(x[2] - x[3]))), n = G.sum(A.map(x => Math.abs(x[4] - x[3]))), b = n ? (1 - m / n) * 100 : 0;
+      return `<tr><th scope="row">${l}</th><td>${A.length}</td><td style="font-weight:700">${G.fmt(m)}</td><td style="color:#8A9BB4">${G.fmt(n)}</td><td style="color:${b >= 0 ? '#4ADE80' : '#FF7A85'}">${b >= 0 ? 'точніше на ' : 'гірше на '}${Math.abs(b).toFixed(0)} %</td><td>${A.filter(x => Math.abs(x[2] - x[3]) >= 50).length}</td></tr>`; };
+    $('pk').innerHTML = '<thead><tr><th scope="col">Години</th><th scope="col">Годин</th><th scope="col">Наш прогноз, €</th><th scope="col">«Як учора», €</th><th scope="col">Порівняння</th><th scope="col">Промахів ≥ 50 €</th></tr></thead><tbody>'
+      + row('Пік (9–20 год CET)', H.filter(pk)) + row('Непік', H.filter(x => !pk(x))) + '</tbody>';
+    const T = H.slice().sort((a, b) => Math.abs(b[2] - b[3]) - Math.abs(a[2] - a[3])).slice(0, 10);
+    $('top').innerHTML = '<thead><tr><th scope="col">Дата</th><th scope="col">Година CET</th><th scope="col">Прогноз, €</th><th scope="col">Факт, €</th><th scope="col">Різниця, €</th></tr></thead><tbody>'
+      + T.map(x => `<tr><td>${G.dShort(x[0])}</td><td>${x[1]}</td><td>${G.fmt(x[2])}</td><td>${G.fmt(x[3])}</td><td style="font-weight:700;color:${x[2] > x[3] ? '#FFD000' : '#6EA8FE'}">${G.sgn(x[2] - x[3])}</td></tr>`).join('') + '</tbody>';
+  }
   function rows(z) {
     const out = [];
     for (const d of Object.keys(D.days)) {
@@ -56,8 +108,8 @@
   }
   function draw() {
     const z = S.z, all = rows(z), R = S.per ? all.slice(-S.per) : all;
-    G.seg($('tabs'), Z.map(k => [k, G.NAME[k]]), z, k => { S.z = k; S.h = null; draw(); });
-    G.seg($('per'), [['7', '7 діб'], ['15', '15 діб'], ['30', '30 діб'], ['0', 'Усе']], String(S.per), k => { S.per = +k; S.h = null; draw(); });
+    G.seg($('tabs'), Z.map(k => [k, G.NAME[k]]), z, k => { S.z = k; S.h = S.h2 = S.h3 = null; draw(); });
+    G.seg($('per'), [['7', '7 діб'], ['15', '15 діб'], ['30', '30 діб'], ['0', 'Усе']], String(S.per), k => { S.per = +k; S.h = S.h2 = S.h3 = null; draw(); });
     if (!R.length) { $('cards').innerHTML = '<div class="stub">Ще немає даних для порівняння.</div>'; return; }
     const sm = G.sum(R.map(r => r.m)), sn = G.sum(R.map(r => r.n));
     const card = (l, v, s, c) => `<div class="card"><span class="lab">${G.esc(l)}</span><span class="big num" style="${c ? 'color:' + c : ''}">${G.esc(v)}</span><span class="sub" style="${s[1] ? 'color:' + s[1] : ''}">${G.esc(s[0])}</span></div>`;
