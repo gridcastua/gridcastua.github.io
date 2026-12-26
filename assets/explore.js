@@ -7,7 +7,7 @@
   const d=node('details','topic'),btn=node('summary','',title)
   el.before(d);d.append(btn,el)
  }
- const page=document.querySelector('nav.menu a.on')?.getAttribute('href')
+ const page=document.querySelector('nav.menu a.on')?.dataset.page
  const units={
   'chart-plot2':'Збіг годин із 4','chart-two':'€/МВт·год · CET','chart-sch':'МВт·год','chart-gplot':'% · за тижнями',
   'chart-plot':'МВт · CET','chart-oplot':'МВт','chart-nplot':'ГВт·год','chart-wplot':'ГВт·год','chart-fplot':'м³/с',
@@ -140,7 +140,7 @@
 ;(()=>{
  const $=id=>document.getElementById(id)
  const main=document.querySelector('main')
- const page=document.querySelector('nav a.on')?.getAttribute('href')
+ const page=document.querySelector('nav a.on')?.dataset.page
  const fold=(el,title,...extra)=>{
   if(!el)return
   const d=document.createElement('details'),s=document.createElement('summary')
