@@ -22,10 +22,13 @@ const G = (() => {
   const sum = a => a.reduce((s, x) => s + (x || 0), 0);
   const imax = a => { let i = -1; a.forEach((v, j) => { if (v != null && (i < 0 || v > a[i])) i = j; }); return i; };
   const imin = a => { let i = -1; a.forEach((v, j) => { if (v != null && (i < 0 || v < a[i])) i = j; }); return i; };
+  /* Адреси без «.html» (26.12): GitHub Pages сам віддає /accuracy з accuracy.html; назва файлу сторінки — у data-page. */
+  const link = u => u === 'index.html' ? './' : u.replace(/\.html$/, '');
   function shell(active) {
+    if (location.hostname === 'gridcast.com.ua' && location.pathname.endsWith('.html')) history.replaceState(null, '', location.pathname.replace(/(index)?\.html$/, '') + location.search + location.hash);
     const h = document.getElementById('hdr'), f = document.getElementById('ftr');
-    if (h) h.innerHTML = `<header class="top"><div class="wrap"><a class="logo" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 34" width="35" height="33" aria-hidden="true"><path fill="none" stroke="#58e1c1" stroke-width="4" d="M31 10V7Q31 4 28 4H12Q5 4 5 11V23Q5 30 12 30H28Q31 30 31 27V17H21V23"/><path fill="#58e1c1" d="M11 17h4v6h-4zM16 11h4v12h-4z"/></svg>gridcast</a>
-      <nav class="menu" aria-label="Розділи">${NAV.map(([u, n]) => `<a href="${u}" class="${u === active ? 'on' : ''}">${n}</a>`).join('')}</nav>
+    if (h) h.innerHTML = `<header class="top"><div class="wrap"><a class="logo" href="./"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 34" width="35" height="33" aria-hidden="true"><path fill="none" stroke="#58e1c1" stroke-width="4" d="M31 10V7Q31 4 28 4H12Q5 4 5 11V23Q5 30 12 30H28Q31 30 31 27V17H21V23"/><path fill="#58e1c1" d="M11 17h4v6h-4zM16 11h4v12h-4z"/></svg>gridcast</a>
+      <nav class="menu" aria-label="Розділи">${NAV.map(([u, n]) => `<a href="${link(u)}" data-page="${u}" class="${u === active ? 'on' : ''}">${n}</a>`).join('')}</nav>
       <div class="upd"><span class="dot"></span><span id="upd">…</span></div><button class="menu-toggle btn" aria-controls="atlas-menu" aria-expanded="false">Меню ☰</button></div></header>`;
     if (h) {
       const nav = h.querySelector('nav'), toggle = h.querySelector('.menu-toggle');
@@ -393,4 +396,13 @@ const G = (() => {
   const SRC = { UA: 'АТ «Оператор ринку»', HU: 'HUPX', RO: 'OPCOM', RS: 'SEEPEX', PL: 'TGE', SK: 'OKTE', DE: 'EPEX SPOT' };
   const src = zs => 'Фактичні ціни — ' + zs.filter(z => SRC[z]).map(z => SRC[z] + ' (' + NAME[z] + ')').join(', ') + '.';
   return { graph,tick,hourLabel,priceChart,priceModes,src, stack, updown, band, lastI, WX, wkName, NAME, COL, esc, fmt, pct, sgn, dLong, dWd, dShort, addDays, sameHour, todayKyiv, kyivH, sum, imax, imin, shell, load, bars, panel, seg, dateCtl, err, niceMax };
+})();
+/* Лічильник відвідувань GoatCounter (без cookies). Рахує лише на живому домені; свої заходи вимкнути в браузері: gridcast.com.ua/#toggle-goatcounter */
+(() => {
+  const CODE = 'gridcast';
+  if (!CODE || location.hostname !== 'gridcast.com.ua') return;
+  window.goatcounter = { path: p => p.split('?')[0].replace(/\.html$/, '').replace(/\/index$/, '/') };
+  const s = document.createElement('script');
+  s.async = true; s.dataset.goatcounter = `https://${CODE}.goatcounter.com/count`; s.src = 'https://gc.zgo.at/count.js';
+  document.head.append(s);
 })();
