@@ -31,7 +31,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r56"></script>
+<script src="assets/app.js?v=r57"></script>
 <script>
 {
   G.shell('spreads.html');
@@ -84,5 +84,5 @@
   Promise.all([G.load('forecast'), G.load('cross').catch(() => ({ days: {} }))]).then(([j, c]) => { D = j; C = c.days || {}; days = Object.keys(D.days).filter(d => (D.days[d].HU || {}).fc); S.d = days[days.length - 1]; draw(); }).catch(e => G.err($('pairs'), e));
 }
 </script>
-<script src="assets/explore.js?v=r56"></script></body>
+<script src="assets/explore.js?v=r57"></script></body>
 </html>
