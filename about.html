@@ -46,7 +46,7 @@
 </details></article>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r56"></script>
+<script src="assets/app.js?v=r57"></script>
 <script>
 G.shell('about.html');
 G.load('supply').then(x => {
@@ -55,5 +55,5 @@ G.load('supply').then(x => {
   document.getElementById('pub').innerHTML = '<h2>Час появи даних у Gridcast</h2><p>За останні три тижні. Першу перевірку виконано о 06:00 CET. На біржі дані могли з’явитися раніше.</p><div class="scroll"><table class="t"><thead><tr><th scope="col">Дані</th><th scope="col">Найраніше</th><th scope="col">Зазвичай</th><th scope="col">Найпізніше</th></tr></thead><tbody>' + P.map(([w, a, m, b]) => `<tr><th scope="row">${G.esc(N(w))}</th><td>${a}</td><td><b>${m}</b></td><td>${b}</td></tr>`).join('') + '</tbody></table></div>';
 }).catch(() => { });
 </script>
-<script src="assets/explore.js?v=r56"></script></body>
+<script src="assets/explore.js?v=r57"></script></body>
 </html>
