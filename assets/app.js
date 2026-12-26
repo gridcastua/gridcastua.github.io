@@ -1,0 +1,396 @@
+/* Gridcast — спільне для всіх сторінок: шапка, дані, формати, графік-стовпчики з вікном при наведенні. */
+const G = (() => {
+  const NAV = [['index.html', 'Прогноз'], ['accuracy.html', 'Точність'], ['spreads.html', 'Між ринками'], ['battery.html', 'Батареї'], ['market.html', 'Стан ринку'], ['supply.html', 'Генерація'], ['data.html', 'Дані'], ['about.html', 'Про модель']];
+  const MON = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+  const WD = ['неділя', 'понеділок', 'вівторок', 'середа', 'четвер', 'пʼятниця', 'субота'];
+  const NAME = { UA: 'Україна', HU: 'Угорщина', RO: 'Румунія', RS: 'Сербія', PL: 'Польща', SK: 'Словаччина', DE: 'Німеччина', AT: 'Австрія', BG: 'Болгарія', CZ: 'Чехія', GR: 'Греція', HR: 'Хорватія', SI: 'Словенія', IT: 'Італія', MD: 'Молдова', BA: 'Боснія і Герцеговина', ME: 'Чорногорія', MK: 'Північна Македонія', LT: 'Литва', SE: 'Швеція', eu: 'ЄС загалом' };
+  const COL = { UA: '#F1F5F9', HU: '#22D3C5', RO: '#6EA8FE', RS: '#B794F6', PL: '#FF8A65', SK: '#FBBF77', DE: '#9AE6B4' };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const fmt = (v, d = 0) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString('uk-UA', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = v => v == null || !isFinite(v) ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1).replace('.', ',') + ' %';
+  const sgn = (v, d = 0) => v == null || isNaN(v) ? '—' : (v >= 0 ? '+' : '−') + fmt(Math.abs(v), d);
+  const pd = x => { const [y, m, d] = x.split('-').map(Number); return { y, m, d, w: new Date(Date.UTC(y, m - 1, d)).getUTCDay() }; };
+  const dLong = x => { const q = pd(x); return q.d + ' ' + MON[q.m - 1]; };
+  const dWd = x => WD[pd(x).w];
+  const dShort = x => { const q = pd(x); return String(q.d).padStart(2, '0') + '.' + String(q.m).padStart(2, '0'); };
+  const addDays = (x, n) => { const q = pd(x); const t = new Date(Date.UTC(q.y, q.m - 1, q.d + n)); return t.toISOString().slice(0, 10); };
+  const todayKyiv = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Budapest'}).format(new Date());
+  const kyivH = h => (h % 24) + 1;
+  /* Ряд попередньої доби за годинником: у добу переводу годинника (23/25 год) і після неї номери годин зсунуті на 1. */
+  const clock = (i, n) => n === 23 && i >= 2 ? i + 1 : n === 25 && i >= 3 ? i - 1 : i;
+  const sameHour = (p, n) => p && Array.from({ length: n }, (_, i) => { const h = clock(i, n); for (let j = 0; j < p.length; j++) if (clock(j, p.length) === h) return p[j]; return null; });
+  const sum = a => a.reduce((s, x) => s + (x || 0), 0);
+  const imax = a => { let i = -1; a.forEach((v, j) => { if (v != null && (i < 0 || v > a[i])) i = j; }); return i; };
+  const imin = a => { let i = -1; a.forEach((v, j) => { if (v != null && (i < 0 || v < a[i])) i = j; }); return i; };
+  function shell(active) {
+    const h = document.getElementById('hdr'), f = document.getElementById('ftr');
+    if (h) h.innerHTML = `<header class="top"><div class="wrap"><a class="logo" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 34" width="35" height="33" aria-hidden="true"><path fill="none" stroke="#58e1c1" stroke-width="4" d="M31 10V7Q31 4 28 4H12Q5 4 5 11V23Q5 30 12 30H28Q31 30 31 27V17H21V23"/><path fill="#58e1c1" d="M11 17h4v6h-4zM16 11h4v12h-4z"/></svg>gridcast</a>
+      <nav class="menu" aria-label="Розділи">${NAV.map(([u, n]) => `<a href="${u}" class="${u === active ? 'on' : ''}">${n}</a>`).join('')}</nav>
+      <div class="upd"><span class="dot"></span><span id="upd">…</span></div><button class="menu-toggle btn" aria-controls="atlas-menu" aria-expanded="false">Меню ☰</button></div></header>`;
+    if (h) {
+      const nav = h.querySelector('nav'), toggle = h.querySelector('.menu-toggle');
+      nav.id = 'atlas-menu';
+      nav.querySelector('.on')?.setAttribute('aria-current','page');
+      const setOpen = open => {
+        nav.classList.toggle('expanded', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.textContent = open ? 'Закрити ×' : 'Меню ☰';
+      };
+      document.addEventListener('pointerdown',e=>{if(nav.classList.contains('expanded')&&!h.contains(e.target))setOpen(false)})
+      toggle.onclick = () => setOpen(!nav.classList.contains('expanded'));
+      document.addEventListener('keydown', e => { if(e.key === 'Escape' && nav.classList.contains('expanded')){setOpen(false); toggle.focus()} });
+    }
+    if (f) f.innerHTML = `<footer><div class="wrap"><span>Прогноз має інформаційний характер і не є торговою чи інвестиційною порадою.</span><span>Дані: ENTSO-E, HUPX, OPCOM, SEEPEX, TGE, OKTE, ОР України, Open-Meteo, AGSI, JAO, НЕК «Укренерго», hydroinfo.hu</span></div></footer>`;
+  }
+  async function load(name) {
+    const r = await fetch('data/' + name + '.json?v=' + Math.floor(Date.now() / 300000));
+    if (!r.ok) throw new Error(name + ': ' + r.status);
+    const j = await r.json();
+    const u = document.getElementById('upd');
+    if (u && j.made && (!u.dataset.made || j.made < u.dataset.made)) { u.dataset.made=j.made; const [d, t] = j.made.split(' '); u.textContent = 'Оновлено ' + dShort(d) + ' о ' + t + ' CET'; }
+    if (!SEEN[name]) { SEEN[name] = j.made; watch(name); }
+    return j;
+  }
+  /* Нові дані: раз на 5 хв перевіряємо файл; якщо змінився — кнопка «Є нові дані» (без примусового перезавантаження). */
+  const SEEN = {};
+  function watch(name) {
+    setInterval(async () => {
+      if (document.hidden || document.getElementById('fresh')) return;
+      try {
+        const j = await (await fetch('data/' + name + '.json?t=' + Date.now())).json();
+        if (j.made && j.made !== SEEN[name]) {
+          const b = document.createElement('button'); b.id = 'fresh'; b.className = 'fresh'; b.textContent = 'Є нові дані — оновити';
+          b.onclick = () => location.reload(); document.body.appendChild(b);
+        }
+      } catch (e) { }
+    }, 300000);
+  }
+  const priceModes=[['3','Бари'],['0','Лінія'],['1','Різниця'],['2','Сходинки']]
+  const mint='#58e1c1', sand='#f4c183', blue='#87bafa'
+  const tick=(i,n=24)=>String(clock(i,n)).padStart(2,'0')+':00'+(n===25&&i===3?'*':'')
+  const hourLabel=(i,n=24)=>tick(i,n)+'–'+tick(i+1,n)
+  const vector=(values,color,name,extra={})=>({vals:values||[],color,name,...extra})
+  const num=v=>Number.isFinite(v)?Number(v).toLocaleString('uk-UA',{maximumFractionDigits:2}):'—'
+  const colorAt=(s,i)=>typeof s.color==='function'?s.color(i):s.color
+  function scaleTicks(min,max,bar){
+    if(bar){min=Math.min(0,min);max=Math.max(0,max)}
+    if(min===max){max+=1;if(!bar)min-=1}
+    const raw=(max-min)/4,k=10**Math.floor(Math.log10(raw))
+    const step=([1,1.5,2,2.5,3,4,5,6,8,10].find(x=>x*k>=raw)||10)*k
+    return [Math.floor(min/step)*step,Math.ceil(max/step)*step,step]
+  }
+  const svgText=(x,y,t,anchor='middle',fill='var(--mut)')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+fill+'" font-size="11">'+esc(t)+'</text>'
+  const line=(x,y,x2,y2,c,w=1,dash='')=>'<path d="M'+x+' '+y+'L'+x2+' '+y2+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>'
+  const dot=(x,y,c,r=4)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="var(--bg)" stroke-width="1.6"/>'
+
+  const preferred={UAH:0,EUR:0}
+  function priceAxis(svg,o,min,max){
+    if(!o.price&&!o.fixedPrice){
+      svg.priceAxis=null
+      return null
+    }
+    const local=svg.id==='canvas'?document.getElementById('ct').textContent.includes('грн'):svg.id==='pr-price'&&document.querySelector('#zs .on')?.dataset.k==='UA'
+    const key=local?'UAH':'EUR',choices=local?[8000,12000,16000,20000]:[250,500,750,1000]
+    svg.setLimit=value=>{preferred[key]=value;paint(svg,svg.config)}
+    if(!preferred[key]&&o.kind==='hourbars'){
+      const other=(o.axisReference||[]).filter(Number.isFinite)
+      const lo=Math.min(min,...other),hi=Math.max(max,...other)
+      const levels=local?[4000,6000,8000,10000,12000,16000,20000,24000]:[100,150,200,250,300,400,500,600,800,1000]
+      const top=levels.find(x=>x>=hi*1.04)||Math.ceil(hi*1.04/1000)*1000
+      const step=top%5===0&&top%4!==0?top/5:top/4
+      const bottom=lo<0?Math.floor(lo/step)*step:0
+      svg.priceAxis={key,choices,limit:0,top,bottom,min,max,unit:local?'грн':'€'}
+      return [bottom,top,step]
+    }
+    if(!preferred[key]){
+      const other=(o.axisReference||[]).filter(Number.isFinite)
+      const lo=Math.min(min,...other),hi=Math.max(max,...other)
+      const steps=local?[1000,1500,2000,2500,3000,4000,5000,6000,8000,10000]:[20,25,30,40,50,60,75,100,125,150,200,250,300,400,500]
+      const pad=(hi-lo)*.08
+      let step=steps.find(x=>(hi-lo+2*pad)<=4*x)||Math.ceil((hi-lo+2*pad)/4)
+      const floor=lo>=0?Math.max(0,lo-pad):lo-pad
+      let bottom=Math.round(((lo+hi)/2-2*step)/step)*step
+      if(lo>=0)bottom=Math.max(0,bottom)
+      bottom=Math.min(bottom,Math.floor(floor/step)*step)
+      const top=Math.max(bottom+4*step,Math.ceil((hi+pad)/step)*step)
+      svg.priceAxis={key,choices,limit:0,top,bottom,min,max,unit:local?'грн':'€'}
+      return [bottom,top,step]
+    }
+    const limit=preferred[key],top=choices.find(v=>v>=max&&v>=limit)||Math.ceil(max/choices.at(-1))*choices.at(-1)
+    const step=top===250?50:top===750?150:top===1000?200:top===500?100:top/4
+    const bottom=min<0?Math.floor(min/step)*step:0
+    svg.priceAxis={key,choices,limit,top,bottom,min,max,unit:local?'грн':'€'}
+    svg.setLimit=value=>{preferred[key]=value;paint(svg,svg.config)}
+    return [bottom,top,step]
+  }
+  function paint(svg,o){
+    const rhythm=(!o.price||o.kind==='line'||o.kind==='hourbars')&&svg.id!=='chart-sch'
+    svg.style.minHeight=rhythm?'220px':''
+    const w=svg.clientWidth,H=svg.clientHeight
+    if(!w||!H)return
+    const {labels,series,band,kind}=o,n=labels.length,bar=['columns','stack','balance'].includes(kind)
+    const values=series.flatMap(s=>s.vals).concat(band?.lo||[],band?.hi||[]).filter(Number.isFinite)
+    if(!n||!values.length){svg.priceAxis=null;svg.innerHTML=svgText(w/2,H/2,'Немає значень за цей період');return}
+    if(kind==='stack')values.push(...labels.map((_,i)=>sum(series.map(s=>s.vals[i]))))
+    const i=Math.max(0,Math.min(n-1,o.sel??0)),L=54,R=w-16,B=H-(rhythm?85:27),T=29,dx=(R-L)/n
+    const [low,high,step]=priceAxis(svg,o,Math.min(...values),Math.max(...values))||scaleTicks(Math.min(...values),Math.max(...values),bar)
+    const X=j=>L+dx*(j+.5),Y=v=>B-(v-low)/(high-low)*(B-T)
+    const point=x=>Math.round(x*10)/10
+    let g=''
+    const mix=svg.id==='chart-plot'&&series[0].name==='Вітер'
+    const parts=mix?series.slice(0,2):series
+    const total=kind==='stack'||mix?labels.map((_,j)=>parts.every(s=>Number.isFinite(s.vals[j]))?sum(parts.map(s=>s.vals[j])):null):series[0].vals
+    const spread=svg.id==='chart-dataset'&&series.length>1
+    const valid=total.filter(Number.isFinite),mean=valid.length?sum(valid)/valid.length:0
+    const rel=o.price&&series.length===2
+    const delta=total.map((v,k)=>{if(spread){const a=series.map(s=>s.vals[k]);return a.every(Number.isFinite)?Math.max(...a)-Math.min(...a):null}let ref=rel?series[1].vals[k]:kind==='balance'?total[k-1]:mean;return Number.isFinite(v)&&Number.isFinite(ref)?v-ref:null})
+    const shade=v=>v>=0?'#58e1c1':'#9bbaff'
+    for(let j=low;j<=high+step*.001;j+=step){
+      let y=Y(j)
+      g+=line(L,y,R,y,Math.abs(j)<.0001?'#537479':'#294347',1,Math.abs(j)<.0001?'':'2 3')
+      g+=svgText(L-8,y+4,num(Math.abs(j)<.0001?0:j),'end')
+    }
+    let end=-100
+    const times=o.hours&&n>=23&&n<=25
+    for(let j=0;j<n;j++){
+      const t=labels[j]
+      if(!t||times&&j%(w<460?6:w<680?4:w<1150?3:w<1530?2:1)!==0)continue
+      const half=Math.max(12,String(t).length*3.45)
+      const x=Math.max(L,Math.min(w-half-2,X(j)))
+      if(x-half<end+13)continue
+      g+=svgText(x,H-7,t);end=x+half
+    }
+    const path=(arr,stairs=false)=>{
+      let p=''
+      arr.forEach((v,j)=>{
+        if(!Number.isFinite(v))return
+        const first=!j||!Number.isFinite(arr[j-1])
+        p+=stairs?((first?'M'+point(L+j*dx)+' ':'V')+point(Y(v))+'H'+point(L+(j+1)*dx)):((first?'M':'L')+point(X(j))+' '+point(Y(v)))
+      })
+      return p
+    }
+    if(band?.lo&&band?.hi){
+      let run=[]
+      for(let j=0;j<=n;j++){
+        if(j<n&&Number.isFinite(band.lo[j])&&Number.isFinite(band.hi[j]))run.push(j)
+        else if(run.length){
+          const pts=run.map(k=>X(k)+','+Y(band.hi[k])).concat(run.reverse().map(k=>X(k)+','+Y(band.lo[k])))
+          g+='<polygon points="'+pts.join(' ')+'" fill="#839bac" opacity=".17"/>';run=[]
+        }
+      }
+    }
+    const guide=X(i)
+    if(rhythm){
+     const zero=B+44,amp=Math.max(.001,...delta.filter(Number.isFinite).map(Math.abs))
+     let caption=spread?'Максимум − мінімум':rel?'Прогноз − '+series[1].name.toLowerCase():kind==='balance'?(o.hours?'Зміна за годину':'Зміна за добу'):(kind==='stack'||mix?'Сума':o.price?'Прогноз':series.length>1?series[0].name:'Значення')+' − середнє'
+     caption=caption.replace(/^ · /,'').slice(0,w<480?26:60)
+     g+=svgText(L,B+20,caption,'start')+svgText(R,B+20,delta[i]==null?'—':sgn(delta[i],1),'end',shade(delta[i]))
+     g+=line(L,zero,R,zero,'#48636a')
+     delta.forEach((v,j)=>{if(v!=null)g+=line(X(j),zero,X(j),zero-17*v/amp,shade(v),Math.max(.65,Math.min(14,dx*.72)))})
+     g+=line(guide,B+25,guide,zero+18,'#ffffff',1,'2 3')
+    }
+
+    if(bar)g+='<rect x="'+(guide-dx/2)+'" y="'+T+'" width="'+dx+'" height="'+(B-T)+'" fill="'+mint+'" opacity=".085"/>'
+    if(bar){
+      const count=o.overlay?1:Math.max(1,series.filter(s=>!s.outline).length)
+      labels.forEach((_,j)=>{
+        let base=0,idx=-1
+        series.forEach(s=>{
+          if(!s.outline)idx++
+          const val=s.vals[j]
+          if(!Number.isFinite(val)||val===0)return
+          const c=colorAt(s,j),stack=kind==='stack',solo=stack||o.overlay
+          const cw=dx*.79/(solo?1:count),bw=Math.max(.5,cw*(s.outline?.98:.89)),x=X(j)+(solo?0:(idx-(count-1)*.5)*cw)-bw/2
+          const y0=Y(base),y1=Y(base+val)
+          g+='<rect x="'+x+'" y="'+Math.min(y0,y1)+'" width="'+bw+'" height="'+Math.abs(y0-y1)+'" rx="'+(stack?0:Math.min(2,bw/4))+'" fill="'+(s.outline?'none':c)+'" stroke="'+(s.outline?c:'none')+'" stroke-width="1.5" opacity="'+(i===j||s.outline?1:.78)+'"/>'
+          if(stack)base+=val
+        })
+      })
+    }else if(kind==='hourbars'){
+      const bw=Math.max(2,dx*.72)
+      labels.forEach((_,j)=>{
+        const v=series[0].vals[j],actual=series[1]?.vals[j],x=X(j)
+        if(Number.isFinite(v)){
+         const y=Y(v),base=Y(0)
+         g+='<rect x="'+(x-bw/2)+'" y="'+Math.min(base,y)+'" width="'+bw+'" height="'+Math.abs(base-y)+'" fill="'+mint+'" fill-opacity="'+(j===i?.87:.38)+'" rx="1.4"/>'
+         g+=line(x-bw/2,y,x+bw/2,y,mint,2)
+        }
+        if(Number.isFinite(actual)){
+         g+=line(x-dx*.43,Y(actual),x+dx*.43,Y(actual),'#0b1d21',4)
+         g+=line(x-dx*.43,Y(actual),x+dx*.43,Y(actual),sand,2.3)
+        }
+      })
+    }else if(kind==='difference'){
+      const [a,b]=series
+      labels.forEach((_,j)=>{
+        const f=a.vals[j],v=b?.vals[j],x=X(j)
+        if(Number.isFinite(f)&&Number.isFinite(v))g+=line(x,Y(f),x,Y(v),'#69858a',Math.min(4,dx*.25))
+        if(Number.isFinite(v))g+=dot(x,Y(v),sand,Math.min(4,dx*.34))
+        if(Number.isFinite(f))g+=line(x-dx*.32,Y(f),x+dx*.32,Y(f),mint,3)
+      })
+    }else{
+      series.forEach((s,k)=>{
+        const stairs=kind==='step',p=path(s.vals,stairs),c=colorAt(s,i)
+        if(!rhythm&&!k&&o.price&&s.vals.every(Number.isFinite)){
+          const id=svg.id+'-shade'
+          g+='<defs><linearGradient id="'+id+'" x2="0%" y2="100%"><stop stop-color="'+c+'" stop-opacity=".13"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient></defs><path d="'+p+'V'+B+'H'+(stairs?L:X(0))+'Z" fill="url(#'+id+')"/>'
+        }
+        g+='<path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="'+(s.dashed?1.7:n>150?1.6:2.3)+'" stroke-dasharray="'+(s.dashed?'5 4':'')+'" stroke-linejoin="round"/>'
+        if(!stairs)s.vals.forEach((v,j)=>{if(Number.isFinite(v)&&!Number.isFinite(s.vals[j-1])&&!Number.isFinite(s.vals[j+1]))g+=dot(X(j),Y(v),c,3)})
+      })
+    }
+    g+=line(guide,22,guide,B,bar?'#87afa9':mint,1,'3 3')
+    if(!bar&&kind!=='hourbars')series.slice().reverse().forEach(s=>{if(Number.isFinite(s.vals[i]))g+=dot(guide,Y(s.vals[i]),colorAt(s,i),4.6)})
+    const cap=String(o.full?.[i]||labels[i]||i+1),width=Math.min(w-8,cap.length*7+18),cx=Math.max(width/2+2,Math.min(w-width/2-2,guide))
+    g+='<rect x="'+(cx-width/2)+'" y="0" rx="3" width="'+width+'" height="20" fill="#1e4547"/>'+svgText(cx,14,cap,'middle','#cefff2')
+    svg.innerHTML=g
+    svg.setAttribute('aria-valuetext',cap+' '+series.map(s=>s.name+' '+num(s.vals[i])).join(', '))
+  }
+  function inspect(svg,o){
+    svg.config=o
+    const n=o.labels.length
+    const index=Math.max(0,Math.min(n-1,o.sel??0))
+    svg.setAttribute('aria-valuenow',index)
+    svg.setAttribute('aria-valuemax',Math.max(0,n-1))
+    svg.setAttribute('aria-label',o.title||'Графік')
+    if(!svg.ready){
+      svg.ready=true
+      svg.classList.add('atlas-graph')
+      svg.setAttribute('tabindex','0')
+      svg.setAttribute('role','slider')
+      svg.setAttribute('aria-valuemin','0')
+      const move=j=>{
+        const v=svg.config,k=Math.max(0,Math.min(v.labels.length-1,j))
+        if(v.labels.length&&k!==v.sel)v.onSel(k)
+      }
+      const freeze=state=>{
+        svg.classList.toggle('held',state)
+        if(svg.releaseButton)svg.releaseButton.hidden=!state
+      }
+      svg.releasePoint=()=>freeze(false)
+      svg.onpointerdown=svg.onpointermove=e=>{
+        if(e.pointerType==='touch'&&e.type==='pointerdown')freeze(false)
+        if(e.type==='pointermove'&&svg.classList.contains('held'))return
+        if(e.type==='pointerdown'&&e.pointerType==='mouse'&&e.button===0)freeze(!svg.classList.contains('held'))
+        const r=svg.getBoundingClientRect()
+        move(Math.floor((e.clientX-r.left-54)*svg.config.labels.length/(r.width-70)))
+      }
+      svg.onkeydown=e=>{
+        if(e.key==='Escape')freeze(false)
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();freeze(!svg.classList.contains('held'));return}
+        const i=svg.config.sel||0
+        const j={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:svg.config.labels.length-1}[e.key]
+        if(j!=null){e.preventDefault();move(j)}
+      }
+      new ResizeObserver(()=>{if(svg.isConnected)paint(svg,svg.config)}).observe(svg)
+    }
+    paint(svg,o)
+  }
+  function graph(el,o){
+    let svg=el.querySelector('svg.atlas-graph')
+    if(!svg){
+      el.innerHTML='<svg class="atlas-graph" id="chart-'+el.id+'"></svg>'
+      svg=el.firstChild
+    }
+    inspect(svg,o)
+  }
+  function bars(el,o){graph(el,{kind:'columns',...o})}
+  function stack(el,o){graph(el,{kind:'stack',...o})}
+  function updown(el,o){
+   const series=[vector(o.vals,i=>o.vals[i]>=0?o.up:o.down,o.title)]
+   if(o.ref)series.push(vector(o.ref,'#eaf0f7','Еталон',{outline:true}))
+   graph(el,{...o,kind:'balance',overlay:true,series})
+  }
+  function band(el,o){
+   if(o.zero===false)return pricePanel(el,o)
+   const q=o.q,series=[vector(q.cur,mint,o.name||'Цей рік')]
+   if(q.prev)series.push(vector(q.prev,'#a7b6bf',o.previous||'Торік',{dashed:true}))
+   graph(el,{...o,labels:o.x,full:o.full||o.x.map((_,i)=>wkName(i)),series,band:q,kind:'line'})
+  }
+  function priceChart(plot,a,b,show,h,mode,labels,onSel){
+   const series=[vector(a,mint,'Прогноз')]
+   if(show)series.push(vector(b,sand,plot.dataset.actual||'Факт',{dashed:true}))
+   plot.dataset.mode=mode;inspect(plot,{series,labels,sel:h,onSel,price:true,axisReference:b,hours:true,title:'Погодинні ціни',kind:['line','difference','step','hourbars'][mode]})
+  }
+
+  function pricePanel(el,o){
+   if(!el.querySelector('svg.price-svg')){
+    el.innerHTML='<div class="seg price-switch" role="group" aria-label="Тип графіка"></div><svg class="price-svg" id="'+el.id+'-price" role="img" aria-label="Погодинні ціни"></svg><input class="price-hour" type="range" min="0" aria-label="Година">'
+    const svg=el.querySelector('svg')
+    el.querySelector('input').oninput=e=>el.priceState.onSel(+e.target.value)
+    
+    
+    
+   }
+   el.priceState=o
+   const n=o.x.length,svg=el.querySelector('svg'),range=el.querySelector('input'),other=o.q.prev||Array(n).fill(null),show=other.some(Number.isFinite)
+   range.max=n-1;range.value=o.sel
+   el.mode??=3; if(!show&&el.mode===1)el.mode=0
+   el.repaint=()=>priceChart(svg,o.q.cur,other,show,o.sel,el.mode||0,o.x.map((_,i)=>tick(i,n)),o.onSel)
+   const modes=el.querySelector('.price-switch')
+   if(!modes.children.length){
+    seg(modes,priceModes,'3',k=>{
+     el.mode=+k
+     update()
+     el.repaint()
+    })
+   }
+   function update(){
+    for(const button of modes.children){
+      const on=+button.dataset.k===(el.mode||0)
+      button.classList.toggle('on',on)
+      button.setAttribute('aria-selected',on)
+      button.disabled=button.dataset.k==='1'&&!el.priceState.q.prev?.some(Number.isFinite)
+    }
+   }
+   update();el.repaint()
+  }
+  const lastI = a => { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return i; return -1; };
+  const WX = Array.from({ length: 52 }, (_, i) => { const t = new Date(Date.UTC(2026, 0, 1 + i * 7)), p = new Date(Date.UTC(2026, 0, 1 + (i - 1) * 7)); return i === 0 || t.getUTCMonth() !== p.getUTCMonth() ? ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'][t.getUTCMonth()] : ''; });
+  const wkName = i => { const t = new Date(Date.UTC(2026, 0, 1 + i * 7)); return t.getUTCDate() + ' ' + MON[t.getUTCMonth()]; };
+  function niceMax(v) { if (!(v > 0)) return 1; v *= 1.05; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; }
+  function panel(el, t, items, hint) {
+    el.innerHTML = `<span class="t num">${esc(t)}</span>` + items.map(([l, v, c]) => `<span class="it">${esc(l)} <b class="num" style="${c ? 'color:' + c : ''}">${esc(v)}</b></span>`).join('') + (hint ? `<span class="hint">${esc(hint)}</span>` : '');
+  }
+  function seg(el, opts, cur, on) {
+    el.innerHTML = opts.map(([k, n]) => `<button data-k="${esc(k)}" class="${k === cur ? 'on' : ''}" role="tab" aria-selected="${k === cur}">${esc(n)}</button>`).join('');
+    el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      const refocus=b===document.activeElement && b.matches(':focus-visible')
+      on(b.dataset.k)
+      if(refocus&&!b.isConnected)el.querySelector('.on')?.focus({preventScroll:true})
+    }));
+  }
+  function dateCtl(el, dates, cur, on, tmLabel) {
+    const last = dates[dates.length - 1];
+    el.innerHTML = `<button class="btn" data-a="p" aria-label="Попередня доба">‹</button><input type="date" aria-label="Дата" min="${dates[0]}" max="${last}" value="${cur}"><button class="btn" data-a="n" aria-label="Наступна доба">›</button><button class="btn ghost" data-a="t">${esc(tmLabel || 'Остання дата')}</button>`;
+    const i = dates.indexOf(cur), go = d => {
+      if(!dates.includes(d))return
+      const focus=el.contains(document.activeElement)?document.activeElement:null
+      on(d)
+      if(focus&&!focus.isConnected){
+       const b=focus.dataset.a && el.querySelector('[data-a="'+focus.dataset.a+'"]')
+       ;(b&&!b.disabled?b:el.querySelector('input'))?.focus({preventScroll:true})
+      }
+    }
+    el.querySelector('[data-a=p]').disabled=i<=0
+    el.querySelector('[data-a=n]').disabled=i<0||i>=dates.length-1
+    el.querySelector('[data-a=t]').disabled=cur===last
+    el.querySelector('[data-a=p]').onclick = () => go(dates[i - 1]);
+    el.querySelector('[data-a=n]').onclick = () => go(dates[i + 1]);
+    el.querySelector('[data-a=t]').onclick = () => go(last);
+    el.querySelector('input').onchange = e => { const input=e.target,d=input.value
+      if(!dates.includes(d)){
+        input.value=cur
+        input.setCustomValidity('На цю дату немає даних. Виберіть іншу добу.')
+        input.reportValidity()
+        input.oninput=()=>input.setCustomValidity('')
+        input.onblur=()=>input.setCustomValidity('')
+        return
+      }
+      input.setCustomValidity('');go(d); };
+  }
+  function err(el, e) { el.innerHTML = `<div class="stub">Дані тимчасово недоступні. Спробуйте оновити сторінку пізніше.</div>`; console.error(e); }
+  const SRC = { UA: 'АТ «Оператор ринку»', HU: 'HUPX', RO: 'OPCOM', RS: 'SEEPEX', PL: 'TGE', SK: 'OKTE', DE: 'EPEX SPOT' };
+  const src = zs => 'Фактичні ціни — ' + zs.filter(z => SRC[z]).map(z => SRC[z] + ' (' + NAME[z] + ')').join(', ') + '.';
+  return { graph,tick,hourLabel,priceChart,priceModes,src, stack, updown, band, lastI, WX, wkName, NAME, COL, esc, fmt, pct, sgn, dLong, dWd, dShort, addDays, sameHour, todayKyiv, kyivH, sum, imax, imin, shell, load, bars, panel, seg, dateCtl, err, niceMax };
+})();

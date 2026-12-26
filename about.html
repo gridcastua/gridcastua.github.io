@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gridcast — про модель</title>
+<meta name="description" content="Як працює прогноз цін РДН Gridcast: дані, модель, оновлення, обмеження.">
+
+
+<link rel="stylesheet" href="assets/font.css?v=r56"><link rel="stylesheet" href="assets/app.css?v=r56"><link rel="stylesheet" href="assets/atlas.css?v=r56">
+<link rel="icon" href="assets/signal.svg?v=r56">
+<style>.prose{max-width:760px;display:flex;flex-direction:column;gap:12px;line-height:1.6}.prose h2{margin-top:14px}.prose li{margin:4px 0}</style>
+<link rel="stylesheet" href="assets/edition.css?v=r56"><link rel="stylesheet" href="assets/charts.css?v=r56"></head>
+<body>
+<div id="hdr"></div>
+<main class="wrap">
+<article class="prose">
+<h1>Про модель</h1>
+<p class="lead">Gridcast — відкритий прогноз погодинних цін ринку «на добу наперед» (РДН) для України, Угорщини, Румунії та Сербії, а також Польщі на дві доби наперед.</p>
+<details class="topic" open><summary>Графік публікацій і часові пояси</summary>
+<ul>
+<li>Прогноз на завтра — щоранку орієнтовно до 09:30 за Києвом, до закриття аукціонів.</li>
+<li>Факт і точність — удень, після публікації результатів аукціонів.</li>
+<li>Часовий пояс вказано біля графіка. Для України на головній і в розкладі батареї використано час Києва. У міждержавних порівняннях — центральноєвропейський час.</li>
+</ul>
+<div id="pub"></div>
+</details><details class="topic" ><summary>Вхідні дані</summary>
+<ul>
+<li>Ціни РДН сусідніх ринків за минулі дні, тип доби і свята.</li>
+<li>Прогноз погоди в місцях розташування вітрових і сонячних станцій — з нього наша оцінка генерації ВЕС і СЕС.</li>
+<li>Прогноз попиту і генерація за даними ENTSO-E, залишковий попит Німеччини.</li>
+<li>Ціни газу TTF і квот CO₂ — собівартість газової генерації.</li>
+<li>Дані про перетини, ремонти станцій та інші відкриті ринкові дані.</li>
+</ul>
+</details><details class="topic" ><summary>Метод прогнозування</summary>
+<p>Ансамбль моделей градієнтного бустингу (дерева рішень) для кожного ринку з поправкою на собівартість газової генерації; модель також враховує свої недавні похибки. Кожну зміну перевіряємо на історії з березня 2025 року і беремо, лише якщо вона зменшує похибку.</p>
+</details><details class="topic" ><summary>Обмеження</summary>
+<ul>
+<li>Прогноз — орієнтир, а не торгова порада. Ми не відповідаємо за рішення, ухвалені на його основі.</li>
+<li>Під час аварій на станціях або різкого падіння вітрової генерації похибка прогнозу може зрости.</li>
+<li>Для України частина даних закрита, тому прогноз UA менш точний за європейські.</li>
+<li>Різниця цін між ринками на сторінці «Між ринками» — без зборів, тарифів і CBAM; ціну перетину можна відняти кнопкою.</li>
+</ul>
+</details><details class="topic" ><summary>Джерела</summary>
+<p>ENTSO-E Transparency Platform, JAO, НЕК «Укренерго», hydroinfo.hu, АТ «Оператор ринку», HUPX, OPCOM, SEEPEX, TGE, OKTE, AGSI (GIE), open-meteo, НБУ. Біржові ціни належать біржам; ми показуємо їх для порівняння й не вивантажуємо. Наші прогнози можна вивантажити на сторінці «Дані» з посиланням на Gridcast.</p>
+</details></article>
+</main>
+<div id="ftr"></div>
+<script src="assets/app.js?v=r56"></script>
+<script>
+G.shell('about.html');
+G.load('supply').then(x => {
+  const P = x.pub || []; if (!P.length) return;
+  const N = w => w.replace(/^РДН (\w+)$/, (_, z) => 'Ціни РДН: ' + G.NAME[z]).replace(/^попит (\w+)$/, (_, z) => 'Прогноз попиту: ' + G.NAME[z]).replace('курс НБУ', 'Курс НБУ').replace(/^ВЕС\/СЕС (\w+)$/, (_, z) => 'Прогноз ВЕС і СЕС: ' + G.NAME[z]);
+  document.getElementById('pub').innerHTML = '<h2>Час появи даних у Gridcast</h2><p>За останні три тижні. Першу перевірку виконано о 06:00 CET. На біржі дані могли з’явитися раніше.</p><div class="scroll"><table class="t"><thead><tr><th scope="col">Дані</th><th scope="col">Найраніше</th><th scope="col">Зазвичай</th><th scope="col">Найпізніше</th></tr></thead><tbody>' + P.map(([w, a, m, b]) => `<tr><th scope="row">${G.esc(N(w))}</th><td>${a}</td><td><b>${m}</b></td><td>${b}</td></tr>`).join('') + '</tbody></table></div>';
+}).catch(() => { });
+</script>
+<script src="assets/explore.js?v=r56"></script></body>
+</html>

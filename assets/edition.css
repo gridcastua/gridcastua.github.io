@@ -1,0 +1,134 @@
+:root{--bg:#0b1d21;--card:#11272b;--ink:#eff4f2;--mut:#9eb6b7;--line:#274045;--acc:#58e1c1;--fact:#f4c183}
+body{font-size:15px}
+header.top{background:#0b1d21fa;backdrop-filter:none}
+header.top .wrap{padding-block:12px}
+.logo{letter-spacing:-1.5px;font-weight:650;font-size:26px;gap:9px}
+.upd .dot{display:none}
+nav.menu a.on{font-weight:500;color:var(--ink)}
+.wrap{max-width:1280px;padding-inline:36px}
+.card,.chart,.seg,.btn,.panel,input[type=date],select,.seg button,.t,.pill{border-radius:5px;box-shadow:none}
+.chart{background:none;border-inline:0;border-radius:0;padding-inline:0}
+.card{background:transparent}
+.cards{gap:8px}
+.panel{background:var(--card);border:none}
+.seg{border:0;background:transparent;padding:0;gap:16px}
+.seg button,.seg button.on{background:transparent;border-radius:0;padding-inline:0;color:var(--mut);border-bottom:2px solid transparent;font-weight:450}
+.seg button.on{color:var(--acc);border-color:var(--acc)}
+.seg button:hover{color:var(--ink)}
+main.home{gap:0;padding-top:23px}
+.home button{font-family:inherit;cursor:pointer}
+.edition-head,.quote,.place,.inspection,.shuttle,.source,aside h2,#stats>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.edition-head{border-bottom:1px solid var(--line);padding-bottom:15px}
+.edition-head h1{font-size:25px;font-weight:540;letter-spacing:-.9px}
+#dateName{color:var(--mut);font-size:13px;margin-right:10px}
+#dates{gap:2px}
+#dates input,#dates button,.shuttle button{height:36px;min-height:36px;border:none;background:none;color:var(--ink)}
+#dates input{width:153px;font-size:15px}
+#dates button,.shuttle button{font-size:22px;min-width:34px;padding:0 9px}
+#dates .ghost{font-size:12px;color:var(--mut);border-left:1px solid var(--line);border-radius:0;margin-left:8px;padding-left:15px}
+#dates button:hover,.shuttle button:hover,.place select:hover{color:var(--acc)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:36px}
+.home #price{padding:22px 0 18px;min-width:0}
+.place{justify-content:start;gap:14px}
+.home #region{background:transparent;max-width:55%;color:var(--ink);padding:0 4px 0 0;height:36px;border:0;margin-left:-3px;font-size:19px;font-weight:500}
+#region option{background:var(--bg)}
+#zone{font-size:13px;color:var(--mut);border-left:1px solid var(--line);padding-left:14px}
+#cur{margin-left:auto}
+#cur button{font-size:13px;min-height:32px}
+.quote{align-items:end;margin-top:18px}
+.caption,.home #ct,.source,.peaklist{font-size:13px;color:var(--mut)}
+#average{display:inline-block;font-size:clamp(44px,4.4vw,64px);font-weight:480;letter-spacing:-.065em;line-height:1.15;margin-right:7px}
+.home #modes{width:auto;gap:20px}
+.home #modes button{font-size:13px;padding:0;flex:none;font-weight:500;min-height:36px}
+#price .legend{margin:13px 0 0;font-size:13px;gap:18px}
+#price #actual{font-size:13px;font-weight:400;padding:0;background:none}
+#price #canvas{height:clamp(220px,38svh,400px)}
+.inspection{border-top:1px solid var(--line);margin-top:5px;padding:10px 0}
+#price #panel{font-size:13px;gap:5px 18px;color:var(--mut)}
+#panel b{font-weight:530;color:var(--ink)}
+#panel span:first-of-type b{color:var(--acc)}
+#panel span:nth-of-type(2) b{color:var(--fact)}
+.shuttle{width:205px;flex-shrink:0;gap:3px}
+.shuttle button{color:var(--mut);font-weight:400}
+.shuttle button:disabled{opacity:.3}
+.ticks{position:relative;height:36px;flex:1}
+#timeTicks{height:100%;display:flex;align-items:center;position:relative}
+#timeTicks i{flex:1;display:grid;justify-content:center}
+#timeTicks i:after{content:"";background:#587477;width:1px;height:8px}
+#timeTicks .full:after{height:15px}
+#timeTicks:before{content:"";position:absolute;left:var(--hour);transform:translateX(-50%);width:3px;height:22px;background:var(--acc)}
+.ticks:focus-within{outline:1px solid var(--acc)}
+.ticks #hour{position:absolute;inset:0;height:100%;width:100%;margin:0;min-width:0;opacity:0}
+aside{padding:22px 0 20px 24px;border-left:1px solid var(--line)}
+aside h2{font-size:16px;letter-spacing:-.3px;font-weight:550;margin:0 0 5px}
+aside h2 small{font-weight:400;letter-spacing:0}
+.home #markets{display:block;margin:0 0 25px}
+.home #markets button{display:grid;width:100%;grid-template-columns:1fr 24% 32%;align-items:center;padding:12px 0;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font-size:14px;gap:5px;text-align:left}
+#markets button small{display:block;font-size:11px}
+#markets button b{font-weight:500;text-align:right}
+#markets button[aria-pressed=true],#markets button:hover{color:var(--acc)}
+#markets button[aria-pressed=true]{box-shadow:-3px 0 var(--acc);padding-left:8px}
+#markets button svg{width:100%;height:27px}
+#stats>div{padding:7px 0;font-size:13px}
+#stats b,.peaklist b{font-weight:500;color:var(--ink)}
+.peaklist{padding:13px 0 0;border-top:1px solid var(--line);margin-top:10px}
+.peaklist b{display:block;margin-top:4px}
+.home #poland{border:0;border-block:1px solid var(--line);border-radius:0;background:none;padding:14px 0;font-size:14px}
+#poland b{font-weight:550}
+.source{padding:17px 0;gap:18px;font-size:12px}
+.source a{color:var(--acc);white-space:nowrap}
+@media(max-width:1100px){
+ .wrap{padding-inline:22px}.layout{grid-template-columns:minmax(0,1fr) 268px;gap:20px}
+ aside{padding-left:15px}.home #modes{gap:15px}.quote{flex-wrap:wrap}
+ .inspection{flex-wrap:wrap}.shuttle{width:100%}
+}
+@media(max-width:920px){
+ .layout{display:block}aside{padding:16px 0;border-top:1px solid var(--line);border-left:0}
+ #markets button svg{height:30px}.home #price{padding:10px 0}
+ #price #canvas{height:clamp(180px,34svh,295px)}
+ .home #markets button{grid-template-columns:1fr 32% 26%}
+ #markets button b small{display:inline}
+}
+@media(max-width:650px){
+ .wrap{padding-inline:16px}
+ header.top .wrap{padding-block:6px}
+ .logo{font-size:22px}.logo svg{width:27px}
+ main.home{padding-top:6px}
+ .edition-head{padding-bottom:5px;gap:4px}
+ .edition-head h1{font-size:15px!important;letter-spacing:-.3px}
+ #dateName,#dates .ghost{display:none}
+ .home #dates input{width:122px;font-size:13px;padding:0}
+ .home #dates button{min-width:27px;padding:0 5px}
+ .home #region{font-size:17px;height:31px}
+ .home #cur button{min-height:30px;padding-inline:4px}
+ .quote{margin-top:6px;gap:5px}
+ .caption{font-size:12px}
+ #average{font-size:38px}
+ .home #modes{width:100%;gap:20px}
+ .home #modes button{min-height:34px}
+ #price .legend{margin:0;gap:18px}
+ #price #actual{min-height:34px}
+ #price #canvas{height:clamp(157px,calc(100svh - 443px),295px)}
+ .inspection{gap:0;padding:8px 0 0}
+ #price #panel{font-size:12px;gap:4px 12px}
+ .source{flex-wrap:wrap}
+ .home #markets button{grid-template-columns:1fr 22% 29%}
+ .chart{padding-inline:0}
+}
+@media(max-width:355px){.wrap{padding-inline:10px}.edition-head h1{font-size:13px!important}.home #dates input{width:116px}.upd{display:none}}
+@media(max-height:500px) and (orientation:landscape){
+ .home .edition-head{padding:0}.home .edition-head h1{font-size:17px!important}
+ main.home{padding-top:0}.home .place{float:right}
+ .home .quote{margin:0;justify-content:start;gap:12px}
+ .quote .caption,.home #zone{display:none}
+ #average{font-size:27px}
+ .home #price{padding-top:5px}
+ #price #canvas{height:clamp(110px,calc(100svh - 211px),220px)}
+ #price #actual{min-height:32px}
+}
+.source a{flex:none}
+.source{flex-wrap:wrap;gap:8px 16px}
+#markets button small{line-height:1.5}
+#markets button span small{color:var(--mut)}
+@media(max-width:920px){.home #markets button{grid-template-columns:minmax(0,1fr) 30% 27%}}
+@media(max-width:650px){.home #markets button{grid-template-columns:minmax(0,1fr) 22% 29%}}
