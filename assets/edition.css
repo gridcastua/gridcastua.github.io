@@ -132,3 +132,20 @@ aside h2 small{font-weight:400;letter-spacing:0}
 #markets button span small{color:var(--mut)}
 @media(max-width:920px){.home #markets button{grid-template-columns:minmax(0,1fr) 30% 27%}}
 @media(max-width:650px){.home #markets button{grid-template-columns:minmax(0,1fr) 22% 29%}}
+
+#load-alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:9px 14px;border:1px solid var(--risk);border-radius:6px;background:var(--riskbg);font-size:14px}
+#load-alert{margin-bottom:8px}
+#load-alert .btn{min-height:36px}
+.upd.bad .dot{background:var(--risk)}
+#upd-all{flex-basis:100%}
+@media(max-width:640px){
+ .upd .long{display:none}
+ header.top .wrap{flex-wrap:nowrap;gap:12px}
+ header.top .wrap:has(nav.expanded){flex-wrap:wrap}
+ .upd,.menu-toggle{white-space:nowrap}
+ main .scroll .t{overflow:visible}
+ main .scroll .t :is(th,td){padding:8px 9px;font-size:13px}
+ main .scroll .t :is(thead,tbody) th:first-child{position:sticky;left:0;z-index:1;background:var(--card);border-right:1px solid var(--line)}
+ main .scroll .t tbody tr.on th:first-child{background:#163a3c}
+ main .scroll .t td .bar{min-width:84px}
+}
