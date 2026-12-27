@@ -1,10 +1,9 @@
-/* Gridcast — спільне для всіх сторінок: шапка, дані, формати, графік-стовпчики з вікном при наведенні. */
 const G = (() => {
   const NAV = [['index.html', 'Прогноз'], ['accuracy.html', 'Точність'], ['spreads.html', 'Між ринками'], ['battery.html', 'Батареї'], ['market.html', 'Стан ринку'], ['supply.html', 'Генерація'], ['data.html', 'Дані'], ['about.html', 'Про модель']];
   const MON = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
   const WD = ['неділя', 'понеділок', 'вівторок', 'середа', 'четвер', 'пʼятниця', 'субота'];
   const NAME = { UA: 'Україна', HU: 'Угорщина', RO: 'Румунія', RS: 'Сербія', PL: 'Польща', SK: 'Словаччина', DE: 'Німеччина', AT: 'Австрія', BG: 'Болгарія', CZ: 'Чехія', GR: 'Греція', HR: 'Хорватія', SI: 'Словенія', IT: 'Італія', MD: 'Молдова', BA: 'Боснія і Герцеговина', ME: 'Чорногорія', MK: 'Північна Македонія', LT: 'Литва', SE: 'Швеція', eu: 'ЄС загалом' };
-  const COL = { UA: '#F1F5F9', HU: '#22D3C5', RO: '#6EA8FE', RS: '#B794F6', PL: '#FF8A65', SK: '#FBBF77', DE: '#9AE6B4' };
+  const COL = { UA: 'var(--UA)', HU: 'var(--HU)', RO: 'var(--RO)', RS: 'var(--RS)', PL: 'var(--PL)', SK: 'var(--SK)', DE: 'var(--DE)' };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const fmt = (v, d = 0) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString('uk-UA', { minimumFractionDigits: d, maximumFractionDigits: d });
   const pct = v => v == null || !isFinite(v) ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1).replace('.', ',') + ' %';
@@ -16,28 +15,40 @@ const G = (() => {
   const addDays = (x, n) => { const q = pd(x); const t = new Date(Date.UTC(q.y, q.m - 1, q.d + n)); return t.toISOString().slice(0, 10); };
   const todayKyiv = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Budapest'}).format(new Date());
   const kyivH = h => (h % 24) + 1;
-  /* Ряд попередньої доби за годинником: у добу переводу годинника (23/25 год) і після неї номери годин зсунуті на 1. */
   const clock = (i, n) => n === 23 && i >= 2 ? i + 1 : n === 25 && i >= 3 ? i - 1 : i;
   const sameHour = (p, n) => p && Array.from({ length: n }, (_, i) => { const h = clock(i, n); for (let j = 0; j < p.length; j++) if (clock(j, p.length) === h) return p[j]; return null; });
   const sum = a => a.reduce((s, x) => s + (x || 0), 0);
   const imax = a => { let i = -1; a.forEach((v, j) => { if (v != null && (i < 0 || v > a[i])) i = j; }); return i; };
   const imin = a => { let i = -1; a.forEach((v, j) => { if (v != null && (i < 0 || v < a[i])) i = j; }); return i; };
-  /* Адреси без «.html» (26.12): GitHub Pages сам віддає /accuracy з accuracy.html; назва файлу сторінки — у data-page. */
   const link = u => u === 'index.html' ? './' : u.replace(/\.html$/, '');
+  function themeSwitch(h) {
+    const root = document.documentElement, btns = h.querySelectorAll('.theme-switch');
+    const label = () => btns.forEach(b => { const dark = root.dataset.theme === 'dark'; b.textContent = dark ? 'Світла тема' : 'Темна тема'; });
+    btns.forEach(b => b.onclick = () => {
+      root.classList.add('theme-change');
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      getComputedStyle(root).color;
+      setTimeout(() => root.classList.remove('theme-change'), 60);
+      try { localStorage.setItem('gc-theme', root.dataset.theme); } catch (e) { }
+      label();
+    });
+    label();
+  }
   function shell(active) {
     if (location.hostname === 'gridcast.com.ua' && location.pathname.endsWith('.html')) history.replaceState(null, '', location.pathname.replace(/(index)?\.html$/, '') + location.search + location.hash);
     const h = document.getElementById('hdr'), f = document.getElementById('ftr');
-    if (h) h.innerHTML = `<header class="top"><div class="wrap"><a class="logo" href="./"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 34" width="35" height="33" aria-hidden="true"><path fill="none" stroke="#58e1c1" stroke-width="4" d="M31 10V7Q31 4 28 4H12Q5 4 5 11V23Q5 30 12 30H28Q31 30 31 27V17H21V23"/><path fill="#58e1c1" d="M11 17h4v6h-4zM16 11h4v12h-4z"/></svg>gridcast</a>
-      <nav class="menu" aria-label="Розділи">${NAV.map(([u, n]) => `<a href="${link(u)}" data-page="${u}" class="${u === active ? 'on' : ''}">${n}</a>`).join('')}</nav>
-      <div class="upd"><span class="dot"></span><span id="upd">…</span></div><button class="menu-toggle btn" aria-controls="atlas-menu" aria-expanded="false">Меню ☰</button></div></header>`;
+    if (h) h.innerHTML = `<header class="top"><div class="wrap"><a class="logo" href="./"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 34" width="35" height="33" aria-hidden="true"><path fill="none" stroke="var(--acc)" stroke-width="4" d="M31 10V7Q31 4 28 4H12Q5 4 5 11V23Q5 30 12 30H28Q31 30 31 27V17H21V23"/><path fill="var(--acc)" d="M11 17h4v6h-4zM16 11h4v12h-4z"/></svg>gridcast</a>
+      <nav class="menu" aria-label="Розділи">${NAV.map(([u, n]) => `<a href="${link(u)}" data-page="${u}" class="${u === active ? 'on' : ''}">${n}</a>`).join('')}<button type="button" class="theme-switch"></button></nav>
+      <div class="upd"><span class="dot"></span><span id="upd">…</span></div><button type="button" class="theme-switch"></button><button class="menu-toggle btn" aria-controls="atlas-menu" aria-expanded="false">Меню</button></div></header>`;
     if (h) {
+      themeSwitch(h);
       const nav = h.querySelector('nav'), toggle = h.querySelector('.menu-toggle');
       nav.id = 'atlas-menu';
       nav.querySelector('.on')?.setAttribute('aria-current','page');
       const setOpen = open => {
         nav.classList.toggle('expanded', open);
         toggle.setAttribute('aria-expanded', String(open));
-        toggle.textContent = open ? 'Закрити ×' : 'Меню ☰';
+        toggle.textContent = open ? 'Закрити' : 'Меню';
       };
       document.addEventListener('pointerdown',e=>{if(nav.classList.contains('expanded')&&!h.contains(e.target))setOpen(false)})
       toggle.onclick = () => setOpen(!nav.classList.contains('expanded'));
@@ -45,16 +56,14 @@ const G = (() => {
     }
     if (f) f.innerHTML = `<footer><div class="wrap"><span>Прогноз має інформаційний характер і не є торговою чи інвестиційною порадою.</span><span>Дані: ENTSO-E, HUPX, OPCOM, SEEPEX, TGE, OKTE, ОР України, Open-Meteo, AGSI, JAO, НЕК «Укренерго», hydroinfo.hu</span><span id="upd-all"></span></div></footer>`;
   }
-  /* Вибір відвідувача (країна, валюта, тип графіка, шкала…) лишається в його браузері. Дату не запам'ятовуємо: сторінка відкривається на новій добі. */
   const memo = (() => {
     const read = () => { try { const m = JSON.parse(localStorage.getItem('gc-view')); return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; } };
     return { get: (k, allowed, def) => { const v = read()[k]; return allowed.includes(v) ? v : def; },
       set: (k, v) => { const m = read(); if (m[k] === v) return; m[k] = v; try { localStorage.setItem('gc-view', JSON.stringify(m)); } catch (e) { } } };
   })();
-  /* Час оновлення: у шапці — головне джерело сторінки, у підвалі — кожне окремо; збій завантаження видно вгорі сторінки. */
   const PART = { forecast: 'прогноз і факт', bess: 'батареї', market: 'паливо, вітер і сонце', supply: 'генерація, запаси й обміни', cross: 'ціни перетинів' };
   const MAIN = { 'battery.html': 'bess', 'market.html': 'market', 'supply.html': 'supply', 'about.html': 'supply' };
-  const STAT = {};                                                   // назва → час даних або false, якщо не завантажилось
+  const STAT = {};
   let lead = null;
   function status(name) {
     if (name) lead = name;
@@ -91,7 +100,6 @@ const G = (() => {
     if (!SEEN[name]) { SEEN[name] = j.made; watch(name); }
     return j;
   }
-  /* Нові дані: раз на 5 хв перевіряємо файл; якщо змінився — кнопка «Є нові дані» (без примусового перезавантаження). */
   const SEEN = {};
   function watch(name) {
     setInterval(async () => {
@@ -106,7 +114,7 @@ const G = (() => {
     }, 300000);
   }
   const priceModes=[['3','Бари'],['0','Лінія'],['1','Різниця'],['2','Сходинки']]
-  const mint='#58e1c1', sand='#f4c183', blue='#87bafa'
+  const mint='var(--acc)', sand='var(--fact)', blue='var(--cool)'
   const tick=(i,n=24)=>String(clock(i,n)).padStart(2,'0')+':00'+(n===25&&i===3?'*':'')
   const hourLabel=(i,n=24)=>tick(i,n)+'–'+tick(i+1,n)
   const vector=(values,color,name,extra={})=>({vals:values||[],color,name,...extra})
@@ -164,15 +172,15 @@ const G = (() => {
     return [bottom,top,step]
   }
   function paint(svg,o){
-    const rhythm=(!o.price||o.kind==='line'||o.kind==='hourbars')&&svg.id!=='chart-sch'
-    svg.style.minHeight=rhythm?'220px':''
+    const withDiff=(!o.price||o.kind==='line'||o.kind==='hourbars')&&svg.id!=='chart-sch'
+    svg.style.minHeight=withDiff?'220px':''
     const w=svg.clientWidth,H=svg.clientHeight
     if(!w||!H)return
     const {labels,series,band,kind}=o,n=labels.length,bar=['columns','stack','balance'].includes(kind)
     const values=series.flatMap(s=>s.vals).concat(band?.lo||[],band?.hi||[]).filter(Number.isFinite)
     if(!n||!values.length){svg.priceAxis=null;svg.innerHTML=svgText(w/2,H/2,'Немає значень за цей період');return}
     if(kind==='stack')values.push(...labels.map((_,i)=>sum(series.map(s=>s.vals[i]))))
-    const i=Math.max(0,Math.min(n-1,o.sel??0)),L=54,R=w-16,B=H-(rhythm?85:27),T=29,dx=(R-L)/n
+    const i=Math.max(0,Math.min(n-1,o.sel??0)),L=54,R=w-16,B=H-(withDiff?85:27),T=29,dx=(R-L)/n
     const [low,high,step]=priceAxis(svg,o,Math.min(...values),Math.max(...values))||scaleTicks(Math.min(...values),Math.max(...values),bar)
     const X=j=>L+dx*(j+.5),Y=v=>B-(v-low)/(high-low)*(B-T)
     const point=x=>Math.round(x*10)/10
@@ -184,10 +192,10 @@ const G = (() => {
     const valid=total.filter(Number.isFinite),mean=valid.length?sum(valid)/valid.length:0
     const rel=o.price&&series.length===2
     const delta=total.map((v,k)=>{if(spread){const a=series.map(s=>s.vals[k]);return a.every(Number.isFinite)?Math.max(...a)-Math.min(...a):null}let ref=rel?series[1].vals[k]:kind==='balance'?total[k-1]:mean;return Number.isFinite(v)&&Number.isFinite(ref)?v-ref:null})
-    const shade=v=>v>=0?'#58e1c1':'#9bbaff'
+    const shade=v=>v>=0?'var(--acc)':'var(--neg)'
     for(let j=low;j<=high+step*.001;j+=step){
       let y=Y(j)
-      g+=line(L,y,R,y,Math.abs(j)<.0001?'#537479':'#294347',1,Math.abs(j)<.0001?'':'2 3')
+      g+=line(L,y,R,y,Math.abs(j)<.0001?'var(--axis)':'var(--grid)',1,Math.abs(j)<.0001?'':'2 3')
       g+=svgText(L-8,y+4,num(Math.abs(j)<.0001?0:j),'end')
     }
     let end=-100
@@ -215,19 +223,19 @@ const G = (() => {
         if(j<n&&Number.isFinite(band.lo[j])&&Number.isFinite(band.hi[j]))run.push(j)
         else if(run.length){
           const pts=run.map(k=>X(k)+','+Y(band.hi[k])).concat(run.reverse().map(k=>X(k)+','+Y(band.lo[k])))
-          g+='<polygon points="'+pts.join(' ')+'" fill="#839bac" opacity=".17"/>';run=[]
+          g+='<polygon points="'+pts.join(' ')+'" fill="var(--band)" opacity=".17"/>';run=[]
         }
       }
     }
     const guide=X(i)
-    if(rhythm){
+    if(withDiff){
      const zero=B+44,amp=Math.max(.001,...delta.filter(Number.isFinite).map(Math.abs))
      let caption=spread?'Максимум − мінімум':rel?o.diffName||'Прогноз − '+series[1].name.toLowerCase():kind==='balance'?(o.hours?'Зміна за годину':'Зміна за добу'):(kind==='stack'||mix?'Сума':o.price?'Прогноз':series.length>1?series[0].name:'Значення')+' − середнє'
-     caption=caption.replace(/^ · /,'').slice(0,w<480?26:60)
+     caption=caption.replace(/^, /,'').slice(0,w<480?26:60)
      g+=svgText(L,B+20,caption,'start')+svgText(R,B+20,delta[i]==null?'—':sgn(delta[i],1),'end',shade(delta[i]))
-     g+=line(L,zero,R,zero,'#48636a')
+     g+=line(L,zero,R,zero,'var(--axis)')
      delta.forEach((v,j)=>{if(v!=null)g+=line(X(j),zero,X(j),zero-17*v/amp,shade(v),Math.max(.65,Math.min(14,dx*.72)))})
-     g+=line(guide,B+25,guide,zero+18,'#ffffff',1,'2 3')
+     g+=line(guide,B+25,guide,zero+18,'var(--ink)',1,'2 3')
     }
 
     if(bar)g+='<rect x="'+(guide-dx/2)+'" y="'+T+'" width="'+dx+'" height="'+(B-T)+'" fill="'+mint+'" opacity=".085"/>'
@@ -256,7 +264,7 @@ const G = (() => {
          g+=line(x-bw/2,y,x+bw/2,y,mint,2)
         }
         if(Number.isFinite(actual)){
-         g+=line(x-dx*.43,Y(actual),x+dx*.43,Y(actual),'#0b1d21',4)
+         g+=line(x-dx*.43,Y(actual),x+dx*.43,Y(actual),'var(--bg)',4)
          g+=line(x-dx*.43,Y(actual),x+dx*.43,Y(actual),sand,2.3)
         }
       })
@@ -264,25 +272,25 @@ const G = (() => {
       const [a,b]=series
       labels.forEach((_,j)=>{
         const f=a.vals[j],v=b?.vals[j],x=X(j)
-        if(Number.isFinite(f)&&Number.isFinite(v))g+=line(x,Y(f),x,Y(v),'#69858a',Math.min(4,dx*.25))
+        if(Number.isFinite(f)&&Number.isFinite(v))g+=line(x,Y(f),x,Y(v),'var(--gap)',Math.min(4,dx*.25))
         if(Number.isFinite(v))g+=dot(x,Y(v),sand,Math.min(4,dx*.34))
         if(Number.isFinite(f))g+=line(x-dx*.32,Y(f),x+dx*.32,Y(f),mint,3)
       })
     }else{
       series.forEach((s,k)=>{
         const stairs=kind==='step',p=path(s.vals,stairs),c=colorAt(s,i)
-        if(!rhythm&&!k&&o.price&&s.vals.every(Number.isFinite)){
+        if(!withDiff&&!k&&o.price&&s.vals.every(Number.isFinite)){
           const id=svg.id+'-shade'
-          g+='<defs><linearGradient id="'+id+'" x2="0%" y2="100%"><stop stop-color="'+c+'" stop-opacity=".13"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient></defs><path d="'+p+'V'+B+'H'+(stairs?L:X(0))+'Z" fill="url(#'+id+')"/>'
+          
         }
         g+='<path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="'+(s.dashed?1.7:n>150?1.6:2.3)+'" stroke-dasharray="'+(s.dashed?'5 4':'')+'" stroke-linejoin="round"/>'
         if(!stairs)s.vals.forEach((v,j)=>{if(Number.isFinite(v)&&!Number.isFinite(s.vals[j-1])&&!Number.isFinite(s.vals[j+1]))g+=dot(X(j),Y(v),c,3)})
       })
     }
-    g+=line(guide,22,guide,B,bar?'#87afa9':mint,1,'3 3')
+    g+=line(guide,22,guide,B,bar?'var(--guide)':mint,1,'3 3')
     if(!bar&&kind!=='hourbars')series.slice().reverse().forEach(s=>{if(Number.isFinite(s.vals[i]))g+=dot(guide,Y(s.vals[i]),colorAt(s,i),4.6)})
     const cap=String(o.full?.[i]||labels[i]||i+1),width=Math.min(w-8,cap.length*7+18),cx=Math.max(width/2+2,Math.min(w-width/2-2,guide))
-    g+='<rect x="'+(cx-width/2)+'" y="0" rx="3" width="'+width+'" height="20" fill="#1e4547"/>'+svgText(cx,14,cap,'middle','#cefff2')
+    g+='<rect x="'+(cx-width/2)+'" y="0" rx="3" width="'+width+'" height="20" fill="var(--tag)"/>'+svgText(cx,14,cap,'middle','var(--tag-ink)')
     svg.innerHTML=g
     svg.setAttribute('aria-valuetext',cap+' '+series.map(s=>s.name+' '+num(s.vals[i])).join(', '))
   }
@@ -338,13 +346,13 @@ const G = (() => {
   function stack(el,o){graph(el,{kind:'stack',...o})}
   function updown(el,o){
    const series=[vector(o.vals,i=>o.vals[i]>=0?o.up:o.down,o.title)]
-   if(o.ref)series.push(vector(o.ref,'#eaf0f7','Еталон',{outline:true}))
+   if(o.ref)series.push(vector(o.ref,'var(--ink)','Еталон',{outline:true}))
    graph(el,{...o,kind:'balance',overlay:true,series})
   }
   function band(el,o){
    if(o.zero===false)return pricePanel(el,o)
    const q=o.q,series=[vector(q.cur,mint,o.name||'Цей рік')]
-   if(q.prev)series.push(vector(q.prev,'#a7b6bf',o.previous||'Торік',{dashed:true}))
+   if(q.prev)series.push(vector(q.prev,'var(--prev)',o.previous||'Торік',{dashed:true}))
    graph(el,{...o,labels:o.x,full:o.full||o.x.map((_,i)=>wkName(i)),series,band:q,kind:'line'})
   }
   function priceChart(plot,a,b,show,h,mode,labels,onSel){
@@ -434,7 +442,6 @@ const G = (() => {
   const src = zs => 'Фактичні ціни — ' + zs.filter(z => SRC[z]).map(z => SRC[z] + ' (' + NAME[z] + ')').join(', ') + '.';
   return { memo,status,failed,graph,tick,hourLabel,priceChart,priceModes,src, stack, updown, band, lastI, WX, wkName, NAME, COL, esc, fmt, pct, sgn, dLong, dWd, dShort, addDays, sameHour, todayKyiv, kyivH, sum, imax, imin, shell, load, bars, panel, seg, dateCtl, err, niceMax };
 })();
-/* Лічильник відвідувань GoatCounter (без cookies). Рахує лише на живому домені; свої заходи вимкнути в браузері: gridcast.com.ua/#toggle-goatcounter */
 (() => {
   const CODE = 'gridcast';
   if (!CODE || location.hostname !== 'gridcast.com.ua') return;
