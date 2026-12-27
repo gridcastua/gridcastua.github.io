@@ -8,10 +8,10 @@
 <link rel="canonical" href="https://gridcast.com.ua/about">
 
 
-<link rel="stylesheet" href="assets/font.css?v=r56"><link rel="stylesheet" href="assets/app.css?v=r56"><link rel="stylesheet" href="assets/atlas.css?v=r56">
-<link rel="icon" href="assets/signal.svg?v=r56">
+<link rel="stylesheet" href="assets/font.css?v=r58"><link rel="stylesheet" href="assets/app.css?v=r58"><link rel="stylesheet" href="assets/atlas.css?v=r58">
+<link rel="icon" href="assets/signal.svg?v=r58">
 <style>.prose{max-width:760px;display:flex;flex-direction:column;gap:12px;line-height:1.6}.prose h2{margin-top:14px}.prose li{margin:4px 0}</style>
-<link rel="stylesheet" href="assets/edition.css?v=r56"><link rel="stylesheet" href="assets/charts.css?v=r56"></head>
+<link rel="stylesheet" href="assets/edition.css?v=r58"><link rel="stylesheet" href="assets/charts.css?v=r58"></head>
 <body>
 <div id="hdr"></div>
 <main class="wrap">
@@ -47,7 +47,7 @@
 </details></article>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r57"></script>
+<script src="assets/app.js?v=r58"></script>
 <script>
 G.shell('about.html');
 G.load('supply').then(x => {
@@ -56,5 +56,5 @@ G.load('supply').then(x => {
   document.getElementById('pub').innerHTML = '<h2>Час появи даних у Gridcast</h2><p>За останні три тижні. Першу перевірку виконано о 06:00 CET. На біржі дані могли з’явитися раніше.</p><div class="scroll"><table class="t"><thead><tr><th scope="col">Дані</th><th scope="col">Найраніше</th><th scope="col">Зазвичай</th><th scope="col">Найпізніше</th></tr></thead><tbody>' + P.map(([w, a, m, b]) => `<tr><th scope="row">${G.esc(N(w))}</th><td>${a}</td><td><b>${m}</b></td><td>${b}</td></tr>`).join('') + '</tbody></table></div>';
 }).catch(() => { });
 </script>
-<script src="assets/explore.js?v=r57"></script></body>
+<script src="assets/explore.js?v=r58"></script></body>
 </html>
