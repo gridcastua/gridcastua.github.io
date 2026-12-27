@@ -3,7 +3,7 @@ G.load('forecast').then(D=>{
  const $=id=>document.getElementById(id),plot=$('canvas'),range=$('hour'),names=['UA','HU','RO','RS']
  const days=Object.keys(D.days).filter(d=>D.days[d].HU?.fc).sort()
  const fmt=x=>G.fmt(x,1),hr=i=>i<0?'—':G.tick(i,a?.length),valid=a=>a.filter(Number.isFinite),mean=a=>valid(a).length?G.sum(valid(a))/valid(a).length:null
- let day=days.at(-1),z='UA',cur='loc',h=null,mode=3,show=true,a,b,unit,comp
+ let day=days.at(-1),z=G.memo.get('home',names,'UA'),cur=G.memo.get('cur',['loc','eur'],'loc'),h=null,mode=+G.memo.get('mode',['0','1','2','3'],'3'),show=true,a,b,unit,comp
  const unitOf=k=>k==='UA'&&cur==='loc'?'грн':'€'
  function series(k,d,t){
   const e=D.days[d]?.[k],v=e?.[t]
@@ -27,10 +27,10 @@ G.load('forecast').then(D=>{
   const ip=G.imax(a),im=G.imin(a),tz=z==='UA'?'Київ':'CET'
   range.max=a.length-1
   if(h===null||h>=a.length)h=Math.max(0,ip)
-  G.dateCtl($('dates'),days,day,d=>{day=d;h=null;show=!!D.days[d]?.[z]?.fa;render()})
+  G.dateCtl($('dates'),days,day,d=>{day=d;h=null;render()})
   $('region').innerHTML=names.map(k=>'<option value="'+k+'">'+G.NAME[k]+'</option>').join('')
   $('region').value=z
-  function select(k){z=k;h=null;show=!!D.days[day]?.[z]?.fa;render()}
+  function select(k){z=k;G.memo.set('home',k);h=null;render()}
   $('region').onchange=e=>select(e.target.value)
   $('markets').innerHTML=names.map(k=>{
    const v=series(k,day,'fc'),i=G.imax(v),sel=z===k
@@ -38,8 +38,8 @@ G.load('forecast').then(D=>{
   }).join('')
   $('markets').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{select(btn.dataset.z);$('price').scrollIntoView({block:'start'})})
   $('cur').hidden=z!=='UA'
-  G.seg($('cur'),[['loc','грн'],['eur','€']],cur,k=>{cur=k;render()})
-  G.seg($('modes'),G.priceModes,String(mode),k=>{mode=+k;if(mode===1)show=true;render()})
+  G.seg($('cur'),[['loc','грн'],['eur','€']],cur,k=>{cur=k;G.memo.set('cur',k);render()})
+  G.seg($('modes'),G.priceModes,String(mode),k=>{mode=+k;G.memo.set('mode',k);if(mode===1)show=true;render()})
   $('mobile-mode').value=mode
   $('mobile-mode').onchange=e=>$('modes').querySelector('[data-k="'+e.target.value+'"]').click()
   $('ct').textContent=unit+'/МВт·год'
@@ -62,14 +62,14 @@ G.load('forecast').then(D=>{
  function pick(i){
   h=i;range.value=h
   let delta=a[h]!=null&&b[h]!=null?G.sgn(a[h]-b[h],1):'—'
-  $('panel').innerHTML='<b>'+hr(i)+'–'+hr(i+1)+'</b><span>Прогноз <b>'+fmt(a[i])+'</b></span>'+(show?'<span>'+$('actual').textContent+' <b>'+fmt(b[i])+'</b></span><span>Δ <b>'+delta+'</b></span>':'')
+  $('panel').innerHTML='<b>'+hr(i)+'–'+hr(i+1)+'</b><span>Прогноз <b>'+fmt(a[i])+'</b></span>'+(show?'<span>'+$('actual').textContent+' <b>'+fmt(b[i])+'</b></span><span>'+(comp?'Зміна':'Похибка')+' <b>'+delta+'</b></span>':'')
   $('timeTicks').style.setProperty('--hour',100*(i+.5)/a.length+'%')
   range.setAttribute('aria-valuetext',hr(i)+' – '+hr(i+1))
   $('before').disabled=i===0;$('after').disabled=i===a.length-1
   draw()
  }
  function draw(){
-  plot.dataset.actual=$('actual').textContent;G.priceChart(plot,a,b,show,h,mode,a.map((_,i)=>hr(i)),pick)
+  plot.dataset.actual=$('actual').textContent;plot.dataset.diff=comp?'Зміна до '+G.dShort(G.addDays(day,-1)):'Похибка: прогноз − факт';G.priceChart(plot,a,b,show,h,mode,a.map((_,i)=>hr(i)),pick)
  }
  $('before').onclick=()=>pick(Math.max(0,h-1));$('after').onclick=()=>pick(Math.min(a.length-1,h+1))
  range.oninput=()=>pick(+range.value)
