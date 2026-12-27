@@ -6,18 +6,17 @@
 <title>Gridcast — батареї на ринку на добу наперед</title>
 <meta name="description" content="Коли заряджати й розряджати батарею 1 МВт на РДН України за прогнозом цін і скільки лишилось би після витрат, у гривнях. Також Угорщина, Румунія, Сербія.">
 <link rel="canonical" href="https://gridcast.com.ua/battery">
-
-
-<link rel="stylesheet" href="assets/font.css?v=r58"><link rel="stylesheet" href="assets/app.css?v=r58"><link rel="stylesheet" href="assets/atlas.css?v=r58">
-<link rel="icon" href="assets/signal.svg?v=r58">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
+<link rel="stylesheet" href="assets/theme.css?v=r60"><link rel="stylesheet" href="assets/font.css?v=r60"><link rel="stylesheet" href="assets/app.css?v=r60"><link rel="stylesheet" href="assets/atlas.css?v=r60">
+<link rel="icon" href="assets/signal.svg?v=r60">
 <style>
 #sch .two{height:130px}#sch .c{position:relative}#sch .u,#sch .d{position:relative}
-#sch i.id{position:absolute;left:0;right:0;margin:0 1px;background:none!important;border:1.5px solid #EAF0F7;pointer-events:none}
+#sch i.id{position:absolute;left:0;right:0;margin:0 1px;background:none!important;border:1.5px solid var(--ink);pointer-events:none}
 #sch .u i.id{bottom:0;border-bottom:0}#sch .d i.id{top:0;border-top:0}
 .t tr[data-z]{cursor:pointer}.t tr.on{background:var(--line)}.t td{white-space:nowrap}.mut{color:var(--mut)}.inp{display:flex;flex-wrap:wrap;gap:12px}.inp label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}.inp input,.inp select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:44px;width:220px}.inp select{width:300px;max-width:100%}
-.pos{color:var(--ok)}.neg{color:var(--risk)}.ch{color:#87bafa}.ds{color:var(--acc)}
+.pos{color:var(--ok)}.neg{color:var(--risk)}.ch{color:var(--cool)}.ds{color:var(--acc)}
 </style>
-<link rel="stylesheet" href="assets/edition.css?v=r58"><link rel="stylesheet" href="assets/charts.css?v=r58"></head>
+<link rel="stylesheet" href="assets/edition.css?v=r60"><link rel="stylesheet" href="assets/charts.css?v=r60"></head>
 <body>
 <div id="hdr"></div>
 <main class="wrap">
@@ -47,7 +46,7 @@
 <section style="display:flex;flex-direction:column;gap:14px">
 <div class="row"><div><h2>Результат за період</h2><p class="note" id="pn" style="margin:4px 0 0"></p></div><div class="seg" id="per" role="group" aria-label="Період"></div></div>
 <div class="scroll"><table class="t" id="pt"></table></div>
-<div class="chart"><div class="row"><h2 id="dt" style="font-size:18px"></h2><div class="legend"><span><i class="sw" style="background:#4ADE80"></i>Заробіток</span><span><i class="sw" style="background:#FF7A85"></i>Збиток</span></div></div><div id="dd"></div><div class="panel" id="p2"></div></div>
+<div class="chart"><div class="row"><h2 id="dt" style="font-size:18px"></h2><div class="legend"><span><i class="sw" style="background:var(--ok)"></i>Заробіток</span><span><i class="sw" style="background:var(--risk)"></i>Збиток</span></div></div><div id="dd"></div><div class="panel" id="p2"></div></div>
 </section>
 <section id="hist" style="display:none;flex-direction:column;gap:14px">
 <div class="row"><div><h2>Історичні результати за місяцями</h2><p class="note" style="margin:4px 0 0">Сума за період за фактичними цінами на 1 МВт. Для України — грн після сьогоднішніх типових витрат, решта — €. Прогнозу тут немає: його результат показуємо лише з 30.10.2026, коли розклад складався до виходу цін.</p></div><div class="seg" id="hp" role="group" aria-label="Період історії"></div></div>
@@ -60,16 +59,14 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r58"></script>
+<script src="assets/app.js?v=r60"></script>
 <script>
 {
   G.shell('battery.html');
-  const $ = id => document.getElementById(id), Z = ['UA', 'HU', 'RO', 'RS'], CH = '#87bafa', DS = '#58e1c1', OK = '#4ADE80', BAD = '#FF7A85';
+  const $ = id => document.getElementById(id), Z = ['UA', 'HU', 'RO', 'RS'], CH = 'var(--cool)', DS = 'var(--acc)', OK = 'var(--ok)', BAD = 'var(--risk)';
   const CFGN = { '1h': '1 год', '2h': '2 год', '4h': '4 год', '2h×2': '2 год, 2 цикли' }, PERN = [['H', 'бер – сер 2025'], ['0', 'вер 2025 – кві 2026'], ['1', 'тра – жов 2026']];
   const S = { z: G.memo.get('bess', Z, 'UA'), cfg: G.memo.get('cfg', Object.keys(CFGN), '2h'), d: null, h: null, per: 30, i: null, hp: '1', m: null };
   let B, F, days;
-  // Україна: [різниця цін, заряд, розряд] → складові й чистий результат у гривнях; n — додатковий обсяг на ВДР
-  // op — обленерго, '' — магістральна мережа (без розподілу), '*' — свій тариф
   const U = { op: '', cl: 2, own: 0, wr: null }, dist = d => U.op === '*' ? U.own : U.op ? B.ua.dist[U.op][d >= B.ua.net[1][0] ? 1 : 0][U.cl - 1] : 0;
   const cost = (g, c, x, t, n = 0) => { const net = t * (c - x), mk = B.ua.mkt * (c + x + n), wr = U.wr * x; return { g, net, mk, wr, sum: g - net - mk - wr, c, x }; };
   function rec(z, d) {
@@ -82,13 +79,11 @@
   const full = r => r && r.real != null && r.ideal != null && r.yday != null;
   const card = (l, v, s, c) => `<div class="card"><span class="lab">${G.esc(l)}</span><span class="big num" style="${c ? 'color:' + c : ''}">${G.esc(v)}</span><span class="sub">${G.esc(s)}</span></div>`;
   const pc = (a, b) => b > 0 && a != null ? G.fmt(a / b * 100) + ' %' : '—', eur = (v, z) => v == null ? '—' : G.fmt(Math.abs(v) < 0.5 ? 0 : v) + (z === 'UA' ? ' грн' : ' €'), sw = (c, t, o) => `<span><i class="sw" style="${o ? 'border:2px solid ' + c : 'background:' + c}"></i>${t}</span>`;
-  // ціни доби: Україна — грн, доба Києва (перша година — з кінця ряду CET); решта — €, CET
   function price(z, d, k) {
     const v = ((F.days[d] || {})[z] || {})[k]; if (!v) return null; if (z !== 'UA') return v;
-    const e = F.days[d].UA, p = ((F.days[G.addDays(d, -1)] || {}).UA || {})[k];   // доба Києва: 1-ша година — остання година CET попередньої доби (для прогнозу — e.k1)
+    const e = F.days[d].UA, p = ((F.days[G.addDays(d, -1)] || {}).UA || {})[k];
     return [k === 'fc' && e.k1 != null ? e.k1 : p ? p[p.length - 1] : null, ...v.slice(0, -1)];
   }
-  // години розкладу: «3–5, 14»; s = 1 — розряд, −1 — заряд
   function hrs(q, s) { const r = []; q.forEach((v, i) => { if (v * s <= 0.005) return; const l = r[r.length - 1]; if (l && l[1] === i) l[1] = i + 1; else r.push([i + 1, i + 1]); }); return r.length ? r.map(([a, b]) => a === b ? a : a + '–' + b).join(', ') : '—'; }
   const act = v => v > 0.005 ? ['розряд ' + G.fmt(v, 2) + ' МВт·год', DS] : v < -0.005 ? ['заряд ' + G.fmt(-v, 2) + ' МВт·год', CH] : ['без дії', null];
   const pick = (el, z) => el.querySelectorAll('tr[data-z]').forEach(t => t.onclick = () => { S.z = t.dataset.z; G.memo.set('bess', S.z); S.h = S.i = S.m = null; draw(); });
@@ -97,25 +92,24 @@
     G.seg($('zs'), Z.map(k => [k, G.NAME[k]]), z, k => { S.z = k; G.memo.set('bess', k); S.h = S.i = S.m = null; draw(); });
     G.seg($('cfg'), Object.keys(CFGN).filter(k => B.cfg[k]).map(k => [k, CFGN[k]]), S.cfg, k => { S.cfg = k; G.memo.set('cfg', k); S.h = S.i = null; draw(); });
     G.dateCtl($('dates'), days, d, x => { S.d = x; S.h = null; day(); }, 'Остання');
-    $('ct').textContent = `${G.NAME[z]} · ${G.dLong(d)}`; $('srcl').textContent = G.src([z]) + ' Прогноз і розклад — наші.';
+    $('ct').textContent = `${G.NAME[z]}, ${G.dLong(d)}`; $('srcl').textContent = G.src([z]) + ' Прогноз і розклад — наші.';
     table(); ukr();
     if (!r) { $('k').innerHTML = $('panel').innerHTML = $('sch').innerHTML = $('leg').innerHTML = $('leg2').innerHTML = ''; $('idle').hidden=true; $('pr').innerHTML = '<div class="stub">Для цієї доби немає прогнозу.</div>'; return; }
     const ua = z === 'UA', fa = price(z, d, 'fa'), sf = fa && fa.some(v => v != null), has = r.real != null, zero = !r.q.some(v => v), sign = v => v >= 0 ? OK : BAD;
     $('k').innerHTML = card('Очікувано', eur(r.exp, z), ua ? 'за прогнозом цін, після витрат' : 'за прогнозом цін', DS) + card('Фактично', eur(r.real, z), has ? 'той самий розклад за фактичними цінами' : 'ціни ще не відомі', has ? sign(r.real) : null)
       + (has ? card('Теоретичний максимум', eur(r.ideal, z), 'якби ціни знали наперед' + (r.ideal > 0 ? '; ми взяли ' + pc(r.real, r.ideal) : '')) + card('«Як учора»', eur(r.yday, z), 'розклад за цінами попередньої доби') : card('Заряд, години', hrs(r.q, -1), 'найдешевші за прогнозом', CH) + card('Розряд, години', hrs(r.q, 1), 'найдорожчі за прогнозом', DS));
-    const fc = price(z, d, 'fc') || [], h = S.h == null ? Math.max(0, G.imax(r.q)) : S.h, sel = i => { S.h = i; day(); }, lab = r.q.map((_, i) => String(i + 1)), C = '#58e1c1';
-    $('leg').innerHTML = sw(C, 'Прогноз ціни') + (sf ? sw('#FFD49A', 'Факт ціни') : ''); $('leg2').innerHTML = sw(DS, 'Розряд') + sw(CH, 'Заряд') + (r.qi ? sw('#EAF0F7', 'Найкращий за фактом', 1) : '');
+    const fc = price(z, d, 'fc') || [], h = S.h == null ? Math.max(0, G.imax(r.q)) : S.h, sel = i => { S.h = i; day(); }, lab = r.q.map((_, i) => String(i + 1)), C = 'var(--acc)';
+    $('leg').innerHTML = sw(C, 'Прогноз ціни') + (sf ? sw('var(--fact)', 'Факт ціни') : ''); $('leg2').innerHTML = sw(DS, 'Розряд') + sw(CH, 'Заряд') + (r.qi ? sw('var(--ink)', 'Найкращий за фактом', 1) : '');
     const [t, c] = act(r.q[h]), it = [['Прогноз', fc[h] == null ? '—' : eur(fc[h], z), C], ...(sf ? [['Факт', fa[h] == null ? '—' : eur(fa[h], z)]] : []), ['Батарея', t, c]];
     if (r.qi) { const [u, w] = act(r.qi[h]); it.push(['Найкраще було б', u, w]); }
     G.panel($('panel'), G.tick(h,r.q.length)+(ua?' Київ':' CET'), it, 'Наведіть на годину');
-    G.band($('pr'), { q: { cur: fc, prev: sf ? fa : null }, prevColor: '#FFD49A', color: C, zero: false, x: lab, sel: h, onSel: sel });
+    G.band($('pr'), { q: { cur: fc, prev: sf ? fa : null }, prevColor: 'var(--fact)', color: C, zero: false, x: lab, sel: h, onSel: sel });
     $('idle').hidden=!zero
-    const none=zero&&!(r.qi||[]).some(v=>v)   // простій і за прогнозом, і за фактом — порожній графік не показуємо
+    const none=zero&&!(r.qi||[]).some(v=>v)
     $('sch').hidden=none;if(none)$('leg2').innerHTML=''
     G.updown($('sch'),{vals:r.q,ref:r.qi,sel:h,onSel:sel,hours:true,up:DS,down:CH,title:'Розряд (+) і заряд (−), МВт·год',labels:r.q.map((_,i)=>G.tick(i,r.q.length))})
 
   }
-  // Україна: складові результату й уточнення на ВДР
   function ukr() {
     const z = S.z, r = z === 'UA' ? rec(z, S.d) : null; $('ub').style.display = r ? 'flex' : 'none'; if (!r) return;
     const all = days.map(d => rec('UA', d)).filter(full), P = S.per ? all.slice(-S.per) : all, a = r.parts.real || r.parts.exp, g = k => G.sum(P.map(x => x.parts.real[k])), row = (n, k, s, h) => `<tr><th scope="row">${n}</th><td class="${s > 0 ? '' : 'neg'}">${eur(s * a[k], 'UA')}</td><td class="${s > 0 ? '' : 'neg'}">${eur(s * g(k), 'UA')}</td><td class="mut" style="white-space:normal;min-width:260px">${h}</td></tr>`;
@@ -131,7 +125,7 @@
     $('vt').innerHTML = 'Коли ціни РДН уже відомі, помилку прогнозу можна частково виправити: переставити години на ВДР.<br>' + G.dLong(S.d) + '. ' + t + (V.length && n ? `<br>За період (${V.length} діб, перестановка в ${act}): ${eur(v1, 'UA')} замість ${eur(v0, 'UA')}. Це за середніми цінами ВДР, а справжня угода може бути гіршою. Вигода зникає, якщо кожна МВт·год обходиться гірше за середню на ${G.fmt((v1 - v0) / n)} грн.` : '');
   }
   function table() {
-    $('mt').textContent = 'Усі ринки · ' + G.dLong(S.d);
+    $('mt').textContent = 'Усі ринки, ' + G.dLong(S.d);
     $('mk').innerHTML = '<thead><tr><th scope="col">Ринок</th><th scope="col">Заряд, години</th><th scope="col">Розряд, години</th><th scope="col">Очікувано</th><th scope="col">Фактично</th><th scope="col">Теоретичний максимум</th></tr></thead><tbody>' + Z.map(z => { const r = rec(z, S.d), a = `<tr data-z="${z}" class="${z === S.z ? 'on' : ''}"><th scope="row">${G.NAME[z]}</th>`;
       return r ? a + `<td class="ch">${hrs(r.q, -1)}</td><td class="ds">${hrs(r.q, 1)}</td><td>${eur(r.exp, z)}</td><td class="${r.real == null ? 'mut' : r.real >= 0 ? 'pos' : 'neg'}" style="font-weight:700">${eur(r.real, z)}</td><td>${eur(r.ideal, z)}</td></tr>` : a + '<td colspan="5" class="mut">немає прогнозу</td></tr>'; }).join('') + '</tbody>';
     pick($('mk'));
@@ -157,9 +151,9 @@
     $('ht').innerHTML = HEADH + '<tbody>' + [...Z, 'PL', 'SK', 'DE'].map(z => { const e = ((T.tab[z] || {})[S.cfg] || {})[S.hp]; return e ? lineH(z, e) : ''; }).join('') + '</tbody>'; pick($('ht'));
     const M = (T.mon || {})[S.z] || {}, ms = Object.keys(M).sort(); if (!ms.length) { $('mon').innerHTML = $('p3').innerHTML = ''; return; }
     const i = S.m == null || S.m >= ms.length ? ms.length - 1 : S.m, e = M[ms[i]], lab = m => m.slice(5, 7) + '.' + m.slice(2, 4), v = k => ms.map(m => M[m][k] == null ? null : M[m][k]);
-    $('mh').textContent = G.NAME[S.z] + ' по місяцях, батарея 2 год, ' + (S.z === 'UA' ? 'грн' : '€') + ' на 1 МВт'; $('ml').innerHTML = sw(CH, '«Як учора»') + sw('#EAF0F7', 'Теоретичний максимум', 1);
-    G.panel($('p3'), lab(ms[i]) + ' · діб: ' + e.n, [['«Як учора»', eur(e.yday, S.z) + ' · ' + pc(e.yday, e.ideal), CH], ['Теоретичний максимум', eur(e.ideal, S.z)]], 'Наведіть на місяць');
-    G.bars($('mon'), { title:'Результат за місяць',labels: ms.map(lab), sel: i, onSel: k => { S.m = k; hist(); }, series: [{ name:'Як учора',vals: v('yday'), color: CH }, { name:'Теоретичний максимум',vals: v('ideal'), color: '#EAF0F7', outline: true }] });
+    $('mh').textContent = G.NAME[S.z] + ' по місяцях, батарея 2 год, ' + (S.z === 'UA' ? 'грн' : '€') + ' на 1 МВт'; $('ml').innerHTML = sw(CH, '«Як учора»') + sw('var(--ink)', 'Теоретичний максимум', 1);
+    G.panel($('p3'), lab(ms[i]) + ', діб: ' + e.n, [['«Як учора»', eur(e.yday, S.z) + ', ' + pc(e.yday, e.ideal), CH], ['Теоретичний максимум', eur(e.ideal, S.z)]], 'Наведіть на місяць');
+    G.bars($('mon'), { title:'Результат за місяць',labels: ms.map(lab), sel: i, onSel: k => { S.m = k; hist(); }, series: [{ name:'Як учора',vals: v('yday'), color: CH }, { name:'Теоретичний максимум',vals: v('ideal'), color: 'var(--ink)', outline: true }] });
   }
   function draw() { day(); period(); hist(); }
   Promise.all([G.load('bess'), G.load('forecast')]).then(([b, f]) => {
@@ -181,5 +175,5 @@
   }).catch(e => G.err($('pr'), e));
 }
 </script>
-<script src="assets/explore.js?v=r58"></script></body>
+<script src="assets/explore.js?v=r60"></script></body>
 </html>
