@@ -8,8 +8,8 @@
 <link rel="canonical" href="https://gridcast.com.ua/battery">
 
 
-<link rel="stylesheet" href="assets/font.css?v=r56"><link rel="stylesheet" href="assets/app.css?v=r56"><link rel="stylesheet" href="assets/atlas.css?v=r56">
-<link rel="icon" href="assets/signal.svg?v=r56">
+<link rel="stylesheet" href="assets/font.css?v=r58"><link rel="stylesheet" href="assets/app.css?v=r58"><link rel="stylesheet" href="assets/atlas.css?v=r58">
+<link rel="icon" href="assets/signal.svg?v=r58">
 <style>
 #sch .two{height:130px}#sch .c{position:relative}#sch .u,#sch .d{position:relative}
 #sch i.id{position:absolute;left:0;right:0;margin:0 1px;background:none!important;border:1.5px solid #EAF0F7;pointer-events:none}
@@ -17,7 +17,7 @@
 .t tr[data-z]{cursor:pointer}.t tr.on{background:var(--line)}.t td{white-space:nowrap}.mut{color:var(--mut)}.inp{display:flex;flex-wrap:wrap;gap:12px}.inp label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}.inp input,.inp select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:44px;width:220px}.inp select{width:300px;max-width:100%}
 .pos{color:var(--ok)}.neg{color:var(--risk)}.ch{color:#87bafa}.ds{color:var(--acc)}
 </style>
-<link rel="stylesheet" href="assets/edition.css?v=r56"><link rel="stylesheet" href="assets/charts.css?v=r56"></head>
+<link rel="stylesheet" href="assets/edition.css?v=r58"><link rel="stylesheet" href="assets/charts.css?v=r58"></head>
 <body>
 <div id="hdr"></div>
 <main class="wrap">
@@ -60,13 +60,13 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r57"></script>
+<script src="assets/app.js?v=r58"></script>
 <script>
 {
   G.shell('battery.html');
   const $ = id => document.getElementById(id), Z = ['UA', 'HU', 'RO', 'RS'], CH = '#87bafa', DS = '#58e1c1', OK = '#4ADE80', BAD = '#FF7A85';
   const CFGN = { '1h': '1 год', '2h': '2 год', '4h': '4 год', '2h×2': '2 год, 2 цикли' }, PERN = [['H', 'бер – сер 2025'], ['0', 'вер 2025 – кві 2026'], ['1', 'тра – жов 2026']];
-  const S = { z: 'UA', cfg: '2h', d: null, h: null, per: 30, i: null, hp: '1', m: null };
+  const S = { z: G.memo.get('bess', Z, 'UA'), cfg: G.memo.get('cfg', Object.keys(CFGN), '2h'), d: null, h: null, per: 30, i: null, hp: '1', m: null };
   let B, F, days;
   // Україна: [різниця цін, заряд, розряд] → складові й чистий результат у гривнях; n — додатковий обсяг на ВДР
   // op — обленерго, '' — магістральна мережа (без розподілу), '*' — свій тариф
@@ -81,7 +81,7 @@
   }
   const full = r => r && r.real != null && r.ideal != null && r.yday != null;
   const card = (l, v, s, c) => `<div class="card"><span class="lab">${G.esc(l)}</span><span class="big num" style="${c ? 'color:' + c : ''}">${G.esc(v)}</span><span class="sub">${G.esc(s)}</span></div>`;
-  const pc = (a, b) => b > 0 && a != null ? G.fmt(a / b * 100) + ' %' : '—', eur = (v, z) => v == null ? '—' : G.fmt(Math.abs(v) < 0.5 ? 0 : v) + (z === 'UA' ? ' ₴' : ' €'), sw = (c, t, o) => `<span><i class="sw" style="${o ? 'border:2px solid ' + c : 'background:' + c}"></i>${t}</span>`;
+  const pc = (a, b) => b > 0 && a != null ? G.fmt(a / b * 100) + ' %' : '—', eur = (v, z) => v == null ? '—' : G.fmt(Math.abs(v) < 0.5 ? 0 : v) + (z === 'UA' ? ' грн' : ' €'), sw = (c, t, o) => `<span><i class="sw" style="${o ? 'border:2px solid ' + c : 'background:' + c}"></i>${t}</span>`;
   // ціни доби: Україна — грн, доба Києва (перша година — з кінця ряду CET); решта — €, CET
   function price(z, d, k) {
     const v = ((F.days[d] || {})[z] || {})[k]; if (!v) return null; if (z !== 'UA') return v;
@@ -91,11 +91,11 @@
   // години розкладу: «3–5, 14»; s = 1 — розряд, −1 — заряд
   function hrs(q, s) { const r = []; q.forEach((v, i) => { if (v * s <= 0.005) return; const l = r[r.length - 1]; if (l && l[1] === i) l[1] = i + 1; else r.push([i + 1, i + 1]); }); return r.length ? r.map(([a, b]) => a === b ? a : a + '–' + b).join(', ') : '—'; }
   const act = v => v > 0.005 ? ['розряд ' + G.fmt(v, 2) + ' МВт·год', DS] : v < -0.005 ? ['заряд ' + G.fmt(-v, 2) + ' МВт·год', CH] : ['без дії', null];
-  const pick = (el, z) => el.querySelectorAll('tr[data-z]').forEach(t => t.onclick = () => { S.z = t.dataset.z; S.h = S.i = S.m = null; draw(); });
+  const pick = (el, z) => el.querySelectorAll('tr[data-z]').forEach(t => t.onclick = () => { S.z = t.dataset.z; G.memo.set('bess', S.z); S.h = S.i = S.m = null; draw(); });
   function day() {
     const z = S.z, d = S.d, r = rec(z, d);
-    G.seg($('zs'), Z.map(k => [k, G.NAME[k]]), z, k => { S.z = k; S.h = S.i = S.m = null; draw(); });
-    G.seg($('cfg'), Object.keys(CFGN).filter(k => B.cfg[k]).map(k => [k, CFGN[k]]), S.cfg, k => { S.cfg = k; S.h = S.i = null; draw(); });
+    G.seg($('zs'), Z.map(k => [k, G.NAME[k]]), z, k => { S.z = k; G.memo.set('bess', k); S.h = S.i = S.m = null; draw(); });
+    G.seg($('cfg'), Object.keys(CFGN).filter(k => B.cfg[k]).map(k => [k, CFGN[k]]), S.cfg, k => { S.cfg = k; G.memo.set('cfg', k); S.h = S.i = null; draw(); });
     G.dateCtl($('dates'), days, d, x => { S.d = x; S.h = null; day(); }, 'Остання');
     $('ct').textContent = `${G.NAME[z]} · ${G.dLong(d)}`; $('srcl').textContent = G.src([z]) + ' Прогноз і розклад — наші.';
     table(); ukr();
@@ -110,6 +110,8 @@
     G.panel($('panel'), G.tick(h,r.q.length)+(ua?' Київ':' CET'), it, 'Наведіть на годину');
     G.band($('pr'), { q: { cur: fc, prev: sf ? fa : null }, prevColor: '#FFD49A', color: C, zero: false, x: lab, sel: h, onSel: sel });
     $('idle').hidden=!zero
+    const none=zero&&!(r.qi||[]).some(v=>v)   // простій і за прогнозом, і за фактом — порожній графік не показуємо
+    $('sch').hidden=none;if(none)$('leg2').innerHTML=''
     G.updown($('sch'),{vals:r.q,ref:r.qi,sel:h,onSel:sel,hours:true,up:DS,down:CH,title:'Розряд (+) і заряд (−), МВт·год',labels:r.q.map((_,i)=>G.tick(i,r.q.length))})
 
   }
@@ -124,7 +126,7 @@
       + `<tr class="on"><th scope="row">Лишається</th><td style="font-weight:700" class="${a.sum >= 0 ? 'pos' : 'neg'}">${eur(a.sum, 'UA')}</td><td style="font-weight:700" class="${g('sum') >= 0 ? 'pos' : 'neg'}">${eur(g('sum'), 'UA')}</td><td class="mut" style="white-space:normal">До податку на прибуток</td></tr></tbody>`;
     const V = P.filter(x => x.vdr != null), v0 = G.sum(V.map(x => x.real)), v1 = G.sum(V.map(x => x.vdr)), n = G.sum(V.map(x => x.n)), act = V.filter(x => x.n > 0).length; let t;
     if (r.real == null) t = 'Підказка з’явиться, коли вийдуть ціни РДН на цю добу.';
-    else if (!r.v) t = 'На цю добу міняти розклад не варто: вигода за цінами РДН менша за ' + G.fmt(B.ua.vmin) + ' ₴.';
+    else if (!r.v) t = 'На цю добу міняти розклад не варто: вигода за цінами РДН менша за ' + G.fmt(B.ua.vmin) + ' грн.';
     else t = `<b>Продати на ВДР</b> — години <span class="ds">${hrs(r.v.dq, 1)}</span>; <b>купити</b> — години <span class="ch">${hrs(r.v.dq, -1)}</span>. Вигода за цінами РДН: ${eur(r.v.ex, 'UA')}` + (r.vdr != null ? `; за середніми цінами ВДР разом вийшло ${eur(r.vdr, 'UA')} замість ${eur(r.real, 'UA')}.` : '; ціни ВДР ще не відомі.');
     $('vt').innerHTML = 'Коли ціни РДН уже відомі, помилку прогнозу можна частково виправити: переставити години на ВДР.<br>' + G.dLong(S.d) + '. ' + t + (V.length && n ? `<br>За період (${V.length} діб, перестановка в ${act}): ${eur(v1, 'UA')} замість ${eur(v0, 'UA')}. Це за середніми цінами ВДР, а справжня угода може бути гіршою. Вигода зникає, якщо кожна МВт·год обходиться гірше за середню на ${G.fmt((v1 - v0) / n)} грн.` : '');
   }
@@ -135,7 +137,7 @@
     pick($('mk'));
   }
   const HEAD = '<thead><tr><th scope="col">Ринок</th><th scope="col">Діб</th><th scope="col">За прогнозом</th><th scope="col">«Як учора»</th><th scope="col">Прогноз проти «як учора»</th><th scope="col">Теоретичний максимум</th><th scope="col">Збиткових діб</th></tr></thead>';
-  const line = (z, e) => { const a = e.fc == null ? null : e.fc - e.yday; return `<tr data-z="${z}" class="${z === S.z ? 'on' : ''}"><th scope="row">${G.NAME[z]}</th><td>${e.n}</td><td style="font-weight:700">${e.fc == null ? '<span class="mut">—</span>' : eur(e.fc, z) + ' <span class="mut">' + pc(e.fc, e.ideal) + '</span>'}</td><td>${eur(e.yday, z)} <span class="mut">${pc(e.yday, e.ideal)}</span></td><td class="${a == null ? 'mut' : a >= 0 ? 'pos' : 'neg'}">${a == null ? '—' : G.sgn(a) + (z === 'UA' ? ' ₴' : ' €')}</td><td>${eur(e.ideal, z)}</td><td>${e.fc == null ? '—' : e.fc_loss}</td></tr>`; };
+  const line = (z, e) => { const a = e.fc == null ? null : e.fc - e.yday; return `<tr data-z="${z}" class="${z === S.z ? 'on' : ''}"><th scope="row">${G.NAME[z]}</th><td>${e.n}</td><td style="font-weight:700">${e.fc == null ? '<span class="mut">—</span>' : eur(e.fc, z) + ' <span class="mut">' + pc(e.fc, e.ideal) + '</span>'}</td><td>${eur(e.yday, z)} <span class="mut">${pc(e.yday, e.ideal)}</span></td><td class="${a == null ? 'mut' : a >= 0 ? 'pos' : 'neg'}">${a == null ? '—' : G.sgn(a) + (z === 'UA' ? ' грн' : ' €')}</td><td>${eur(e.ideal, z)}</td><td>${e.fc == null ? '—' : e.fc_loss}</td></tr>`; };
   const HEADH = '<thead><tr><th scope="col">Ринок</th><th scope="col">Діб</th><th scope="col">Теоретичний максимум</th><th scope="col">«Як учора»</th></tr></thead>';
   const lineH = (z, e) => `<tr${Z.includes(z) ? ` data-z="${z}"` : ''} class="${z === S.z ? 'on' : ''}"><th scope="row">${G.NAME[z]}</th><td>${e.n}</td><td style="font-weight:700">${eur(e.ideal, z)}</td><td>${eur(e.yday, z)} <span class="mut">${pc(e.yday, e.ideal)}</span></td></tr>`;
   function period() {
@@ -179,5 +181,5 @@
   }).catch(e => G.err($('pr'), e));
 }
 </script>
-<script src="assets/explore.js?v=r57"></script></body>
+<script src="assets/explore.js?v=r58"></script></body>
 </html>
