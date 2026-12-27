@@ -1,7 +1,6 @@
-:root{--bg:#071e23;--card:#102e34;--acc:#4de5c3;--ink:#effaf7;--mut:#a3bfc1;--line:#28464c;--accbg:#16443f;--bar:#25535c;--bar2:#35616c;--fact:#ffd49a;--ok:#71eabc}
 body,button,input,select,h1,h2,h3,.logo,.num,.t td{font-family:'Golos Text',Arial,sans-serif;font-variant-numeric:tabular-nums}
 body{font-size:15px}
-header.top{background:#071e23f5;backdrop-filter:blur(14px)}
+header.top{background:var(--bg);backdrop-filter:blur(14px)}
 header.top .wrap{gap:8px 24px}
 .logo{font-size:25px;letter-spacing:-1.3px;gap:6px}
 .menu a.on{border-bottom:2px solid var(--acc)}
@@ -11,18 +10,16 @@ main.wrap{padding-top:30px;padding-bottom:44px;gap:24px}
 .wrap{max-width:1200px}
 h1{font-weight:650;letter-spacing:-1.3px;font-size:clamp(28px,3.5vw,39px)}
 h2{font-size:20px;font-weight:600}
-.eyebrow{color:var(--acc);font-size:11px;letter-spacing:1.7px;font-weight:650;margin-bottom:6px}
-.eyebrow:before{content:"";display:inline-block;vertical-align:middle;background:currentColor;width:19px;height:2px;margin-right:8px}
 .card,.chart{border-radius:18px;box-shadow:0 6px 22px #0312171a}
 .chart{padding:22px}
-.seg button.on{color:#09262a}
+.seg button.on{color:var(--on-acc)}
 .card.big,.card .big{font-weight:600;letter-spacing:-1.2px}
-button.card:hover,a.card:hover,.btn:hover{background:#173c41;border-color:#427176}
+button.card:hover,a.card:hover,.btn:hover{background:var(--hover);border-color:var(--hover-line)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--fact);outline-offset:2px}
 small,.plotmeta{font-size:13px;color:var(--mut)}
 #markets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:13px}
 #markets .card{display:grid;grid-template-columns:1fr 42%;align-items:center;gap:10px;padding:16px 21px}
-#markets .card.on{background:#133b3d;border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+#markets .card.on{background:var(--sel);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 #markets .card b{display:block;font-size:clamp(24px,2.4vw,31px);font-weight:600;letter-spacing:-1px;margin:3px 0}
 #markets .card svg{width:100%;height:60px}
 #markets .card i{display:inline-block;width:19px;height:12px;border-radius:2px;margin-right:8px}
@@ -56,7 +53,6 @@ small,.plotmeta{font-size:13px;color:var(--mut)}
  nav.menu a{padding:10px 6px}
 }
 @media(max-width:360px){.upd{display:none}.menu-toggle{margin-left:auto}#dates .ghost{display:none}}
-/* Atlas · головний графік на першому екрані */
 main.home{padding-top:16px;gap:16px}
 .hero h1{font-size:25px;letter-spacing:-.7px}
 #price{scroll-margin-top:84px;padding:16px 20px}
@@ -72,7 +68,7 @@ main.home{padding-top:16px;gap:16px}
 .chart:has([data-mode="1"]) #leg span:nth-child(2) i,#price:has([data-mode="1"]) #actual:before{width:9px;height:9px;border:0;border-radius:50%;background:var(--fact)!important}
 .explain{font-size:13px;color:var(--mut)}.explain summary{cursor:pointer;color:var(--acc)}
 .chart .lines,.chart .bars,.chart .two{background:linear-gradient(to bottom,var(--line) 1px,transparent 1px) 0 0/100% 25%;border-bottom:1px solid var(--line)}
-.chart .lines .cols div.on,.chart .col.on,.chart .two .c.on{background:#4de5c31a}
+.chart .lines .cols div.on,.chart .col.on,.chart .two .c.on{background:var(--cell)}
 .chart .axis,.chart .labs{font-size:11px;letter-spacing:0;color:var(--mut)}
 .chart .axis .num,.chart .labs .num{font-weight:400;letter-spacing:0}
 .chart .lines svg polyline{stroke-linejoin:round;stroke-linecap:round}
