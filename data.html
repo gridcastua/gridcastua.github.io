@@ -6,11 +6,10 @@
 <title>Gridcast — дані</title>
 <meta name="description" content="Історія цін РДН, наших прогнозів, оцінки вітру й сонця та палива: перегляд, порівняння ринків і вивантаження в CSV.">
 <link rel="canonical" href="https://gridcast.com.ua/data">
-
-
-<link rel="stylesheet" href="assets/font.css?v=r58"><link rel="stylesheet" href="assets/app.css?v=r58"><link rel="stylesheet" href="assets/atlas.css?v=r58">
-<link rel="icon" href="assets/signal.svg?v=r58">
-<link rel="stylesheet" href="assets/edition.css?v=r58"><link rel="stylesheet" href="assets/charts.css?v=r58"></head>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
+<link rel="stylesheet" href="assets/theme.css?v=r60"><link rel="stylesheet" href="assets/font.css?v=r60"><link rel="stylesheet" href="assets/app.css?v=r60"><link rel="stylesheet" href="assets/atlas.css?v=r60">
+<link rel="icon" href="assets/signal.svg?v=r60">
+<link rel="stylesheet" href="assets/edition.css?v=r60"><link rel="stylesheet" href="assets/charts.css?v=r60"></head>
 <body>
 <div id="hdr"></div>
 <main class="wrap">
@@ -28,11 +27,11 @@
 
 <div id="dataset"></div><div class="panel" id="panel"></div><p class="note" id="srcl" style="margin:0"></p>
 <div class="scroll"><table class="t" id="tab"></table></div>
-<div class="card" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px"><button class="btn on" id="dl" style="background:#58e1c1;color:#1A1500;border:0">Завантажити CSV</button><span class="sub" id="dln" style="flex:1 1 260px"></span></div>
+<div class="card" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px"><button class="btn on" id="dl" style="background:var(--acc);color:var(--on-acc);border:0">Завантажити CSV</button><span class="sub" id="dln" style="flex:1 1 260px"></span></div>
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r58"></script>
+<script src="assets/app.js?v=r60"></script>
 <script>
 {
   G.shell('data.html');
@@ -48,10 +47,10 @@
     ex: { name: 'Сальдо обмінів (плюс — експорт)', unit: 'МВт', keys: ['UA', 'HU', 'RO', 'RS', 'SK', 'PL'], dl: false, src: 'ENTSO-E Transparency Platform' },
     fuel: { name: 'Газ TTF і CO₂', unit: '€/МВт·год газу, €/т CO₂', keys: ['TTF', 'CO₂', 'Собівартість'], dl: true, daily: true }
   };
-  const COLX = { 'HU-UA': '#22D3C5', 'SK-UA': '#FBBF77', 'PL-UA': '#FF8A65', 'RO-UA': '#87bafa', 'MD-UA': '#9AE6B4', 'UA-HU': '#0F8F86', 'UA-SK': '#B07F45', 'UA-PL': '#B5553A', 'UA-RO': '#3F6DB5', 'UA-MD': '#5FA077', 'HU-RS': '#B794F6', 'RS-HU': '#EAF0F7', 'TTF': '#FF8A65', 'CO₂': '#9AE6B4', 'Собівартість': '#58e1c1' };
+  const COLX = { 'HU-UA': 'var(--HU)', 'SK-UA': 'var(--SK)', 'PL-UA': 'var(--PL)', 'RO-UA': 'var(--cool)', 'MD-UA': 'var(--DE)', 'UA-HU': 'var(--HU-2)', 'UA-SK': 'var(--SK-2)', 'UA-PL': 'var(--PL-2)', 'UA-RO': 'var(--RO-2)', 'UA-MD': 'var(--DE-2)', 'HU-RS': 'var(--RS)', 'RS-HU': 'var(--ink)', 'TTF': 'var(--PL)', 'CO₂': 'var(--DE)', 'Собівартість': 'var(--acc)' };
   const S = { ds: 'dam', on: { HU: true, RO: true, RS: true }, step: 'h', from: null, to: null, h: null };
   const kurs = d => (F.days[d] || {}).kurs || 49;
-  function get(ds, key, d) {           // масив 24 значень або число (добові)
+  function get(ds, key, d) {
     const base = key.replace('·ф', ''), fact = key.endsWith('·ф');
     if (ds === 'dam' || ds === 'fc') { const e = (F.days[d] || {})[key]; const v = e && e[ds === 'dam' ? 'fa' : 'fc']; return v && key === 'UA' ? v.map(x => x == null ? null : x / kurs(d)) : v || null; }
     if (ds === 'err') { const e = (F.days[d] || {})[key]; if (!e || !e.fc || !e.fa) return null; const k = key === 'UA' ? kurs(d) : 1; return e.fc.map((x, i) => x == null || e.fa[i] == null ? null : (x - e.fa[i]) / k); }
@@ -64,13 +63,12 @@
     const a = new Set([...Object.keys(F.days), ...Object.keys(M.res || {}), ...(M.fuel || []).map(r => r[0])]);
     return [...a].sort();
   }
-  function color(k) { const b = k.replace('·ф', ''); return COLX[k] || G.COL[b] || '#EAF0F7'; }
+  function color(k) { const b = k.replace('·ф', ''); return COLX[k] || G.COL[b] || 'var(--ink)'; }
   function label(k) { if (S.ds === 'cross') return k.replace('-', ' → '); return k.endsWith('·ф') ? G.NAME[k.replace('·ф', '')] + ' факт' : (G.NAME[k] || k) + (S.ds === 'wind' || S.ds === 'sun' ? ' оцінка' : ''); }
   function build() {
     const ds = DS[S.ds], days = allDays().filter(d => d >= S.from && d <= S.to), act = ds.keys.filter(k => S.on[k]);
     const daily = ds.daily || S.step === 'd', X = [];
     if (daily) days.forEach(d => X.push({ d, h: null })); else days.forEach(d => { const n = Math.max(0, ...act.map(k => { const v = get(S.ds, k, d); return Array.isArray(v) ? v.length : 0; })) || 24; for (let h = 1; h <= n; h++) X.push({ d, h }); });
-    // кінець періоду, де ще немає жодного значення (напр. факт на завтра), не показуємо
     const at = (k, x) => { const v = get(S.ds, k, x.d); return !Array.isArray(v) ? v : x.h ? v[x.h - 1] : v.find(y => y != null); };
     let end = X.length; while (end && !act.some(k => at(k, X[end - 1]) != null)) end--;
     if (end) X.length = end;
@@ -85,22 +83,22 @@
     $('ser').innerHTML = ds.keys.map(k => `<button data-k="${k}" class="${S.on[k] ? 'on' : ''}" aria-pressed="${!!S.on[k]}" style="${S.on[k] ? 'border-color:' + color(k) : ''}"><i class="sw" style="${k.endsWith('·ф') ? 'border:2px solid ' + color(k) + ';box-sizing:border-box' : 'background:' + color(k)}"></i>${G.esc(label(k))}</button>`).join('');
     $('ser').querySelectorAll('button').forEach(b => b.onclick = () => { S.on[b.dataset.k] = !S.on[b.dataset.k]; draw(); });
     const { X, ser, daily } = build();
-    const unit = daily && (S.ds === 'wind' || S.ds === 'sun' || S.ds === 'ex') ? 'ГВт·год за добу' : daily && S.ds !== 'fuel' ? ds.unit + ' · база (середнє за добу)' : ds.unit;
+    const unit = daily && (S.ds === 'wind' || S.ds === 'sun' || S.ds === 'ex') ? 'ГВт·год за добу' : daily && S.ds !== 'fuel' ? ds.unit + ', база (середнє за добу)' : ds.unit;
     $('ct').textContent = ds.name; $('unit').title = '';
     $('srcl').textContent = S.ds === 'dam' || S.ds === 'err' ? G.src(ds.keys.filter(k => S.on[k])) : ''; $('unit').textContent = unit;
     const n=X.length,live=ser.filter(s=>s.vals.some(v=>v!=null))
-    let last=n-1;while(last>0&&!live.every(s=>s.vals[last]!=null))last--   // остання година, де є значення всіх рядів
+    let last=n-1;while(last>0&&!live.every(s=>s.vals[last]!=null))last--
     if(!last)last=Math.max(0,...live.map(s=>G.lastI(s.vals)))
     const hv=S.h==null||S.h>=n?last:S.h
     G.status({dam:'forecast',fc:'forecast',err:'forecast',wind:'market',sun:'market',fuel:'market',cross:'cross',ex:'supply'}[S.ds])
-    const full=X.map(x=>G.dShort(x.d)+(x.h?' · '+G.tick(x.h-1):''))
+    const full=X.map(x=>G.dShort(x.d)+(x.h?', '+G.tick(x.h-1):''))
     const labels=X.map((x,i)=>daily?G.dShort(x.d):n<=24?G.tick(x.h-1):x.h===1?G.dShort(x.d):'')
     G.graph($('dataset'),{fixedPrice:['dam','fc'].includes(S.ds),title:ds.name,kind:'line',labels,full,sel:hv,onSel:i=>{S.h=i;draw()},series:ser.map(s=>({name:label(s.k),color:color(s.k),dashed:s.k.endsWith('·ф'),vals:s.vals}))})
     const x = X[hv] || {};
-    G.panel($('panel'), x.d ? G.dShort(x.d) + (x.h ? ' · ' + G.tick(x.h-1)+' CET' : '') : '—', ser.map(s => [label(s.k), G.fmt(s.vals[hv], S.ds === 'fuel' || daily ? 1 : 0), color(s.k)]), 'Наведіть на графік');
+    G.panel($('panel'), x.d ? G.dShort(x.d) + (x.h ? ', ' + G.tick(x.h-1)+' CET' : '') : '—', ser.map(s => [label(s.k), G.fmt(s.vals[hv], S.ds === 'fuel' || daily ? 1 : 0), color(s.k)]), 'Наведіть на графік');
     $('tab').innerHTML = '<thead><tr><th scope="col">Ряд</th><th scope="col">Максимум</th><th scope="col">Мінімум</th><th scope="col">Значень</th></tr></thead><tbody>'
       + ser.map(s => { const a = G.imax(s.vals), b = G.imin(s.vals); const lab = i => X[i] ? G.dShort(X[i].d) + (X[i].h ? ' ' + G.tick(X[i].h-1) : '') : '';
-        return `<tr><th scope="row">${G.esc(label(s.k))}</th><td>${a < 0 ? '—' : G.fmt(s.vals[a], 1) + ' · ' + lab(a)}</td><td>${b < 0 ? '—' : G.fmt(s.vals[b], 1) + ' · ' + lab(b)}</td><td>${s.vals.filter(v => v != null).length}</td></tr>`; }).join('') + '</tbody>';
+        return `<tr><th scope="row">${G.esc(label(s.k))}</th><td>${a < 0 ? '—' : G.fmt(s.vals[a], 1) + ', ' + lab(a)}</td><td>${b < 0 ? '—' : G.fmt(s.vals[b], 1) + ', ' + lab(b)}</td><td>${s.vals.filter(v => v != null).length}</td></tr>`; }).join('') + '</tbody>';
     $('dl').hidden = !ds.dl;
     $('dln').textContent = ds.dl ? 'CSV з обраними рядами, періодом і кроком. Години — CET. Посилаючись, вказуйте джерело: Gridcast.' : (S.ds === 'dam' ? 'Біржові ціни' : 'Ці дані') + ' не вивантажуємо — їх можна взяти на сайтах джерел: ' + ds.src + '.';
     $('dl').onclick = () => {
@@ -121,5 +119,5 @@
   }).catch(e => G.err($('tab'), e));
 }
 </script>
-<script src="assets/explore.js?v=r58"></script></body>
+<script src="assets/explore.js?v=r60"></script></body>
 </html>
