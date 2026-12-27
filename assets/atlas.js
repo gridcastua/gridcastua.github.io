@@ -48,11 +48,11 @@ G.load('forecast').then(D=>{
   $('actual').setAttribute('aria-pressed',show)
   $('actual').onclick=()=>{show=!show;if(!show&&mode===1)mode=0;render()}
   const err=valid(a.map((x,i)=>x!=null&&b[i]!=null?Math.abs(x-b[i]):null))
-  const top=a.map((x,i)=>[x,i]).filter(([x])=>x!=null).sort((a,b)=>b[0]-a[0]).slice(0,3).map(p=>hr(p[1])).join(' · ')
+  const top=a.map((x,i)=>[x,i]).filter(([x])=>x!=null).sort((a,b)=>b[0]-a[0]).slice(0,3).map(p=>hr(p[1])).join(', ')
   const ib=G.imax(b)
   $('average').textContent=fmt(mean(a))
-  $('stats').innerHTML=[['Мінімум · '+hr(im),fmt(a[im])],['Максимум · '+hr(ip),fmt(a[ip])],[comp?'Пік попередньої доби':'Пік факту · '+hr(ib),fmt(b[ib])],['Розмах прогнозу',fmt(ip<0?null:a[ip]-a[im])]].map(([l,v])=>'<div><small>'+l+'</small><b>'+v+' '+unit+'</b></div>').join('')
-  $('mae').textContent=comp?'Немає факту за добу':fmt(mean(err))+' '+unit+'/МВт·год · '+err.length+' год'; $('srcl').textContent=G.src([z])+' '+(comp?'Порівняння з попередньою добою.':'Сума абсолютних похибок за годинами '+fmt(err.length?G.sum(err):null)+' '+unit+'/МВт·год. Абсолютна похибка від 50 € за МВт·год у '+err.filter(x=>x>=(unit==='€'?50:50*D.days[day].kurs)).length+' з '+err.length+' годин.')+(ip>=0&&b[ib]?' Різниця між піками '+G.pct((a[ip]/b[ib]-1)*100)+'.':'')
+  $('stats').innerHTML=[['Мінімум, '+hr(im),fmt(a[im])],['Максимум, '+hr(ip),fmt(a[ip])],[comp?'Пік попередньої доби':'Пік факту, '+hr(ib),fmt(b[ib])],['Розмах прогнозу',fmt(ip<0?null:a[ip]-a[im])]].map(([l,v])=>'<div><small>'+l+'</small><b>'+v+' '+unit+'</b></div>').join('')
+  $('mae').textContent=comp?'Немає факту за добу':fmt(mean(err))+' '+unit+'/МВт·год, '+err.length+' год'; $('srcl').textContent=G.src([z])+' '+(comp?'Порівняння з попередньою добою.':'Сума абсолютних похибок за годинами '+fmt(err.length?G.sum(err):null)+' '+unit+'/МВт·год. Абсолютна похибка від 50 € за МВт·год у '+err.filter(x=>x>=(unit==='€'?50:50*D.days[day].kurs)).length+' з '+err.length+' годин.')+(ip>=0&&b[ib]?' Різниця між піками '+G.pct((a[ip]/b[ib]-1)*100)+'.':'')
   $('peaks').textContent=top
   $('dateName').textContent=G.dWd(day)
   $('axisZone').textContent=tz
@@ -74,7 +74,7 @@ G.load('forecast').then(D=>{
  $('before').onclick=()=>pick(Math.max(0,h-1));$('after').onclick=()=>pick(Math.min(a.length-1,h+1))
  range.oninput=()=>pick(+range.value)
  const pl=D.d2?.PL
- if(pl)$('poland').innerHTML='<b>Польща · D+2 · '+G.dLong(D.d2.date)+'</b><span>Середня '+fmt(mean(pl))+' €/МВт·год</span><span>Пік '+fmt(pl[G.imax(pl)])+' € о '+hr(G.imax(pl))+' CET</span>'
+ if(pl)$('poland').innerHTML='<b>Польща, '+G.dLong(D.d2.date)+' (на дві доби наперед)</b><span>Середня '+fmt(mean(pl))+' €/МВт·год</span><span>Пік '+fmt(pl[G.imax(pl)])+' € о '+hr(G.imax(pl))+' CET</span>'
  else $('poland').hidden=true
  render();new ResizeObserver(draw).observe(plot)
 }).catch(e=>G.err(document.getElementById('markets'),e))
