@@ -1,4 +1,4 @@
-:root{--acc:#58e1c1;--fact:#f4c183;--plot-height:clamp(210px,32svh,326px)}
+:root{--plot-height:clamp(210px,32svh,326px)}
 svg.atlas-graph{width:100%;height:var(--plot-height);display:block;overflow:visible;touch-action:pan-y;cursor:crosshair;margin-top:9px;outline-offset:4px}
 svg.atlas-graph:focus-visible{outline:1px solid var(--acc)}
 svg.atlas-graph text{font-family:'Golos Text',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.05px}
@@ -15,14 +15,12 @@ svg.atlas-graph>*{pointer-events:none}
 .chart-dock:has(.numbers[open]) .numbers{width:100%}
 summary{cursor:pointer}
 .chart-dock summary{color:var(--mut);list-style:none;text-align:right;padding:5px 0}
-.chart-dock summary:before{content:"＋ ";color:var(--acc)}
-.chart-dock details[open] summary:before{content:"− "}
 .chart-dock summary:hover,.topic summary:hover{color:var(--ink)}
 .table-scroll{overflow:auto;max-height:275px;position:relative;overscroll-behavior:contain}
 .table-scroll thead{position:sticky;top:0;z-index:1;background:var(--card)}
 .table-scroll table td,.table-scroll table th{padding:6px 12px;text-align:right;font-size:13px;white-space:nowrap}
 .table-scroll table th:first-child{text-align:left}
-.table-scroll tbody .selected{background:#163a3c}
+.table-scroll tbody .selected{background:var(--sel)}
 .value-link,.series-tag{font:inherit;color:var(--acc);cursor:pointer;border:0;background:none;padding:4px 0}
 .value-link:hover{text-decoration:underline}
 .topic,.pair-list{padding:8px 0;border-bottom:1px solid var(--line)}
@@ -52,7 +50,7 @@ summary{cursor:pointer}
 #srcl{line-height:1.6}
 #sch .chart-dock{margin-bottom:6px}
 .chart .stub{padding:14px 0;border:0}
-.t tbody tr:hover{background:#163537}
+.t tbody tr:hover{background:var(--hover)}
 main .note,main p.lead{max-width:82ch}
 main section{scroll-margin-top:74px}
 @media(max-width:700px){
@@ -232,14 +230,14 @@ main svg.atlas-graph{margin-top:5px}
 .chart-dock .graph-unit:empty{display:none}
 .axis-limit{font-size:12px;white-space:nowrap}
 .axis-limit select{color:var(--ink);background:var(--bg);border:none;font:inherit;padding:0 2px;height:34px;cursor:pointer}
-.axis-limit option:disabled{color:#809698}
+.axis-limit option:disabled{color:var(--mut)}
 .axis-info{color:var(--fact);font-size:12px;flex-basis:100%;order:3}
 .chart-dock:not(.side-table) .numbers[open]{order:4}
 .home .side-table .axis-limit{display:block}
 .home .side-table .axis-info:not([hidden]){display:block;max-width:350px}
 
 #mobile-mode{display:none}
-#price:has([data-mode="3"]) .legend span i{height:10px;width:10px;background:#2a7068;border-top:2px solid var(--acc)}
+#price:has([data-mode="3"]) .legend span i{height:10px;width:10px;background:var(--acc-soft);border-top:2px solid var(--acc)}
 #price:has([data-mode="3"]) #actual:before{border-top-style:solid}
 @media(max-width:530px){
  #price .tools #modes{display:none}
@@ -295,7 +293,7 @@ main :is(#fuel,#load) .lab{flex:1}
  main #fuel .card:nth-child(n+3) .lab{min-height:2.7em}
  main #fuel .card:last-child .sub{white-space:normal;text-wrap:balance}
 }
-:root{--mut:#a6bdbf;--line:#2a4348}
+
 header.top .logo{font-size:25px;letter-spacing:-1.25px;font-weight:630;gap:6px}
 header.top .logo svg{height:31px;width:33px}
 .menu a{letter-spacing:-.12px}
@@ -304,15 +302,15 @@ main p.note,main p.lead{line-height:1.55;text-wrap:pretty}
 main .num,main #stats,main .t{font-variant-numeric:tabular-nums}
 main .t td{font-weight:440}
 main .t th{font-weight:560}
-main .t thead th{color:#b1c9c9}
+main .t thead th{color:var(--mut)}
 main .chart .panel .it b{letter-spacing:-.18px}
-.t tbody tr.on{background:#163a3c}
+.t tbody tr.on{background:var(--sel)}
 main .compact summary:hover,.topic summary:hover,.pair-list summary:hover{color:var(--acc)}
 main .compact summary{font-weight:450}
 main .seg button:disabled,main .ctl button:disabled,main .shuttle button:disabled{opacity:.36;cursor:default}
 main .ctl button:disabled:hover{color:var(--mut)}
 button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-main .release-hour{padding:4px 8px;line-height:1.5;font-size:12px;background:#153638;color:var(--acc);border:1px solid #36665f;border-radius:4px;cursor:pointer}
+main .release-hour{padding:4px 8px;line-height:1.5;font-size:12px;background:var(--cell);color:var(--acc);border:1px solid var(--line);border-radius:4px;cursor:pointer}
 svg.held{cursor:default}
 svg.held rect[y="0"]{stroke:var(--acc);stroke-width:1px}
 .section-nav select{width:122px}
@@ -353,5 +351,27 @@ main .prose .model-intro p.lead{margin:15px 0 18px;font-size:14px}
  .model-intro nav{display:flex;flex-direction:column;align-items:start}
  .model-intro button{color:var(--mut);background:none;font-size:14px;text-align:left;border:none;cursor:pointer;padding:7px 0}
  .model-intro button:hover{color:var(--acc)}
- .model-intro button:before{content:'↳';color:var(--acc);margin-right:10px}
 }
+#markets button[aria-pressed=true]{box-shadow:none;padding-left:0;font-weight:700}
+#markets button[aria-pressed=true] b{font-weight:700}
+.chart-dock summary{text-decoration:underline;text-underline-offset:3px}
+.card,main .scroll,main .t{border-radius:0}
+main .scroll,main .t{border:0;background:none}
+main .t thead th,main .t tbody th,main .t td{background:none}
+main .t tbody tr.on>*{background:var(--sel)}
+#gst{border-width:1px 0 0;padding-inline:0}
+.btn,select,input{border-radius:3px}
+.bar,.bar i,.tr,.tr i{border-radius:0!important}
+.theme-switch{font:inherit;font-size:12px;color:var(--mut);background:none;border:0;padding:6px 0;cursor:pointer;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.theme-switch:hover{color:var(--ink)}
+nav.menu .theme-switch{display:none}
+@media(max-width:970px){
+ header.top .theme-switch{display:none}
+ nav.menu.expanded .theme-switch{display:block;font-size:14px;text-align:left;padding:10px 6px}
+}
+@media(max-width:640px){
+ main .scroll .t :is(thead,tbody) th:first-child{background:var(--bg)}
+ main .scroll .t tbody tr.on th:first-child{background:var(--sel)}
+}
+.theme-change *{transition:none!important}
+@media(min-width:971px) and (max-width:1130px){.upd{display:none}}
