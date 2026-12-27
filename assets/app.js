@@ -43,14 +43,51 @@ const G = (() => {
       toggle.onclick = () => setOpen(!nav.classList.contains('expanded'));
       document.addEventListener('keydown', e => { if(e.key === 'Escape' && nav.classList.contains('expanded')){setOpen(false); toggle.focus()} });
     }
-    if (f) f.innerHTML = `<footer><div class="wrap"><span>Прогноз має інформаційний характер і не є торговою чи інвестиційною порадою.</span><span>Дані: ENTSO-E, HUPX, OPCOM, SEEPEX, TGE, OKTE, ОР України, Open-Meteo, AGSI, JAO, НЕК «Укренерго», hydroinfo.hu</span></div></footer>`;
+    if (f) f.innerHTML = `<footer><div class="wrap"><span>Прогноз має інформаційний характер і не є торговою чи інвестиційною порадою.</span><span>Дані: ENTSO-E, HUPX, OPCOM, SEEPEX, TGE, OKTE, ОР України, Open-Meteo, AGSI, JAO, НЕК «Укренерго», hydroinfo.hu</span><span id="upd-all"></span></div></footer>`;
+  }
+  /* Вибір відвідувача (країна, валюта, тип графіка, шкала…) лишається в його браузері. Дату не запам'ятовуємо: сторінка відкривається на новій добі. */
+  const memo = (() => {
+    const read = () => { try { const m = JSON.parse(localStorage.getItem('gc-view')); return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; } };
+    return { get: (k, allowed, def) => { const v = read()[k]; return allowed.includes(v) ? v : def; },
+      set: (k, v) => { const m = read(); if (m[k] === v) return; m[k] = v; try { localStorage.setItem('gc-view', JSON.stringify(m)); } catch (e) { } } };
+  })();
+  /* Час оновлення: у шапці — головне джерело сторінки, у підвалі — кожне окремо; збій завантаження видно вгорі сторінки. */
+  const PART = { forecast: 'прогноз і факт', bess: 'батареї', market: 'паливо, вітер і сонце', supply: 'генерація, запаси й обміни', cross: 'ціни перетинів' };
+  const MAIN = { 'battery.html': 'bess', 'market.html': 'market', 'supply.html': 'supply', 'about.html': 'supply' };
+  const STAT = {};                                                   // назва → час даних або false, якщо не завантажилось
+  let lead = null;
+  function status(name) {
+    if (name) lead = name;
+    const key = lead || MAIN[document.querySelector('nav.menu a.on')?.dataset.page] || 'forecast', made = STAT[key];
+    const at = m => { const [d, t] = m.split(' '); return [dShort(d), t]; };
+    const u = document.getElementById('upd'), all = document.getElementById('upd-all'), bad = Object.keys(STAT).filter(k => STAT[k] === false);
+    if (u && made) { const [d, t] = at(made); u.innerHTML = `<span class="long">Оновлено </span>${d}<span class="long"> о</span> ${t} CET`; }
+    else if (u && made === false) u.textContent = 'Немає даних';
+    u?.parentElement.classList.toggle('bad', bad.length > 0);
+    if (all) all.textContent = 'Оновлено (CET): ' + Object.keys(PART).filter(k => k in STAT).map(k => PART[k] + ' — ' + (STAT[k] ? at(STAT[k]).join(' ') : 'не завантажилось')).join('; ') + '.';
+    if (!bad.length) return;
+    let box = document.getElementById('load-alert');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'load-alert'; box.setAttribute('role', 'alert');
+      box.innerHTML = '<span></span><button class="btn">Спробувати ще раз</button>';
+      box.lastChild.onclick = () => location.reload(); document.querySelector('main').prepend(box);
+    }
+    box.firstChild.textContent = 'Не завантажилось: ' + bad.map(k => PART[k] || k).join('; ') + '. Частина сторінки може бути порожньою.';
+  }
+  const failed = name => STAT[name] === false;
+  async function read(name, extra) {
+    const r = await fetch('data/' + name + '.json?v=' + Math.floor(Date.now() / 300000) + extra, { signal: AbortSignal.timeout?.(20000) });
+    if (!r.ok) throw new Error(name + ': ' + r.status);
+    return r.json();
   }
   async function load(name) {
-    const r = await fetch('data/' + name + '.json?v=' + Math.floor(Date.now() / 300000));
-    if (!r.ok) throw new Error(name + ': ' + r.status);
-    const j = await r.json();
-    const u = document.getElementById('upd');
-    if (u && j.made && (!u.dataset.made || j.made < u.dataset.made)) { u.dataset.made=j.made; const [d, t] = j.made.split(' '); u.textContent = 'Оновлено ' + dShort(d) + ' о ' + t + ' CET'; }
+    let j;
+    try { j = await read(name, ''); }
+    catch (e) {
+      await new Promise(ok => setTimeout(ok, 1500));
+      try { j = await read(name, '&r=1'); } catch (e2) { STAT[name] = false; status(); throw e2; }
+    }
+    if (j.made) { STAT[name] = j.made; status(); }
     if (!SEEN[name]) { SEEN[name] = j.made; watch(name); }
     return j;
   }
@@ -86,15 +123,16 @@ const G = (() => {
   const line=(x,y,x2,y2,c,w=1,dash='')=>'<path d="M'+x+' '+y+'L'+x2+' '+y2+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>'
   const dot=(x,y,c,r=4)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="var(--bg)" stroke-width="1.6"/>'
 
-  const preferred={UAH:0,EUR:0}
+  const LIMITS={UAH:[8000,12000,16000,20000],EUR:[250,500,750,1000]}
+  const preferred={UAH:memo.get('limUAH',LIMITS.UAH,0),EUR:memo.get('limEUR',LIMITS.EUR,0)}
   function priceAxis(svg,o,min,max){
     if(!o.price&&!o.fixedPrice){
       svg.priceAxis=null
       return null
     }
     const local=svg.id==='canvas'?document.getElementById('ct').textContent.includes('грн'):svg.id==='pr-price'&&document.querySelector('#zs .on')?.dataset.k==='UA'
-    const key=local?'UAH':'EUR',choices=local?[8000,12000,16000,20000]:[250,500,750,1000]
-    svg.setLimit=value=>{preferred[key]=value;paint(svg,svg.config)}
+    const key=local?'UAH':'EUR',choices=LIMITS[key]
+    svg.setLimit=value=>{preferred[key]=value;memo.set('lim'+key,value);paint(svg,svg.config)}
     if(!preferred[key]&&o.kind==='hourbars'){
       const other=(o.axisReference||[]).filter(Number.isFinite)
       const lo=Math.min(min,...other),hi=Math.max(max,...other)
@@ -108,7 +146,7 @@ const G = (() => {
     if(!preferred[key]){
       const other=(o.axisReference||[]).filter(Number.isFinite)
       const lo=Math.min(min,...other),hi=Math.max(max,...other)
-      const steps=local?[1000,1500,2000,2500,3000,4000,5000,6000,8000,10000]:[20,25,30,40,50,60,75,100,125,150,200,250,300,400,500]
+      const steps=local?[100,150,200,250,300,400,500,600,800,1000,1500,2000,2500,3000,4000,5000,6000,8000,10000]:[20,25,30,40,50,60,75,100,125,150,200,250,300,400,500]
       const pad=(hi-lo)*.08
       let step=steps.find(x=>(hi-lo+2*pad)<=4*x)||Math.ceil((hi-lo+2*pad)/4)
       const floor=lo>=0?Math.max(0,lo-pad):lo-pad
@@ -123,7 +161,6 @@ const G = (() => {
     const step=top===250?50:top===750?150:top===1000?200:top===500?100:top/4
     const bottom=min<0?Math.floor(min/step)*step:0
     svg.priceAxis={key,choices,limit,top,bottom,min,max,unit:local?'грн':'€'}
-    svg.setLimit=value=>{preferred[key]=value;paint(svg,svg.config)}
     return [bottom,top,step]
   }
   function paint(svg,o){
@@ -185,7 +222,7 @@ const G = (() => {
     const guide=X(i)
     if(rhythm){
      const zero=B+44,amp=Math.max(.001,...delta.filter(Number.isFinite).map(Math.abs))
-     let caption=spread?'Максимум − мінімум':rel?'Прогноз − '+series[1].name.toLowerCase():kind==='balance'?(o.hours?'Зміна за годину':'Зміна за добу'):(kind==='stack'||mix?'Сума':o.price?'Прогноз':series.length>1?series[0].name:'Значення')+' − середнє'
+     let caption=spread?'Максимум − мінімум':rel?o.diffName||'Прогноз − '+series[1].name.toLowerCase():kind==='balance'?(o.hours?'Зміна за годину':'Зміна за добу'):(kind==='stack'||mix?'Сума':o.price?'Прогноз':series.length>1?series[0].name:'Значення')+' − середнє'
      caption=caption.replace(/^ · /,'').slice(0,w<480?26:60)
      g+=svgText(L,B+20,caption,'start')+svgText(R,B+20,delta[i]==null?'—':sgn(delta[i],1),'end',shade(delta[i]))
      g+=line(L,zero,R,zero,'#48636a')
@@ -313,7 +350,7 @@ const G = (() => {
   function priceChart(plot,a,b,show,h,mode,labels,onSel){
    const series=[vector(a,mint,'Прогноз')]
    if(show)series.push(vector(b,sand,plot.dataset.actual||'Факт',{dashed:true}))
-   plot.dataset.mode=mode;inspect(plot,{series,labels,sel:h,onSel,price:true,axisReference:b,hours:true,title:'Погодинні ціни',kind:['line','difference','step','hourbars'][mode]})
+   plot.dataset.mode=mode;inspect(plot,{series,labels,diffName:plot.dataset.diff,sel:h,onSel,price:true,axisReference:b,hours:true,title:'Погодинні ціни',kind:['line','difference','step','hourbars'][mode]})
   }
 
   function pricePanel(el,o){
@@ -328,12 +365,12 @@ const G = (() => {
    el.priceState=o
    const n=o.x.length,svg=el.querySelector('svg'),range=el.querySelector('input'),other=o.q.prev||Array(n).fill(null),show=other.some(Number.isFinite)
    range.max=n-1;range.value=o.sel
-   el.mode??=3; if(!show&&el.mode===1)el.mode=0
+   el.mode??=+memo.get('mode',['0','1','2','3'],'3'); if(!show&&el.mode===1)el.mode=0
    el.repaint=()=>priceChart(svg,o.q.cur,other,show,o.sel,el.mode||0,o.x.map((_,i)=>tick(i,n)),o.onSel)
    const modes=el.querySelector('.price-switch')
    if(!modes.children.length){
     seg(modes,priceModes,'3',k=>{
-     el.mode=+k
+     el.mode=+k;memo.set('mode',k)
      update()
      el.repaint()
     })
@@ -395,7 +432,7 @@ const G = (() => {
   function err(el, e) { el.innerHTML = `<div class="stub">Дані тимчасово недоступні. Спробуйте оновити сторінку пізніше.</div>`; console.error(e); }
   const SRC = { UA: 'АТ «Оператор ринку»', HU: 'HUPX', RO: 'OPCOM', RS: 'SEEPEX', PL: 'TGE', SK: 'OKTE', DE: 'EPEX SPOT' };
   const src = zs => 'Фактичні ціни — ' + zs.filter(z => SRC[z]).map(z => SRC[z] + ' (' + NAME[z] + ')').join(', ') + '.';
-  return { graph,tick,hourLabel,priceChart,priceModes,src, stack, updown, band, lastI, WX, wkName, NAME, COL, esc, fmt, pct, sgn, dLong, dWd, dShort, addDays, sameHour, todayKyiv, kyivH, sum, imax, imin, shell, load, bars, panel, seg, dateCtl, err, niceMax };
+  return { memo,status,failed,graph,tick,hourLabel,priceChart,priceModes,src, stack, updown, band, lastI, WX, wkName, NAME, COL, esc, fmt, pct, sgn, dLong, dWd, dShort, addDays, sameHour, todayKyiv, kyivH, sum, imax, imin, shell, load, bars, panel, seg, dateCtl, err, niceMax };
 })();
 /* Лічильник відвідувань GoatCounter (без cookies). Рахує лише на живому домені; свої заходи вимкнути в браузері: gridcast.com.ua/#toggle-goatcounter */
 (() => {
