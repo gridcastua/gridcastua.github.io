@@ -6,11 +6,10 @@
 <title>Gridcast — різниця цін між ринками</title>
 <meta name="description" content="Різниця цін РДН між Україною, Угорщиною, Румунією та Сербією по годинах: за прогнозом на завтра і за фактом.">
 <link rel="canonical" href="https://gridcast.com.ua/spreads">
-
-
-<link rel="stylesheet" href="assets/font.css?v=r58"><link rel="stylesheet" href="assets/app.css?v=r58"><link rel="stylesheet" href="assets/atlas.css?v=r58">
-<link rel="icon" href="assets/signal.svg?v=r58">
-<link rel="stylesheet" href="assets/edition.css?v=r58"><link rel="stylesheet" href="assets/charts.css?v=r58"></head>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
+<link rel="stylesheet" href="assets/theme.css?v=r60"><link rel="stylesheet" href="assets/font.css?v=r60"><link rel="stylesheet" href="assets/app.css?v=r60"><link rel="stylesheet" href="assets/atlas.css?v=r60">
+<link rel="icon" href="assets/signal.svg?v=r60">
+<link rel="stylesheet" href="assets/edition.css?v=r60"><link rel="stylesheet" href="assets/charts.css?v=r60"></head>
 <body>
 <div id="hdr"></div>
 <main class="wrap">
@@ -32,7 +31,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r58"></script>
+<script src="assets/app.js?v=r60"></script>
 <script>
 {
   G.shell('spreads.html');
@@ -41,8 +40,7 @@
   S.p = PK.indexOf(G.memo.get('pair', PK, PK[0]));
   const $ = id => document.getElementById(id);
   let D, C = {}, days;
-  const X24 = (from, to) => { const e = (C[S.d] || {})[from + '-' + to]; return e && e.p.map((v, i) => e.q[i] === 0 ? null : v); };   // 0 МВт — перетин не пропонували
-  // після вартості перетину: везти є сенс лише туди, де дорожче, і лише якщо різниця більша за ціну перетину
+  const X24 = (from, to) => { const e = (C[S.d] || {})[from + '-' + to]; return e && e.p.map((v, i) => e.q[i] === 0 ? null : v); };
   const after = (a, b, s) => { const ab = X24(b, a), ba = X24(a, b); return (ab && ba) ? s.map((v, i) => v == null || (v > 0 ? ab : ba)[i] == null ? null : v > 0 ? Math.max(0, v - ab[i]) : Math.min(0, v + ba[i])) : null; };
   const val = (z, d, k) => { const e = (D.days[d] || {})[z]; if (!e || !e[k]) return null; const ku = D.days[d].kurs || 49; return z === 'UA' ? e[k].map(x => x == null ? null : x / ku) : e[k]; };
   function draw() {
@@ -52,7 +50,7 @@
     G.dateCtl($('dates'), days, d, x => { S.d = x; S.h = null; draw(); });
     const sp = P.map(([a, b]) => { const x = val(a, d, S.mode), y = val(b, d, S.mode); return x && y ? x.map((v, i) => v == null || y[i] == null ? null : v - y[i]) : null; });
     $('pairs').innerHTML = P.map(([a, b], k) => { const s = sp[k]; if (!s) return ''; const i = G.imax(s.map(v => v == null ? null : Math.abs(v))), pos = s.filter(v => v > 0).length;
-      return `<button class="card${k === S.p ? ' on' : ''}" data-k="${k}"><span style="font-weight:700">${G.NAME[a]} − ${G.NAME[b]}</span><span class="num" style="font-size:22px;font-weight:800">${G.sgn(s[i])} €</span><span class="sub">найбільша за модулем о ${G.tick(i,s.length)} · ${G.NAME[a]} дорожча ${pos} з ${s.filter(v => v != null).length} год</span></button>`; }).join('');
+      return `<button class="card${k === S.p ? ' on' : ''}" data-k="${k}"><span style="font-weight:700">${G.NAME[a]} − ${G.NAME[b]}</span><span class="num" style="font-size:22px;font-weight:800">${G.sgn(s[i])} €</span><span class="sub">найбільша за модулем о ${G.tick(i,s.length)}, ${G.NAME[a]} дорожча ${pos} з ${s.filter(v => v != null).length} год</span></button>`; }).join('');
     $('pairs').querySelectorAll('button').forEach(b => b.onclick = () => { S.p = +b.dataset.k; G.memo.set('pair', PK[S.p]); S.h = null; draw(); });
     if (!sp[S.p]) S.p = sp.findIndex(x => x);
     if (S.p < 0) { S.p = 0; $('ct').textContent = 'Немає даних на цю дату'; $('two').innerHTML = ''; cross(); return; }
@@ -63,28 +61,28 @@
     $('net').hidden = !nt; $('net').classList.toggle('on', S.net); $('net').setAttribute('aria-pressed', S.net); $('net').onclick = () => { S.net = !S.net; draw(); };
     $('srcl').textContent = (S.mode === 'fa' ? G.src([a, b]) : 'Наш прогноз.' + (a === 'UA' && raw[raw.length - 1] == null ? ' Остання година CET (' + G.tick(raw.length - 1, raw.length) + ') — це вже 00:00 наступної доби за Києвом; прогнозу України на неї ще немає, він вийде завтра зранку.' : '')) + (S.net && nt && nt.some(v => v == null) ? ' Порожні години — у потрібному напрямку перетин не пропонували.' : none ? ' Перетин у напрямку дорожчого ринку на цю добу не пропонували.' : '');
     $('ct').textContent = S.net && nt ? 'Різниця після ціни перетину' : 'Різниця цін';
-    $('leg').innerHTML = `<span><i class="sw" style="background:#58e1c1"></i>${G.NAME[a]} дорожча</span><span><i class="sw" style="background:#87bafa"></i>${G.NAME[b]} дорожча</span>`;
+    $('leg').innerHTML = `<span><i class="sw" style="background:var(--acc)"></i>${G.NAME[a]} дорожча</span><span><i class="sw" style="background:var(--neg)"></i>${G.NAME[b]} дорожча</span>`;
     const hv = S.h == null ? Math.max(0,G.imax(s.map(v=>v==null?null:Math.abs(v)))) : S.h;
     const x = val(a, d, S.mode), y = val(b, d, S.mode);
     G.panel($('panel'), G.tick(hv,s.length)+' CET',
-      [['Різниця', G.sgn(s[hv]) + ' €', s[hv] > 0 ? '#58e1c1' : '#87bafa'], [G.NAME[a], G.fmt(x[hv]) + ' €'], [G.NAME[b], G.fmt(y[hv]) + ' €'], ...(nt && raw[hv] != null ? [['Перетин ' + (raw[hv] > 0 ? b + '→' + a : a + '→' + b), nt[hv] == null ? 'не пропонували' : G.fmt((raw[hv] > 0 ? X24(b, a) : X24(a, b))[hv], 2) + ' €'], ...(nt[hv] == null ? [] : [['Після перетину', G.sgn(nt[hv], 1) + ' €']])] : [])], 'Наведіть на годину');
-    G.updown($('two'),{vals:s,labels:s.map((_,i)=>G.tick(i,s.length)),hours:true,title:'Різниця, €/МВт·год · CET',sel:hv,up:'#58e1c1',down:'#87bafa',onSel:i=>{S.h=i;draw()}})
+      [['Різниця', G.sgn(s[hv]) + ' €', s[hv] > 0 ? 'var(--acc)' : 'var(--neg)'], [G.NAME[a], G.fmt(x[hv]) + ' €'], [G.NAME[b], G.fmt(y[hv]) + ' €'], ...(nt && raw[hv] != null ? [['Перетин ' + (raw[hv] > 0 ? b + '→' + a : a + '→' + b), nt[hv] == null ? 'не пропонували' : G.fmt((raw[hv] > 0 ? X24(b, a) : X24(a, b))[hv], 2) + ' €'], ...(nt[hv] == null ? [] : [['Після перетину', G.sgn(nt[hv], 1) + ' €']])] : [])], 'Наведіть на годину');
+    G.updown($('two'),{vals:s,labels:s.map((_,i)=>G.tick(i,s.length)),hours:true,title:'Різниця, €/МВт·год, CET',sel:hv,up:'var(--acc)',down:'var(--neg)',onSel:i=>{S.h=i;draw()}})
     cross();
   }
   function cross() {
     const E = C[S.d] || {}, ks = ['HU-UA', 'UA-HU', 'SK-UA', 'UA-SK', 'PL-UA', 'UA-PL', 'RO-UA', 'UA-RO', 'MD-UA', 'UA-MD', 'HU-RS', 'RS-HU'].filter(k => E[k]), nm = k => k.split('-').map(z => G.NAME[z]).join(' → ');
-    $('xh').textContent = 'Ціни перетинів · ' + G.dLong(S.d);
+    $('xh').textContent = 'Ціни перетинів, ' + G.dLong(S.d);
     if (!ks.length) { $('xtab').innerHTML = '<tbody><tr><td>' + (G.failed('cross') ? 'Ціни перетинів не завантажились.' : 'Результатів аукціонів на цю дату немає.') + '</td></tr></tbody>'; $('xplot').innerHTML = ''; $('xpanel').innerHTML = ''; return; }
     if (!E[S.x]) S.x = ks[0];
     $('xtab').innerHTML = '<thead><tr><th scope="col">Напрямок</th><th scope="col">Найдорожча година</th><th scope="col">Годин із ціною</th><th scope="col">Потужність, МВт</th></tr></thead><tbody>' + ks.map(k => { const { p, q } = E[k], i = G.imax(p), w = p.filter(v => v > 0).length, f = q.filter(v => v != null), lo = Math.min(...f), hi = Math.max(...f);
-      return `<tr data-k="${k}" style="cursor:pointer;${k === S.x ? 'background:var(--line)' : ''}"><th scope="row"><button style="all:unset;cursor:pointer" aria-pressed="${k === S.x}">${nm(k)}</button></th><td>${p[i] > 0 ? G.fmt(p[i], 2) + ' € · ' + G.tick(i,p.length) : i<0?'—':'0'}</td><td>${w} з ${p.length}</td><td>${!f.length ? '—' : hi === 0 ? 'не пропонували' : lo === hi ? G.fmt(hi) : G.fmt(lo) + '–' + G.fmt(hi)}</td></tr>`; }).join('') + '</tbody>';
+      return `<tr data-k="${k}" style="cursor:pointer;${k === S.x ? 'background:var(--line)' : ''}"><th scope="row"><button style="all:unset;cursor:pointer" aria-pressed="${k === S.x}">${nm(k)}</button></th><td>${p[i] > 0 ? G.fmt(p[i], 2) + ' €, ' + G.tick(i,p.length) : i<0?'—':'0'}</td><td>${w} з ${p.length}</td><td>${!f.length ? '—' : hi === 0 ? 'не пропонували' : lo === hi ? G.fmt(hi) : G.fmt(lo) + '–' + G.fmt(hi)}</td></tr>`; }).join('') + '</tbody>';
     $('xtab').querySelectorAll('tbody tr').forEach(r => r.onclick = () => { S.x = r.dataset.k; S.xi = null; cross(); });
     const { p, q } = E[S.x], i = S.xi == null ? G.imax(p) : S.xi;
-    G.panel($('xpanel'), nm(S.x)+' · '+G.tick(i,p.length)+' CET', [['Ціна', G.fmt(p[i], 2) + ' €', '#58e1c1'], ['Потужність', G.fmt(q[i]) + ' МВт', '#87bafa']], 'Наведіть на годину');
-    G.bars($('xplot'), { hours:true,title:'Ціна перетину, €/МВт·год · CET',labels:p.map((_,k)=>G.tick(k,p.length)),series:[{name:'Ціна',vals:p, color: '#58e1c1' }], sel: i, onSel: k => { S.xi = k; cross(); } });
+    G.panel($('xpanel'), nm(S.x)+', '+G.tick(i,p.length)+' CET', [['Ціна', G.fmt(p[i], 2) + ' €', 'var(--acc)'], ['Потужність', G.fmt(q[i]) + ' МВт', 'var(--neg)']], 'Наведіть на годину');
+    G.bars($('xplot'), { hours:true,title:'Ціна перетину, €/МВт·год, CET',labels:p.map((_,k)=>G.tick(k,p.length)),series:[{name:'Ціна',vals:p, color: 'var(--acc)' }], sel: i, onSel: k => { S.xi = k; cross(); } });
   }
   Promise.all([G.load('forecast'), G.load('cross').catch(() => ({ days: {} }))]).then(([j, c]) => { D = j; C = c.days || {}; days = Object.keys(D.days).filter(d => (D.days[d].HU || {}).fc); S.d = days[days.length - 1]; draw(); }).catch(e => G.err($('pairs'), e));
 }
 </script>
-<script src="assets/explore.js?v=r58"></script></body>
+<script src="assets/explore.js?v=r60"></script></body>
 </html>
