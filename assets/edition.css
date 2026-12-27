@@ -1,6 +1,5 @@
-:root{--bg:#0b1d21;--card:#11272b;--ink:#eff4f2;--mut:#9eb6b7;--line:#274045;--acc:#58e1c1;--fact:#f4c183}
 body{font-size:15px}
-header.top{background:#0b1d21fa;backdrop-filter:none}
+header.top{background:var(--bg);backdrop-filter:none}
 header.top .wrap{padding-block:12px}
 .logo{letter-spacing:-1.5px;font-weight:650;font-size:26px;gap:9px}
 .upd .dot{display:none}
@@ -54,7 +53,7 @@ main.home{gap:0;padding-top:23px}
 .ticks{position:relative;height:36px;flex:1}
 #timeTicks{height:100%;display:flex;align-items:center;position:relative}
 #timeTicks i{flex:1;display:grid;justify-content:center}
-#timeTicks i:after{content:"";background:#587477;width:1px;height:8px}
+#timeTicks i:after{content:"";background:var(--axis);width:1px;height:8px}
 #timeTicks .full:after{height:15px}
 #timeTicks:before{content:"";position:absolute;left:var(--hour);transform:translateX(-50%);width:3px;height:22px;background:var(--acc)}
 .ticks:focus-within{outline:1px solid var(--acc)}
@@ -146,6 +145,6 @@ aside h2 small{font-weight:400;letter-spacing:0}
  main .scroll .t{overflow:visible}
  main .scroll .t :is(th,td){padding:8px 9px;font-size:13px}
  main .scroll .t :is(thead,tbody) th:first-child{position:sticky;left:0;z-index:1;background:var(--card);border-right:1px solid var(--line)}
- main .scroll .t tbody tr.on th:first-child{background:#163a3c}
+ main .scroll .t tbody tr.on th:first-child{background:var(--sel)}
  main .scroll .t td .bar{min-width:84px}
 }
