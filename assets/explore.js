@@ -58,7 +58,7 @@
    if(!d.open)return
    const rows=[...o.series]
    if(o.band?.lo)rows.push({name:'Нижня межа',vals:o.band.lo},{name:'Верхня межа',vals:o.band.hi})
-   if(o.price&&rows.length===2)rows.push({name:'Δ',vals:rows[0].vals.map((v,i)=>v==null||rows[1].vals[i]==null?null:v-rows[1].vals[i])})
+   if(o.price&&rows.length===2)rows.push({name:o.diffName||'Прогноз − факт',vals:rows[0].vals.map((v,i)=>v==null||rows[1].vals[i]==null?null:v-rows[1].vals[i])})
    const labels=o.full||o.labels,signature=JSON.stringify([labels,rows.map(r=>[r.vals,r.name])])
    if(previous!==signature){
     previous=signature
