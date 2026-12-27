@@ -9,13 +9,13 @@
  }
  const page=document.querySelector('nav.menu a.on')?.dataset.page
  const units={
-  'chart-plot2':'Збіг годин із 4','chart-two':'€/МВт·год · CET','chart-sch':'МВт·год','chart-gplot':'% · за тижнями',
-  'chart-plot':'МВт · CET','chart-oplot':'МВт','chart-nplot':'ГВт·год','chart-wplot':'ГВт·год','chart-fplot':'м³/с',
-  'chart-xplot':page==='market.html'?'МВт · CET':'€/МВт·год · CET',
-  'plot-price':'€/МВт·год · CET'
+  'chart-plot2':'Збіг годин із 4','chart-two':'€/МВт·год, CET','chart-sch':'МВт·год','chart-gplot':'%, за тижнями',
+  'chart-plot':'МВт, CET','chart-oplot':'МВт','chart-nplot':'ГВт·год','chart-wplot':'ГВт·год','chart-fplot':'м³/с',
+  'chart-xplot':page==='market.html'?'МВт, CET':'€/МВт·год, CET',
+  'plot-price':'€/МВт·год, CET'
  }
  function install(svg){
-  const dock=node('div','chart-dock'),d=node('details','numbers'),btn=node('summary','', 'Значення'),holder=node('div','table-scroll')
+  const dock=node('div','chart-dock'),d=node('details','numbers'),btn=node('summary','', 'Таблиця значень'),holder=node('div','table-scroll')
   const unit=node('span','graph-unit')
   const parent=svg.id==='canvas'?document.querySelector('.inspection'):svg.parentElement.querySelector('.price-hour')||svg
   parent.after(dock)
@@ -36,7 +36,7 @@
    const o=svg.config
    if(!o||!svg.isConnected)return
    const currency=by('zs')?.querySelector('.on')?.textContent==='Україна'?'грн':'€'
-   unit.textContent=svg.id==='canvas'?'':svg.id==='pr-price'?(currency+'/МВт·год · '+(currency==='грн'?'Київ':'CET')):units[svg.id]||''
+   unit.textContent=svg.id==='canvas'?'':svg.id==='pr-price'?(currency+'/МВт·год, '+(currency==='грн'?'Київ':'CET')):units[svg.id]||''
 
    const a=svg.priceAxis
    axis.hidden=!a
@@ -45,7 +45,7 @@
     if(key!==axisKey){
      const limits=[...new Set([0,...a.choices,...(a.limit?[a.top]:[])])]
      choice.replaceChildren(...limits.map(v=>{
-      if(!v)return new Option('Баланс',0,false,!a.limit);const opt=new Option((a.min<0?'До ':'0 – ')+num(v)+' '+a.unit,v,false,!!a.limit&&v===a.top)
+      if(!v)return new Option('Авто',0,false,!a.limit);const opt=new Option((a.min<0?'До ':'0 – ')+num(v)+' '+a.unit,v,false,!!a.limit&&v===a.top)
       opt.disabled=v<a.max;return opt
      }))
      axisKey=key
