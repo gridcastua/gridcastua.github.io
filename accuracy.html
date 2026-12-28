@@ -7,8 +7,8 @@
 <meta name="description" content="Прогноз цін РДН поруч із фактом по годинах: чи вгадані найдорожчі й найдешевші години, де дорожче і де прогноз помиляється.">
 <link rel="canonical" href="https://gridcast.com.ua/accuracy">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r60"><link rel="stylesheet" href="assets/font.css?v=r60"><link rel="stylesheet" href="assets/app.css?v=r60"><link rel="stylesheet" href="assets/atlas.css?v=r60">
-<link rel="icon" href="assets/signal.svg?v=r60">
+<link rel="stylesheet" href="assets/theme.css?v=r61"><link rel="stylesheet" href="assets/font.css?v=r61"><link rel="stylesheet" href="assets/app.css?v=r61"><link rel="stylesheet" href="assets/atlas.css?v=r61">
+<link rel="icon" href="assets/signal.svg?v=r61">
 <style>
 .hm{display:grid;grid-template-columns:44px repeat(var(--n,24),1fr);gap:2px;min-width:560px}
 .hm span{font:500 11px 'Golos Text',sans-serif;color:var(--mut);display:flex;align-items:center;justify-content:center}.hm span.d{justify-content:flex-start}
@@ -16,7 +16,7 @@
 .bar{display:block;height:6px;border-radius:3px;background:var(--line);min-width:120px}.bar i{display:block;height:100%;border-radius:3px}
 #mk tr[data-z]{cursor:pointer}#mk tr.on{background:var(--line)}
 </style>
-<link rel="stylesheet" href="assets/edition.css?v=r60"><link rel="stylesheet" href="assets/charts.css?v=r60"></head>
+<link rel="stylesheet" href="assets/edition.css?v=r61"><link rel="stylesheet" href="assets/charts.css?v=r61"></head>
 <body>
 <div id="hdr"></div>
 <main class="wrap">
@@ -48,7 +48,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r60"></script>
+<script src="assets/app.js?v=r61"></script>
 <script>
 {
   G.shell('accuracy.html');
@@ -118,12 +118,14 @@
   function draw() {
     one(); const P = period(), R = P.map(d => day(S.z, d)).filter(r => r && r.n != null);
     G.seg($('per'), [['7', '7 діб'], ['15', '15 діб'], ['30', '30 діб'], ['0', 'Усе']], String(S.per), k => { S.per = +k; S.h2 = S.c = null; draw(); });
-    const m = G.sum(R.map(r => r.m)), n = G.sum(R.map(r => r.n)), [t, c] = cmp(m, n);
-    $('sum').innerHTML = R.length ? `${G.NAME[S.z]}, ${R.length} діб: сума відхилень <b style="color:var(--txt,var(--ink))">${G.fmt(m)} €</b>. Простий прогноз «завтра як сьогодні» дав би ${G.fmt(n)} €: <span style="color:${c}">${t}</span>, ближчі до факту в ${R.filter(r => r.m < r.n).length} з ${R.length} діб.` : 'Ще немає даних для порівняння.';
+    const m = G.sum(R.map(r => r.m)), n = G.sum(R.map(r => r.n)), k = R.length, hs = G.sum(R.map(r => r.ok.length)), b = Math.round((1 - m / n) * 100), win = R.filter(r => r.m < r.n).length;
+    const one10 = k % 10 === 1 && k % 100 !== 11, few = k % 10 > 1 && k % 10 < 5 && (k % 100 < 12 || k % 100 > 14);
+    const than = !n || !b ? 'мав таку саму точність, як повторення вчорашньої ціни,' : b > 0 ? `був <span style="color:var(--ok)">точнішим</span> за повторення вчорашньої ціни на ${b} %` : `був <span style="color:var(--risk)">менш точним</span> за повторення вчорашньої ціни на ${-b} %`;
+    $('sum').innerHTML = k ? `${G.NAME[S.z]}. За ${one10 ? 'останню' : 'останні'} ${k} ${one10 ? 'добу' : few ? 'доби' : 'діб'} середня абсолютна похибка становила <b style="color:var(--ink)">${G.fmt(m / hs, 2)} €/МВт·год</b>. Gridcast ${than} і виграв у ${win} із ${k} діб.` : 'Ще немає даних для порівняння.';
     hours(P); pairs(P); heat(P);
   }
   G.load('forecast').then(j => { D = j; days = Object.keys(j.days).sort().filter(d => Z.some(z => day(z, d))); S.d = days[days.length - 1]; draw(); }).catch(e => G.err($('plot'), e));
 }
 </script>
-<script src="assets/explore.js?v=r60"></script></body>
+<script src="assets/explore.js?v=r61"></script></body>
 </html>
