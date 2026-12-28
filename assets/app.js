@@ -266,6 +266,8 @@ const G = (() => {
          g+=line(x-bw/2,y,x+bw/2,y,mint,3)
         }
         if(Number.isFinite(actual)){
+         if(j===i)g+=line(x,Y(actual),x,Y(0),'var(--bg)',4)
+         g+=line(x,Y(actual),x,Y(0),sand,j===i?1.8:1.1)
          g+=line(x-dx*.43,Y(actual),x+dx*.43,Y(actual),'var(--bg)',5)
          g+=line(x-dx*.43,Y(actual),x+dx*.43,Y(actual),sand,2.5)
         }
@@ -289,7 +291,8 @@ const G = (() => {
         if(!stairs)s.vals.forEach((v,j)=>{if(Number.isFinite(v)&&!Number.isFinite(s.vals[j-1])&&!Number.isFinite(s.vals[j+1]))g+=dot(X(j),Y(v),c,3)})
       })
     }
-    g+=line(guide,22,guide,B,bar?'var(--guide)':mint,1,'3 3')
+    const tops=kind==='hourbars'?series.map(s=>s.vals[i]).filter(Number.isFinite).map(v=>Math.min(Y(v),Y(0))):[]
+    g+=line(guide,22,guide,tops.length?Math.min(...tops):B,bar?'var(--guide)':mint,1,'3 3')
     if(!bar&&kind!=='hourbars')series.slice().reverse().forEach(s=>{if(Number.isFinite(s.vals[i]))g+=dot(guide,Y(s.vals[i]),colorAt(s,i),4.6)})
     const cap=String(o.full?.[i]||labels[i]||i+1),width=Math.min(w-8,cap.length*em*.6+18),cx=Math.max(width/2+2,Math.min(w-width/2-2,guide))
     g+='<rect x="'+(cx-width/2)+'" y="0" rx="3" width="'+width+'" height="20" fill="'+mint+'"/>'+svgText(cx,14.5,cap,'middle','var(--on-acc)')
