@@ -3,7 +3,7 @@ G.load('forecast').then(D=>{
  const $=id=>document.getElementById(id),plot=$('canvas'),range=$('hour'),names=['UA','HU','RO','RS']
  const days=Object.keys(D.days).filter(d=>D.days[d].HU?.fc).sort()
  const fmt=x=>G.fmt(x,1),hr=i=>i<0?'—':G.tick(i,a?.length),valid=a=>a.filter(Number.isFinite),mean=a=>valid(a).length?G.sum(valid(a))/valid(a).length:null
- let day=days.at(-1),z=G.memo.get('home',names,'UA'),cur=G.memo.get('cur',['loc','eur'],'loc'),h=null,mode=+G.memo.get('mode',['0','1','2','3'],'3'),show=true,a,b,unit,comp
+ let day=days.at(-1),z=G.memo.get('home',names,'UA'),cur=G.memo.get('cur',['loc','eur'],'loc'),h=null,mode=+G.memo.get('mode',['0','1','2','3'],'3'),show=false,a,b,unit,comp
  const unitOf=k=>k==='UA'&&cur==='loc'?'грн':'€'
  function series(k,d,t){
   const e=D.days[d]?.[k],v=e?.[t]
@@ -21,9 +21,11 @@ G.load('forecast').then(D=>{
  }
  function render(){
   a=series(z,day,'fc');unit=unitOf(z);b=series(z,day,'fa')
+  const before=comp
   comp=!valid(b).length
+  if(comp!==before)show=!comp
   if(comp)b=series(z,G.addDays(day,-1),'fa')
-  if(mode===1)show=true
+  if(mode===1&&!show)mode=3
   const ip=G.imax(a),im=G.imin(a),tz=z==='UA'?'Київ':'CET'
   range.max=a.length-1
   if(h===null||h>=a.length)h=Math.max(0,ip)
@@ -44,15 +46,16 @@ G.load('forecast').then(D=>{
   $('mobile-mode').onchange=e=>$('modes').querySelector('[data-k="'+e.target.value+'"]').click()
   $('ct').textContent=unit+'/МВт·год'
   $('zone').textContent=tz
-  $('actual').textContent=comp?'Факт '+G.dShort(G.addDays(day,-1)):'Факт'
+  const prior=G.dShort(G.addDays(day,-1)),label=comp?'Ціна '+prior:'Факт'
+  $('actual').innerHTML='<i></i>'+label
   $('actual').setAttribute('aria-pressed',show)
-  $('actual').onclick=()=>{show=!show;if(!show&&mode===1)mode=0;render()}
+  $('actual').onclick=()=>{show=!show;render()}
   const err=valid(a.map((x,i)=>x!=null&&b[i]!=null?Math.abs(x-b[i]):null))
   const top=a.map((x,i)=>[x,i]).filter(([x])=>x!=null).sort((a,b)=>b[0]-a[0]).slice(0,3).map(p=>hr(p[1])).join(', ')
   const ib=G.imax(b)
   $('average').textContent=fmt(mean(a))
-  $('stats').innerHTML=[['Мінімум, '+hr(im),fmt(a[im])],['Максимум, '+hr(ip),fmt(a[ip])],[comp?'Пік попередньої доби':'Пік факту, '+hr(ib),fmt(b[ib])],['Розмах прогнозу',fmt(ip<0?null:a[ip]-a[im])]].map(([l,v])=>'<div><small>'+l+'</small><b>'+v+' '+unit+'</b></div>').join('')
-  $('mae').textContent=comp?'немає факту':fmt(mean(err))+' '+unit+(err.length<a.length?' за '+err.length+' год':''); $('srcl').textContent=G.src([z])+' '+(comp?'Порівняння з попередньою добою.':'Сума абсолютних похибок за годинами '+fmt(err.length?G.sum(err):null)+' '+unit+'/МВт·год. Абсолютна похибка від 50 € за МВт·год у '+err.filter(x=>x>=(unit==='€'?50:50*D.days[day].kurs)).length+' з '+err.length+' годин.')+(ip>=0&&b[ib]?' Різниця між піками '+G.pct((a[ip]/b[ib]-1)*100)+'.':'')
+  $('stats').innerHTML=[['Мінімум, '+hr(im),fmt(a[im])],['Максимум, '+hr(ip),fmt(a[ip])],...(show?[[(comp?'Пік '+prior+', ':'Пік факту, ')+hr(ib),fmt(b[ib])]]:[]),['Розмах прогнозу',fmt(ip<0?null:a[ip]-a[im])]].map(([l,v])=>'<div><small>'+l+'</small><b>'+v+' '+unit+'</b></div>').join('')
+  $('mae').textContent=comp?'немає факту':fmt(mean(err))+' '+unit+(err.length<a.length?' за '+err.length+' год':''); $('srcl').textContent=G.src([z])+' '+(comp?(show?'Порівняння з цінами за '+prior+'.':'Фактичних цін за цю добу ще немає.'):'Сума абсолютних похибок за годинами '+fmt(err.length?G.sum(err):null)+' '+unit+'/МВт·год. Абсолютна похибка від 50 € за МВт·год у '+err.filter(x=>x>=(unit==='€'?50:50*D.days[day].kurs)).length+' з '+err.length+' годин.')+(show&&ip>=0&&b[ib]?' Різниця між піками '+G.pct((a[ip]/b[ib]-1)*100)+'.':'')
   $('peaks').textContent=top
   $('dateName').textContent=G.dWd(day)
   $('axisZone').textContent=tz
