@@ -7,9 +7,9 @@
 <meta name="description" content="Різниця цін РДН між Україною, Угорщиною, Румунією та Сербією по годинах: за прогнозом на завтра і за фактом.">
 <link rel="canonical" href="https://gridcast.com.ua/spreads">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r61"><link rel="stylesheet" href="assets/font.css?v=r61"><link rel="stylesheet" href="assets/app.css?v=r61"><link rel="stylesheet" href="assets/atlas.css?v=r61">
-<link rel="icon" href="assets/signal.svg?v=r61">
-<link rel="stylesheet" href="assets/edition.css?v=r61"><link rel="stylesheet" href="assets/charts.css?v=r61"></head>
+<link rel="stylesheet" href="assets/theme.css?v=r63"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
+<link rel="icon" href="assets/signal.svg?v=r63">
+<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"></head>
 <body>
 <div id="hdr"></div>
 <main class="wrap">
@@ -30,7 +30,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r61"></script>
+<script src="assets/app.js?v=r63"></script>
 <script>
 {
   G.shell('spreads.html');
@@ -89,5 +89,5 @@
   Promise.all([G.load('forecast'), G.load('cross').catch(() => ({ days: {} }))]).then(([j, c]) => { D = j; C = c.days || {}; days = Object.keys(D.days).filter(d => (D.days[d].HU || {}).fc); S.d = days[days.length - 1]; draw(); }).catch(e => G.err($('pairs'), e));
 }
 </script>
-<script src="assets/explore.js?v=r61"></script></body>
+<script src="assets/explore.js?v=r63"></script></body>
 </html>
