@@ -24,6 +24,7 @@
   choice.onchange=()=>svg.setLimit(Number(choice.value))
   axis.append(choice)
   axis.hidden=msg.hidden=true
+  btn.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 16 14" width="14" height="12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 1h14v12H1zM1 5h14M1 9h14M6 5v8"/></svg>')
   d.append(btn,holder);dock.append(unit,axis,d,msg)
   const release=node('button','release-hour','Зняти фіксацію ×')
   release.hidden=true;release.type='button';release.onclick=()=>svg.releasePoint()
@@ -71,7 +72,7 @@
      const tr=node('tr',''),cell=node('th',''),choice=node('button','value-link',String(l||i+1))
      choice.type='button';choice.onclick=()=>{svg.config.onSel(i);if(!dock.classList.contains('side-table'))d.open=false;svg.focus({preventScroll:true});svg.scrollIntoView({block:'center'})}
      cell.append(choice);tr.append(cell)
-     rows.forEach(r=>tr.append(node('td','',num(r.vals[i]))))
+     rows.forEach(r=>tr.append(node('td','',o.digits&&Number.isFinite(r.vals[i])?G.fmt(r.vals[i],o.digits).replace('-','−'):num(r.vals[i]))))
      body.append(tr)
     })
     table.append(head,body);holder.replaceChildren(table)
