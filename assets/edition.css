@@ -44,9 +44,9 @@ main.home{gap:0;padding-top:23px}
 #price #canvas{height:clamp(220px,38svh,400px)}
 .inspection{border-top:1px solid var(--line);margin-top:5px;padding:10px 0}
 #price #panel{font-size:13px;gap:5px 18px;color:var(--mut)}
-#panel b{font-weight:530;color:var(--ink)}
-#panel span:first-of-type b{color:var(--acc)}
-#panel span:nth-of-type(2) b{color:var(--fact)}
+#price #panel b{font-weight:530;color:var(--ink)}
+#price #panel span:first-of-type b{color:var(--acc)}
+#price #panel span:nth-of-type(2) b{color:var(--fact)}
 .shuttle{width:205px;flex-shrink:0;gap:3px}
 .shuttle button{color:var(--mut);font-weight:400}
 .shuttle button:disabled{opacity:.3}
