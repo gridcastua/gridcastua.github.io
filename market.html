@@ -7,9 +7,9 @@
 <meta name="description" content="Що рухає ціни РДН: газ TTF і CO₂, собівартість газової генерації, очікуваний вітер і сонце, попит і газосховища в регіоні.">
 <link rel="canonical" href="https://gridcast.com.ua/market">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r60"><link rel="stylesheet" href="assets/font.css?v=r60"><link rel="stylesheet" href="assets/app.css?v=r60"><link rel="stylesheet" href="assets/atlas.css?v=r60">
-<link rel="icon" href="assets/signal.svg?v=r60">
-<link rel="stylesheet" href="assets/edition.css?v=r60"><link rel="stylesheet" href="assets/charts.css?v=r60"></head>
+<link rel="stylesheet" href="assets/theme.css?v=r61"><link rel="stylesheet" href="assets/font.css?v=r61"><link rel="stylesheet" href="assets/app.css?v=r61"><link rel="stylesheet" href="assets/atlas.css?v=r61">
+<link rel="icon" href="assets/signal.svg?v=r61">
+<link rel="stylesheet" href="assets/edition.css?v=r61"><link rel="stylesheet" href="assets/charts.css?v=r61"></head>
 <body>
 <div id="hdr"></div>
 <main class="wrap">
@@ -43,12 +43,12 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r60"></script>
+<script src="assets/app.js?v=r61"></script>
 <script>
 {
   G.shell('market.html');
   const $ = id => document.getElementById(id);
-  const S = { z: 'DE', d: null, cmp: false, h: null };
+  const S = { z: 'DE', d: null, cmp: false, h: null, hide: null };
   const NOTE = { DE: 'Сильний вітер у Німеччині тисне на ціни вдень; коли він слабшає ввечері, ціни в регіоні ростуть.', HU: 'В Угорщині взимку майже немає вітрової генерації; сонце — лише в середині дня.', RO: 'Вітер у Румунії часто посилюється ввечері — саме в години піку.', PL: 'Польща — великий вітровий ринок поруч; її вітер впливає на перетоки в регіоні.' };
   let F, M, X = {}, rdays;
   const card = (l, v, s, c) => `<div class="card"><span class="lab">${G.esc(l)}</span><span class="big num" style="${c ? 'color:' + c : ''}">${G.esc(v)}</span><span class="sub">${G.esc(s)}</span></div>`;
@@ -84,14 +84,14 @@
     const iw = G.imax(w), is = G.imax(s);
     $('rcards').innerHTML = card('Вітер за добу, оцінка', G.fmt(sum(w), 1) + ' ГВт·год', cmp ? 'факт ' + G.fmt(sum(d.wa), 1) + ' ГВт·год, похибка по годинах ' + ae(w, d.wa) + ' (за добу ' + pe(sum(w), sum(d.wa)) + ')' : 'максимум ' + G.fmt(w[iw]) + ' МВт о ' + (iw + 1) + ' год', 'var(--cool)')
       + card('Сонце за добу, оцінка', G.fmt(sum(s), 1) + ' ГВт·год', cmp ? 'факт ' + G.fmt(sum(d.sa), 1) + ' ГВт·год, похибка по годинах ' + ae(s, d.sa) + ' (за добу ' + pe(sum(s), sum(d.sa)) + ')' : 'максимум ' + G.fmt(s[is]) + ' МВт о ' + (is + 1) + ' год', 'var(--fact)');
-    $('leg').innerHTML='<span><i class="sw" style="background:var(--cool)"></i>Вітер</span><span><i class="sw" style="background:var(--fact)"></i>Сонце</span>'+(cmp?'<span>Пунктир, факт</span>':'')
+    const kinds=[['w','Вітер','var(--cool)',w,d.wa],['s','Сонце','var(--fact)',s,d.sa]],seen=kinds.filter(k=>k[0]!==S.hide)
+    $('leg').innerHTML=kinds.map(([k,n,c])=>`<button type="button" class="series-toggle" data-k="${k}" aria-pressed="${k!==S.hide}" style="--c:${c}"><i></i>${n}</button>`).join('')+(cmp?'<span>Пунктир, факт</span>':'')
+    $('leg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.h=hv;S.hide=S.hide===b.dataset.k?null:b.dataset.k;res();$('leg').querySelector('[data-k="'+b.dataset.k+'"]').focus({preventScroll:true})})
     const tot = s.map((v, i) => v + w[i]), hv = S.h == null ? G.imax(tot) : S.h;
-    G.panel($('panel'), G.tick(hv,s.length)+' CET', cmp ? [['Вітер: оцінка', G.fmt(w[hv]) + ' МВт', 'var(--cool)'], ['факт', G.fmt(d.wa[hv]) + ' МВт'], ['похибка', he(w[hv], d.wa[hv])], ['Сонце: оцінка', G.fmt(s[hv]) + ' МВт', 'var(--fact)'], ['факт', G.fmt(d.sa[hv]) + ' МВт'], ['похибка', he(s[hv], d.sa[hv])]]
-      : [['Вітер', G.fmt(w[hv]) + ' МВт', 'var(--cool)'], ['Сонце', G.fmt(s[hv]) + ' МВт', 'var(--fact)'], ['Разом', G.fmt(tot[hv]) + ' МВт']], 'Наведіть на годину');
-    const series=[{vals:w,name:'Вітер',color:'var(--cool)'},{vals:s,name:'Сонце',color:'var(--fact)'}]
-    if(cmp)series.push({vals:d.wa,name:'Вітер, факт',color:'var(--cool)',dashed:true},{vals:d.sa,name:'Сонце, факт',color:'var(--fact)',dashed:true})
-    G.graph($('plot'),{kind:'line',series,title:'Генерація, МВт, CET',hours:true,labels:s.map((_,i)=>G.tick(i,s.length)),sel:hv,onSel:i=>{S.h=i;res()}})
-
+    G.panel($('panel'), G.tick(hv,s.length)+' CET', [...seen.flatMap(([,n,c,e,f])=>cmp?[[n+': оцінка',G.fmt(e[hv])+' МВт',c],['факт',G.fmt(f[hv])+' МВт'],['похибка',he(e[hv],f[hv])]]:[[n,G.fmt(e[hv])+' МВт',c]]),...(cmp||S.hide?[]:[['Разом',G.fmt(tot[hv])+' МВт']])], 'Наведіть на годину');
+    const series=seen.map(([,name,color,vals])=>({vals,name,color}))
+    if(cmp)series.push(...seen.map(([,n,color,,vals])=>({vals,name:n+', факт',color,dashed:true})))
+    G.graph($('plot'),{kind:'line',mix:!S.hide,series,title:'Генерація, МВт, CET',hours:true,labels:s.map((_,i)=>G.tick(i,s.length)),sel:hv,onSel:i=>{S.h=i;res()}})
   }
   function load() {
     const L = M.load || {}, ds = Object.keys(L).sort(), d = ds[ds.length - 1];
@@ -134,5 +134,5 @@
   }).catch(e => G.err($('fuel'), e));
 }
 </script>
-<script src="assets/explore.js?v=r60"></script></body>
+<script src="assets/explore.js?v=r61"></script></body>
 </html>
