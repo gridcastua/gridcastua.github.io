@@ -28,9 +28,6 @@ small,.plotmeta{font-size:13px;color:var(--mut)}
 #markets .card b small{font-size:15px;letter-spacing:0}
 .plotmeta{margin-top:12px}
 #price .legend i{width:18px;border-top:3px solid var(--acc)}
-#actual{border:0;min-height:40px;font-size:13px;color:var(--mut);padding:0 6px}
-#actual:before{content:"";display:inline-block;width:18px;vertical-align:middle;border-top:2px dashed var(--fact);margin-right:8px}
-#actual[aria-pressed=false]{text-decoration:line-through;opacity:.75}
 #canvas{display:block;width:100%;height:288px;touch-action:pan-y;cursor:crosshair}
 .readout,#panel{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;font-size:14px}
 .readout{border-top:1px solid var(--line);padding:13px 0}
@@ -63,9 +60,9 @@ main.home{padding-top:16px;gap:16px}
 .price-hour{width:100%;accent-color:var(--acc);margin:8px 0;cursor:pointer}
 .price-switch{margin:10px 0 4px;width:fit-content}
 .price-switch button:disabled{opacity:.4;cursor:default}
-#price:has([data-mode="2"]) #actual:before,.chart:has(.price-svg) #leg span:nth-child(2) i{border-radius:0;background:transparent!important;width:16px;height:0;border-top:2px dashed var(--fact)}
+.chart:has(.price-svg) #leg span:nth-child(2) i{border-radius:0;background:transparent!important;width:16px;height:0;border-top:2px dashed var(--fact)}
 .chart:has(.price-svg) #leg span:first-child i{height:3px;width:17px;border-radius:2px;background:var(--acc)!important}
-.chart:has([data-mode="1"]) #leg span:nth-child(2) i,#price:has([data-mode="1"]) #actual:before{width:9px;height:9px;border:0;border-radius:50%;background:var(--fact)!important}
+.chart:has([data-mode="1"]) #leg span:nth-child(2) i{width:9px;height:9px;border:0;border-radius:50%;background:var(--fact)!important}
 .explain{font-size:13px;color:var(--mut)}.explain summary{cursor:pointer;color:var(--acc)}
 .chart .lines,.chart .bars,.chart .two{background:linear-gradient(to bottom,var(--line) 1px,transparent 1px) 0 0/100% 25%;border-bottom:1px solid var(--line)}
 .chart .lines .cols div.on,.chart .col.on,.chart .two .c.on{background:var(--cell)}
