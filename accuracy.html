@@ -7,8 +7,8 @@
 <meta name="description" content="Прогноз цін РДН поруч із фактом по годинах: чи вгадані найдорожчі й найдешевші години, де дорожче і де прогноз помиляється.">
 <link rel="canonical" href="https://gridcast.com.ua/accuracy">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r61"><link rel="stylesheet" href="assets/font.css?v=r61"><link rel="stylesheet" href="assets/app.css?v=r61"><link rel="stylesheet" href="assets/atlas.css?v=r61">
-<link rel="icon" href="assets/signal.svg?v=r61">
+<link rel="stylesheet" href="assets/theme.css?v=r63"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
+<link rel="icon" href="assets/signal.svg?v=r63">
 <style>
 .hm{display:grid;grid-template-columns:44px repeat(var(--n,24),1fr);gap:2px;min-width:560px}
 .hm span{font:500 11px 'Golos Text',sans-serif;color:var(--mut);display:flex;align-items:center;justify-content:center}.hm span.d{justify-content:flex-start}
@@ -16,7 +16,7 @@
 .bar{display:block;height:6px;border-radius:3px;background:var(--line);min-width:120px}.bar i{display:block;height:100%;border-radius:3px}
 #mk tr[data-z]{cursor:pointer}#mk tr.on{background:var(--line)}
 </style>
-<link rel="stylesheet" href="assets/edition.css?v=r61"><link rel="stylesheet" href="assets/charts.css?v=r61"></head>
+<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"></head>
 <body>
 <div id="hdr"></div>
 <main class="wrap">
@@ -48,7 +48,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r61"></script>
+<script src="assets/app.js?v=r63"></script>
 <script>
 {
   G.shell('accuracy.html');
@@ -66,7 +66,7 @@
     const hit = s => { const pick = [...ok].sort((x, y) => s * (r.f[y] - r.f[x])).slice(0, 4), lim = ok.map(i => s * r.a[i]).sort((x, y) => y - x)[3]; return pick.filter(i => s * r.a[i] >= lim - 1e-9).length; };
     r.top = hit(1); r.bot = hit(-1); return r;
   }
-  const period = () => S.per ? days.slice(-S.per) : days;
+  const period = () => { const own = days.filter(d => day(S.z, d)); return S.per ? own.slice(-S.per) : own; };
   const cmp = (m, n) => { if (!n) return ['—', '']; const b = (1 - m / n) * 100; return Math.abs(b) < 0.5 ? ['однаково', ''] : b > 0 ? ['точніше на ' + b.toFixed(0) + ' %', 'var(--ok)'] : m > 10 * n ? ['набагато гірше', 'var(--risk)'] : m > 3 * n ? ['гірше у ' + G.fmt(m / n, 1) + ' раза', 'var(--risk)'] : ['гірше на ' + (-b).toFixed(0) + ' %', 'var(--risk)']; };
   function one() {
     const z = S.z, r = day(z, S.d), C = 'var(--acc)';
@@ -127,5 +127,5 @@
   G.load('forecast').then(j => { D = j; days = Object.keys(j.days).sort().filter(d => Z.some(z => day(z, d))); S.d = days[days.length - 1]; draw(); }).catch(e => G.err($('plot'), e));
 }
 </script>
-<script src="assets/explore.js?v=r61"></script></body>
+<script src="assets/explore.js?v=r63"></script></body>
 </html>
