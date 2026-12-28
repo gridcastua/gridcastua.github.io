@@ -7,9 +7,9 @@
 <meta name="description" content="Ремонти електростанцій регіону з назвами блоків, атомна генерація, запаси води у водосховищах ГЕС і рівень Дунаю.">
 <link rel="canonical" href="https://gridcast.com.ua/supply">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r60"><link rel="stylesheet" href="assets/font.css?v=r60"><link rel="stylesheet" href="assets/app.css?v=r60"><link rel="stylesheet" href="assets/atlas.css?v=r60">
-<link rel="icon" href="assets/signal.svg?v=r60">
-<link rel="stylesheet" href="assets/edition.css?v=r60"><link rel="stylesheet" href="assets/charts.css?v=r60"></head>
+<link rel="stylesheet" href="assets/theme.css?v=r61"><link rel="stylesheet" href="assets/font.css?v=r61"><link rel="stylesheet" href="assets/app.css?v=r61"><link rel="stylesheet" href="assets/atlas.css?v=r61">
+<link rel="icon" href="assets/signal.svg?v=r61">
+<link rel="stylesheet" href="assets/edition.css?v=r61"><link rel="stylesheet" href="assets/charts.css?v=r61"></head>
 <body>
 <div id="hdr"></div>
 <main class="wrap">
@@ -20,7 +20,7 @@
 <section style="display:flex;flex-direction:column;gap:14px">
 <div class="row"><div><h2 id="oh">Недоступна потужність</h2><p class="note" id="coverage"></p><p class="note" id="osrc" style="margin:4px 0 0"></p></div></div>
 <div class="seg" id="oz" role="tablist" aria-label="Країна"></div>
-<div class="chart"><div class="legend" id="oleg"></div><div id="oplot"></div><div class="panel" id="opanel"></div><p class="note">Найбільша одночасно недоступна потужність за добу, МВт; для регіону — сума по країнах. Оберіть день — нижче покажемо блоки, що тоді не працюють. Повідомлення на далекі дні ще додаватимуться.</p></div>
+<div class="chart"><div class="legend" id="oleg"></div><div id="oplot"></div><div class="panel" id="opanel"></div><p class="note">Найбільша одночасно недоступна потужність за добу, МВт; для регіону — сума по країнах. Оберіть день — нижче покажемо блоки, що тоді не працюють. Повідомлення на далекі дні ще додаватимуться.</p><p class="note" id="oend" hidden></p></div>
 <div class="scroll"><table class="t" id="otab"></table></div>
 <button class="btn" id="omore" style="align-self:flex-start" hidden></button>
 </section>
@@ -43,7 +43,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r60"></script>
+<script src="assets/app.js?v=r61"></script>
 <script>
 {
   G.shell('supply.html');
@@ -59,6 +59,15 @@
     const emp = sel.filter(z => !O.z[z]), no = emp.filter(z => sn[z]), un = emp.filter(z => !sn[z]), old = sel.filter(z => sn[z] && H(O.made) - H(sn[z]) > 2);
     return (no.length ? ' Без повідомлень: ' + nm(no) + '.' : '') + (un.length ? ' Немає даних: ' + nm(un) + '.' : '') + (old.length ? ' Старіші дані: ' + old.map(z => G.NAME[z] + ' (' + tm(sn[z]) + ')').join(', ') + '.' : '');
   }
+  function ending(O, sel) {
+    const units = {}; O.list.filter(r => sel.includes(r[0])).forEach(r => { const u = units[r[0] + r[2]] ||= { z: r[0], v: O.days.map(() => 0), fo: false }; r[5].forEach((v, i) => u.v[i] += v); u.fo ||= !!r[7]; });
+    const drop = O.days.map((_, i) => i && i < O.days.length - 1 ? Object.values(units).filter(u => u.v[i] >= 1 && u.v[i + 1] < 1) : []), mw = drop.map((a, i) => G.sum(a.map(u => u.v[i]))), i = G.imax(mw);
+    const all = i < 0 ? 0 : G.sum(Object.values(units).map(u => u.v[i])); $('oend').hidden = !(mw[i] >= 500 && mw[i] >= all * .3); if ($('oend').hidden) return;
+    const by = {}, ten = v => G.fmt(Math.round(v / 10) * 10); drop[i].filter(u => u.fo).forEach(u => by[u.z] = (by[u.z] || 0) + u.v[i]);
+    const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
+    const only = top && top[1] >= mw[i] * .98;
+    $('oend').textContent = `${G.dLong(O.days[i])} закінчується строк повідомлень ` + (only ? `про аварійні зупинки (${G.NAME[top[0]]}), приблизно ${ten(mw[i])} МВт` : `приблизно про ${ten(mw[i])} МВт` + (top && top[1] >= mw[i] * .3 ? `, з них ${ten(top[1])} МВт — аварійні зупинки (${G.NAME[top[0]]})` : '')) + '. Це дата з повідомлень, а не підтверджений запуск блоків: строк можуть продовжити.';
+  }
   function out() {
     const O = X.out; if (!O) { $('oplot').innerHTML = '<div class="stub">Немає даних про ремонти.</div>'; return; }
     const zs = ['HU', 'RO', 'BG', 'RS', 'SK', 'PL', 'CZ', 'AT', 'DE', 'GR', 'HR', 'SI'].filter(z => O.z[z]);
@@ -67,11 +76,12 @@
     const ser = Object.entries(FU).map(([f, [nm, c]]) => ({ f, nm, color: c, vals: O.days.map((_, i) => G.sum(sel.map(z => ((O.z[z] || {})[f] || [])[i]))) })).filter(s => s.vals.some(v => v > 0));
     const ti = Math.max(0, O.days.indexOf(G.addDays(G.todayKyiv(), 1))); if (S.k == null) S.k = ti;
     const k = S.k, tot = G.sum(ser.map(s => s.vals[k]));
-    $('oh').textContent = `Недоступна потужність, ${G.dLong(O.days[k])}: ${G.fmt(tot)} МВт недоступно`;
+    $('oh').textContent = `Недоступна потужність, ${G.dLong(O.days[k])}: ${G.fmt(tot)} МВт`;
     $('osrc').textContent = (S.z === 'all' ? 'Регіон: ' + REG.map(z => G.NAME[z]).join(', ') + '. ' : '') + 'Планові й аварійні повідомлення ENTSO-E станом на ' + tm(O.made) + ' CET.'; $('coverage').textContent=miss(O,sel);
     $('oleg').innerHTML = ser.map(s => `<span><i class="sw" style="background:${s.color}"></i>${s.nm}</span>`).join('');
     G.panel($('opanel'), G.dShort(O.days[k]) + ', ' + G.dWd(O.days[k]), [['Разом', G.fmt(tot) + ' МВт'], ...ser.filter(s => s.vals[k] > 0).map(s => [s.nm, G.fmt(s.vals[k]) + ' МВт', s.color])], 'Наведіть на день');
     G.stack($('oplot'), { title:'Недоступна потужність, МВт',labels:O.days.map(G.dShort), series: ser, sel: k, onSel: i => { S.k = i; S.all = false; out(); } });
+    ending(O, sel);
     const L = O.list.filter(r => sel.includes(r[0]) && r[5][k] >= 1).sort((a, b) => b[5][k] - a[5][k]), sh = S.all ? L : L.slice(0, 12);
     $('otab').innerHTML = L.length ? `<thead><tr><th scope="col">Блок</th><th scope="col">Країна</th><th scope="col">Недоступно, МВт</th><th scope="col">З (CET)</th><th scope="col">По</th><th scope="col">Тип</th></tr></thead><tbody>`
       + sh.map(([z, f, nm, a, b, v, nom, fo]) => `<tr><th scope="row" style="min-width:150px">${G.esc(nm)}<br><span style="font-weight:400;color:var(--mut);font-size:13px">${FN[f] || f}</span></th><td>${G.NAME[z]}</td><td><b>${G.fmt(v[k])}</b>${nom && nom > v[k] ? ` <span style="color:var(--mut)">з ${G.fmt(nom)}</span>` : ''}</td><td>${tm(a)}</td><td>${tm(b)}</td><td style="${fo ? 'color:var(--risk)' : ''}">${fo ? 'аварійний' : 'плановий'}</td></tr>`).join('') + '</tbody>'
@@ -134,5 +144,5 @@
   Promise.all([G.load('market'), G.load('supply')]).then(([m, x]) => { M = m; X = x; out(); npp(); hydro(); river(); }).catch(e => G.err($('oplot'), e));
 }
 </script>
-<script src="assets/explore.js?v=r60"></script></body>
+<script src="assets/explore.js?v=r61"></script></body>
 </html>
