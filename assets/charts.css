@@ -182,7 +182,7 @@ main svg.atlas-graph{margin-top:5px}
  #price .tools{gap:4px;flex-wrap:wrap;margin:3px 0}
  #price .tools #modes,#price .tools .legend{gap:10px}
  #price .tools #modes button,#price .tools .legend,#price .tools #actual{font-size:12px}
- #price .tools .legend i,#price .tools #actual:before{width:11px}
+ #price .tools .legend i{width:11px}
  .home #price #canvas{height:clamp(239px,calc(100svh - 321px),460px)}
 }
 @media(max-width:390px){
@@ -238,7 +238,6 @@ main svg.atlas-graph{margin-top:5px}
 
 #mobile-mode{display:none}
 #price:has([data-mode="3"]) .legend span i{height:10px;width:10px;background:var(--acc-soft);border-top:3px solid var(--acc)}
-#price:has([data-mode="3"]) #actual:before{border-top-style:solid}
 @media(max-width:530px){
  #price .tools #modes{display:none}
  #mobile-mode{display:block;height:36px;padding:0 3px;font-size:13px;color:var(--acc);background:var(--bg);border:0}
@@ -421,3 +420,5 @@ nav.menu .theme-switch{display:none}
 @media(max-width:389px){.spread-head{column-gap:4px!important}.spread-head h2{font-size:15px!important}.switch{font-size:13px;gap:6px}}
 nav.menu a svg{display:none}
 @media(max-width:970px){nav.menu a{display:flex;align-items:center;gap:8px}nav.menu a svg{display:block;flex:none}}
+#price .legend #actual i{flex:none;width:15px;height:15px;border:2px solid var(--c)}
+#price .legend #actual{gap:7px;min-height:36px;white-space:nowrap}
