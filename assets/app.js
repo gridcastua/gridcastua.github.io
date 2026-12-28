@@ -1,5 +1,6 @@
 const G = (() => {
   const NAV = [['index.html', 'Прогноз'], ['accuracy.html', 'Точність'], ['spreads.html', 'Між ринками'], ['battery.html', 'Батареї'], ['market.html', 'Стан ринку'], ['supply.html', 'Генерація'], ['data.html', 'Дані'], ['about.html', 'Про модель']];
+  const ICO = {"index.html": "M2 13V8h3v5M7 13V3h3v10M12 13V6h2v7", "accuracy.html": "M8 2a6 6 0 1 0 6 6M8 5a3 3 0 1 0 3 3M8 8l6-6", "spreads.html": "M2 5h11l-3-3M14 11H3l3 3", "battery.html": "M1 4h12v8H1zM13 7h2v2h-2M4 6v4M7 6v4", "market.html": "M1 10c3-6 5 3 8-3s4-3 6-2M1 14h14", "supply.html": "M9 1L3 9h4l-1 6 7-9H8z", "data.html": "M1 2h14v12H1zM1 6h14M1 10h14M6 6v8", "about.html": "M8 1a7 7 0 1 0 .1 0M8 7v5M8 4v1"};
   const MON = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
   const WD = ['неділя', 'понеділок', 'вівторок', 'середа', 'четвер', 'пʼятниця', 'субота'];
   const NAME = { UA: 'Україна', HU: 'Угорщина', RO: 'Румунія', RS: 'Сербія', PL: 'Польща', SK: 'Словаччина', DE: 'Німеччина', AT: 'Австрія', BG: 'Болгарія', CZ: 'Чехія', GR: 'Греція', HR: 'Хорватія', SI: 'Словенія', IT: 'Італія', MD: 'Молдова', BA: 'Боснія і Герцеговина', ME: 'Чорногорія', MK: 'Північна Македонія', LT: 'Литва', SE: 'Швеція', eu: 'ЄС загалом' };
@@ -38,7 +39,7 @@ const G = (() => {
     if (location.hostname === 'gridcast.com.ua' && location.pathname.endsWith('.html')) history.replaceState(null, '', location.pathname.replace(/(index)?\.html$/, '') + location.search + location.hash);
     const h = document.getElementById('hdr'), f = document.getElementById('ftr');
     if (h) h.innerHTML = `<header class="top"><div class="wrap"><a class="logo" href="./"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 34" width="35" height="33" aria-hidden="true"><path fill="none" stroke="var(--acc)" stroke-width="4" d="M31 10V7Q31 4 28 4H12Q5 4 5 11V23Q5 30 12 30H28Q31 30 31 27V17H21V23"/><path fill="var(--acc)" d="M11 17h4v6h-4zM16 11h4v12h-4z"/></svg>gridcast</a>
-      <nav class="menu" aria-label="Розділи">${NAV.map(([u, n]) => `<a href="${link(u)}" data-page="${u}" class="${u === active ? 'on' : ''}">${n}</a>`).join('')}<button type="button" class="theme-switch"></button></nav>
+      <nav class="menu" aria-label="Розділи">${NAV.map(([u, n]) => `<a href="${link(u)}" data-page="${u}" class="${u === active ? 'on' : ''}"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="${ICO[u]}"/></svg>${n}</a>`).join('')}<button type="button" class="theme-switch"></button></nav>
       <div class="upd"><span class="dot"></span><span id="upd">…</span></div><button type="button" class="theme-switch"></button><button class="menu-toggle btn" aria-controls="atlas-menu" aria-expanded="false">Меню</button></div></header>`;
     if (h) {
       themeSwitch(h);
@@ -127,7 +128,7 @@ const G = (() => {
     const step=([1,1.5,2,2.5,3,4,5,6,8,10].find(x=>x*k>=raw)||10)*k
     return [Math.floor(min/step)*step,Math.ceil(max/step)*step,step]
   }
-  const svgText=(x,y,t,anchor='middle',fill='var(--mut)')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+fill+'" font-size="11">'+esc(t)+'</text>'
+  const svgText=(x,y,t,anchor='middle',fill='var(--mut)')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+fill+'">'+esc(t)+'</text>'
   const line=(x,y,x2,y2,c,w=1,dash='')=>'<path d="M'+x+' '+y+'L'+x2+' '+y2+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>'
   const dot=(x,y,c,r=4)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="var(--bg)" stroke-width="1.6"/>'
 
@@ -176,6 +177,7 @@ const G = (() => {
     svg.style.minHeight=withDiff?'220px':''
     const w=svg.clientWidth,H=svg.clientHeight
     if(!w||!H)return
+    const em=parseFloat(getComputedStyle(svg).fontSize)
     const {labels,series,band,kind}=o,n=labels.length,bar=['columns','stack','balance'].includes(kind)
     const values=series.flatMap(s=>s.vals).concat(band?.lo||[],band?.hi||[]).filter(Number.isFinite)
     if(!n||!values.length){svg.priceAxis=null;svg.innerHTML=svgText(w/2,H/2,'Немає значень за цей період');return}
@@ -185,7 +187,7 @@ const G = (() => {
     const X=j=>L+dx*(j+.5),Y=v=>B-(v-low)/(high-low)*(B-T)
     const point=x=>Math.round(x*10)/10
     let g=''
-    const mix=svg.id==='chart-plot'&&series[0].name==='Вітер'
+    const mix=!!o.mix
     const parts=mix?series.slice(0,2):series
     const total=kind==='stack'||mix?labels.map((_,j)=>parts.every(s=>Number.isFinite(s.vals[j]))?sum(parts.map(s=>s.vals[j])):null):series[0].vals
     const spread=svg.id==='chart-dataset'&&series.length>1
@@ -203,7 +205,7 @@ const G = (() => {
     for(let j=0;j<n;j++){
       const t=labels[j]
       if(!t||times&&j%(w<460?6:w<680?4:w<1150?3:w<1530?2:1)!==0)continue
-      const half=Math.max(12,String(t).length*3.45)
+      const half=Math.max(12,String(t).length*em*.315)
       const x=Math.max(L,Math.min(w-half-2,X(j)))
       if(x-half<end+13)continue
       g+=svgText(x,H-7,t);end=x+half
@@ -232,13 +234,13 @@ const G = (() => {
      const zero=B+44,amp=Math.max(.001,...delta.filter(Number.isFinite).map(Math.abs))
      let caption=spread?'Максимум − мінімум':rel?o.diffName||'Прогноз − '+series[1].name.toLowerCase():kind==='balance'?(o.hours?'Зміна за годину':'Зміна за добу'):(kind==='stack'||mix?'Сума':o.price?'Прогноз':series.length>1?series[0].name:'Значення')+' − середнє'
      caption=caption.replace(/^, /,'').slice(0,w<480?26:60)
-     g+=svgText(L,B+20,caption,'start')+svgText(R,B+20,delta[i]==null?'—':sgn(delta[i],1),'end',shade(delta[i]))
+     g+=svgText(L,B+20,caption,'start')+svgText(R,B+20,delta[i]==null?'—':sgn(delta[i],o.digits===2?0:1),'end',shade(delta[i]))
      g+=line(L,zero,R,zero,'var(--axis)')
      delta.forEach((v,j)=>{if(v!=null)g+=line(X(j),zero,X(j),zero-17*v/amp,shade(v),Math.max(.65,Math.min(14,dx*.72)))})
      g+=line(guide,B+25,guide,zero+18,'var(--ink)',1,'2 3')
     }
 
-    if(bar)g+='<rect x="'+(guide-dx/2)+'" y="'+T+'" width="'+dx+'" height="'+(B-T)+'" fill="'+mint+'" opacity=".085"/>'
+    if(bar||kind==='hourbars')g+='<rect x="'+(guide-dx/2)+'" y="'+T+'" width="'+dx+'" height="'+(B-T)+'" fill="'+mint+'" opacity=".13"/>'
     if(bar){
       const count=o.overlay?1:Math.max(1,series.filter(s=>!s.outline).length)
       labels.forEach((_,j)=>{
@@ -250,22 +252,22 @@ const G = (() => {
           const c=colorAt(s,j),stack=kind==='stack',solo=stack||o.overlay
           const cw=dx*.79/(solo?1:count),bw=Math.max(.5,cw*(s.outline?.98:.89)),x=X(j)+(solo?0:(idx-(count-1)*.5)*cw)-bw/2
           const y0=Y(base),y1=Y(base+val)
-          g+='<rect x="'+x+'" y="'+Math.min(y0,y1)+'" width="'+bw+'" height="'+Math.abs(y0-y1)+'" rx="'+(stack?0:Math.min(2,bw/4))+'" fill="'+(s.outline?'none':c)+'" stroke="'+(s.outline?c:'none')+'" stroke-width="1.5" opacity="'+(i===j||s.outline?1:.78)+'"/>'
+          g+='<rect x="'+x+'" y="'+Math.min(y0,y1)+'" width="'+bw+'" height="'+Math.abs(y0-y1)+'" rx="'+(stack?0:Math.min(2,bw/4))+'" fill="'+(s.outline?'none':c)+'" stroke="'+(s.outline?c:'none')+'" stroke-width="1.5" opacity="'+(i===j||s.outline?1:.72)+'"/>'
           if(stack)base+=val
         })
       })
     }else if(kind==='hourbars'){
-      const bw=Math.max(2,dx*.72)
+      const bw=Math.max(2,dx*.62)
       labels.forEach((_,j)=>{
         const v=series[0].vals[j],actual=series[1]?.vals[j],x=X(j)
         if(Number.isFinite(v)){
          const y=Y(v),base=Y(0)
-         g+='<rect x="'+(x-bw/2)+'" y="'+Math.min(base,y)+'" width="'+bw+'" height="'+Math.abs(base-y)+'" fill="'+mint+'" fill-opacity="'+(j===i?.87:.38)+'" rx="1.4"/>'
-         g+=line(x-bw/2,y,x+bw/2,y,mint,2)
+         g+='<rect x="'+(x-bw/2)+'" y="'+Math.min(base,y)+'" width="'+bw+'" height="'+Math.abs(base-y)+'" fill="'+mint+'" fill-opacity="'+(j===i?1:.32)+'"/>'
+         g+=line(x-bw/2,y,x+bw/2,y,mint,3)
         }
         if(Number.isFinite(actual)){
-         g+=line(x-dx*.43,Y(actual),x+dx*.43,Y(actual),'var(--bg)',4)
-         g+=line(x-dx*.43,Y(actual),x+dx*.43,Y(actual),sand,2.3)
+         g+=line(x-dx*.43,Y(actual),x+dx*.43,Y(actual),'var(--bg)',5)
+         g+=line(x-dx*.43,Y(actual),x+dx*.43,Y(actual),sand,2.5)
         }
       })
     }else if(kind==='difference'){
@@ -283,14 +285,14 @@ const G = (() => {
           const id=svg.id+'-shade'
           
         }
-        g+='<path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="'+(s.dashed?1.7:n>150?1.6:2.3)+'" stroke-dasharray="'+(s.dashed?'5 4':'')+'" stroke-linejoin="round"/>'
+        g+='<path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="'+(s.dashed?(o.price?2.2:1.7):n>150?1.6:2.3)+'" stroke-dasharray="'+(s.dashed?'5 4':'')+'" stroke-linejoin="round"/>'
         if(!stairs)s.vals.forEach((v,j)=>{if(Number.isFinite(v)&&!Number.isFinite(s.vals[j-1])&&!Number.isFinite(s.vals[j+1]))g+=dot(X(j),Y(v),c,3)})
       })
     }
     g+=line(guide,22,guide,B,bar?'var(--guide)':mint,1,'3 3')
     if(!bar&&kind!=='hourbars')series.slice().reverse().forEach(s=>{if(Number.isFinite(s.vals[i]))g+=dot(guide,Y(s.vals[i]),colorAt(s,i),4.6)})
-    const cap=String(o.full?.[i]||labels[i]||i+1),width=Math.min(w-8,cap.length*7+18),cx=Math.max(width/2+2,Math.min(w-width/2-2,guide))
-    g+='<rect x="'+(cx-width/2)+'" y="0" rx="3" width="'+width+'" height="20" fill="var(--tag)"/>'+svgText(cx,14,cap,'middle','var(--tag-ink)')
+    const cap=String(o.full?.[i]||labels[i]||i+1),width=Math.min(w-8,cap.length*em*.6+18),cx=Math.max(width/2+2,Math.min(w-width/2-2,guide))
+    g+='<rect x="'+(cx-width/2)+'" y="0" rx="3" width="'+width+'" height="20" fill="'+mint+'"/>'+svgText(cx,14.5,cap,'middle','var(--on-acc)')
     svg.innerHTML=g
     svg.setAttribute('aria-valuetext',cap+' '+series.map(s=>s.name+' '+num(s.vals[i])).join(', '))
   }
