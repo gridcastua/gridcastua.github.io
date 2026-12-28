@@ -1,5 +1,6 @@
 :root{--plot-height:clamp(210px,32svh,326px)}
 svg.atlas-graph{width:100%;height:var(--plot-height);display:block;overflow:visible;touch-action:pan-y;cursor:crosshair;margin-top:9px;outline-offset:4px}
+svg.atlas-graph{font-size:12px}
 svg.atlas-graph:focus-visible{outline:1px solid var(--acc)}
 svg.atlas-graph text{font-family:'Golos Text',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.05px}
 svg.atlas-graph>*{pointer-events:none}
@@ -61,7 +62,7 @@ main section{scroll-margin-top:74px}
  .chart .panel{padding:4px 0 8px;gap:5px 11px}
  .chart .panel .it,.chart .panel .t,.chart .panel .it b{font-size:13px}
  main:not(.home) .chart{padding:10px 0}
- .chart-dock{font-size:11px}
+ .chart-dock{font-size:13px}
  .price-switch{gap:10px}
  .pair-select select{font-size:14px;height:36px}
  .pair-select{font-size:12px}
@@ -149,7 +150,6 @@ main svg.atlas-graph{margin-top:5px}
  #cmp+#dates input{width:114px;font-size:13px;padding:0}
  #cmp+#dates button{min-width:29px;padding:0}
  #cmp+#dates .ghost{display:none}
- #price .chart-dock{font-size:12px}
 }
 @media(max-height:500px) and (orientation:landscape) and (min-width:720px){.home .quote{flex-wrap:nowrap}.home #price #canvas{height:clamp(205px,calc(100svh - 172px),310px);min-height:205px!important}.home #price{padding:0}.home #average{font-size:24px}.home .place{margin:0}.home .edition-head{display:flex}.home #price .legend{margin-top:0}.home .quote{margin:0}.home #price .place{float:right}.home #price #actual{min-height:28px}.home #price .legend{min-height:26px}main.home{padding-top:0}}
 
@@ -208,7 +208,7 @@ main svg.atlas-graph{margin-top:5px}
 }
 @media(min-width:1800px){
  body:has(main.home) .wrap{max-width:none}
- .home svg.atlas-graph text{font-size:13px}
+ svg.atlas-graph{font-size:13px}
  .home #price #canvas{height:clamp(430px,calc(100svh - 430px),980px)}
  .home #price .legend,.home #price #actual,.home #modes button,.home #price #panel,.home #stats>div,.home .mae,.home .caption{font-size:15px}
  .home #markets button{padding-block:22px}
@@ -237,7 +237,7 @@ main svg.atlas-graph{margin-top:5px}
 .home .side-table .axis-info:not([hidden]){display:block;max-width:350px}
 
 #mobile-mode{display:none}
-#price:has([data-mode="3"]) .legend span i{height:10px;width:10px;background:var(--acc-soft);border-top:2px solid var(--acc)}
+#price:has([data-mode="3"]) .legend span i{height:10px;width:10px;background:var(--acc-soft);border-top:3px solid var(--acc)}
 #price:has([data-mode="3"]) #actual:before{border-top-style:solid}
 @media(max-width:530px){
  #price .tools #modes{display:none}
@@ -375,3 +375,49 @@ nav.menu .theme-switch{display:none}
 }
 .theme-change *{transition:none!important}
 @media(min-width:971px) and (max-width:1130px){.upd{display:none}}
+
+.numbers summary{display:flex;align-items:center;justify-content:flex-end;gap:6px;color:var(--ink)}
+.numbers summary::-webkit-details-marker{display:none}
+.numbers summary svg{flex:none}
+.home .mae{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px}
+.home .mae b{display:inline;white-space:nowrap}
+#panel i{font-style:normal}
+#price #cur{gap:0;border:1px solid var(--hover-line);border-radius:4px;overflow:hidden}
+#price #cur button{min-width:42px;min-height:34px;padding:0 10px;border:0;color:var(--ink);font-weight:500}
+#price #cur button.on{background:var(--acc);color:var(--on-acc)}
+.chart:has(.price-svg[data-mode="3"]) #leg span:nth-child(1) i{width:10px;height:10px;border-radius:0;background:var(--acc-soft)!important;border-top:3px solid var(--acc)}
+.chart:has(.price-svg[data-mode="3"]) #leg span:nth-child(2) i{border-top-style:solid}
+.spread-head h2{margin-right:auto}
+.switch{display:inline-flex;align-items:center;gap:9px;min-height:36px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.switch i{position:relative;width:36px;height:20px;border-radius:10px;background:var(--mut);transition:background-color .13s}
+.switch i:after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--bg);transition:transform .13s}
+.switch[aria-checked=true] i{background:var(--acc)}
+.switch[aria-checked=true] i:after{transform:translateX(16px)}
+.series-toggle{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.series-toggle i{display:grid;place-items:center;width:15px;height:15px;border:2px solid var(--c);border-radius:2px;background:var(--c)}
+.series-toggle i:after{content:"";width:7px;height:3px;border:solid var(--bg);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.series-toggle[aria-pressed=false]{color:var(--mut)}
+.series-toggle[aria-pressed=false] i{background:none}
+.series-toggle[aria-pressed=false] i:after{display:none}
+.chart #panel.ledger{display:block;max-width:420px}
+.chart #panel.ledger .it{display:flex;justify-content:space-between;padding:4px 0}
+.chart #panel.ledger .it:nth-of-type(4){border-top:1px solid var(--line)}
+.chart #panel.ledger .it:nth-of-type(6){border-top:1px solid var(--line);color:var(--ink);font-weight:500}
+.chart #panel.ledger .why{display:block;padding:4px 0;font-size:13px;color:var(--mut)}
+#oend{padding-left:12px;border-left:3px solid var(--fact);color:var(--ink)}
+@media(min-width:901px){.spread-head .legend{order:1}.spread-head .switch{order:2}}
+@media(max-width:900px){.spread-head .legend{flex-basis:100%}}
+@media(max-width:700px){
+ svg.atlas-graph{font-size:13px}
+ .switch{min-height:32px}
+ .hm{font-size:12px}
+}
+@media(max-width:530px){
+ #price #panel{flex-wrap:nowrap;justify-content:space-between;width:100%;gap:6px;white-space:nowrap}
+ #price #panel>b i{display:none}
+ #price #cur button{min-width:36px;padding:0 7px}
+ .axis-limit{font-size:13px}
+}
+@media(max-width:389px){.spread-head{column-gap:4px!important}.spread-head h2{font-size:15px!important}.switch{font-size:13px;gap:6px}}
+nav.menu a svg{display:none}
+@media(max-width:970px){nav.menu a{display:flex;align-items:center;gap:8px}nav.menu a svg{display:block;flex:none}}
