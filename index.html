@@ -7,9 +7,9 @@
 <meta name="description" content="Погодинний прогноз цін ринку на добу наперед (РДН) для України, Угорщини, Румунії та Сербії: прогноз на завтра, факт, точність.">
 <link rel="canonical" href="https://gridcast.com.ua/">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r61"><link rel="stylesheet" href="assets/font.css?v=r61"><link rel="stylesheet" href="assets/app.css?v=r61"><link rel="stylesheet" href="assets/atlas.css?v=r61">
-<link rel="icon" href="assets/signal.svg?v=r61">
-<link rel="stylesheet" href="assets/edition.css?v=r61"><link rel="stylesheet" href="assets/charts.css?v=r61"></head>
+<link rel="stylesheet" href="assets/theme.css?v=r63"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
+<link rel="icon" href="assets/signal.svg?v=r63">
+<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"></head>
 <body>
 <div id="hdr"></div>
 <main class="wrap home">
@@ -24,7 +24,7 @@
 <div class="forecast-mean"><div class="caption">Середня <span>ціна </span>за прогнозом</div><strong id="average"></strong> <span id="ct"></span></div>
 <div class="seg" id="cur" aria-label="Валюта"></div>
 </div>
-<div class="tools"><div class="legend"><span><i></i>Прогноз</span><button id="actual" class="btn"></button></div>
+<div class="tools"><div class="legend"><span><i></i>Прогноз</span><button type="button" id="actual" class="series-toggle" style="--c:var(--fact)" aria-pressed="false"></button></div>
 <select id="mobile-mode" aria-label="Тип графіка"><option value="3">Бари</option><option value="0">Лінія</option><option value="1">Різниця</option><option value="2">Сходинки</option></select><div id="modes" class="seg" aria-label="Тип графіка"></div></div>
 <svg class="price-svg" id="canvas" role="img" aria-label="Погодинна ціна РДН"></svg>
 <div class="inspection">
@@ -48,4 +48,4 @@
 <div class="source"><details><summary>Джерело цін і похибки</summary><span id="srcl"></span></details><a href="accuracy">Точність прогнозу</a></div>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r61"></script><script src="assets/atlas.js?v=r61"></script><script src="assets/explore.js?v=r61"></script></body></html>
+<script src="assets/app.js?v=r63"></script><script src="assets/atlas.js?v=r63"></script><script src="assets/explore.js?v=r63"></script></body></html>
