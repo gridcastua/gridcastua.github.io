@@ -52,7 +52,7 @@ G.load('forecast').then(D=>{
   const ib=G.imax(b)
   $('average').textContent=fmt(mean(a))
   $('stats').innerHTML=[['Мінімум, '+hr(im),fmt(a[im])],['Максимум, '+hr(ip),fmt(a[ip])],[comp?'Пік попередньої доби':'Пік факту, '+hr(ib),fmt(b[ib])],['Розмах прогнозу',fmt(ip<0?null:a[ip]-a[im])]].map(([l,v])=>'<div><small>'+l+'</small><b>'+v+' '+unit+'</b></div>').join('')
-  $('mae').textContent=comp?'Немає факту за добу':fmt(mean(err))+' '+unit+'/МВт·год, '+err.length+' год'; $('srcl').textContent=G.src([z])+' '+(comp?'Порівняння з попередньою добою.':'Сума абсолютних похибок за годинами '+fmt(err.length?G.sum(err):null)+' '+unit+'/МВт·год. Абсолютна похибка від 50 € за МВт·год у '+err.filter(x=>x>=(unit==='€'?50:50*D.days[day].kurs)).length+' з '+err.length+' годин.')+(ip>=0&&b[ib]?' Різниця між піками '+G.pct((a[ip]/b[ib]-1)*100)+'.':'')
+  $('mae').textContent=comp?'немає факту':fmt(mean(err))+' '+unit+(err.length<a.length?' за '+err.length+' год':''); $('srcl').textContent=G.src([z])+' '+(comp?'Порівняння з попередньою добою.':'Сума абсолютних похибок за годинами '+fmt(err.length?G.sum(err):null)+' '+unit+'/МВт·год. Абсолютна похибка від 50 € за МВт·год у '+err.filter(x=>x>=(unit==='€'?50:50*D.days[day].kurs)).length+' з '+err.length+' годин.')+(ip>=0&&b[ib]?' Різниця між піками '+G.pct((a[ip]/b[ib]-1)*100)+'.':'')
   $('peaks').textContent=top
   $('dateName').textContent=G.dWd(day)
   $('axisZone').textContent=tz
@@ -62,7 +62,7 @@ G.load('forecast').then(D=>{
  function pick(i){
   h=i;range.value=h
   let delta=a[h]!=null&&b[h]!=null?G.sgn(a[h]-b[h],1):'—'
-  $('panel').innerHTML='<b>'+hr(i)+'–'+hr(i+1)+'</b><span>Прогноз <b>'+fmt(a[i])+'</b></span>'+(show?'<span>'+$('actual').textContent+' <b>'+fmt(b[i])+'</b></span><span>'+(comp?'Зміна':'Похибка')+' <b>'+delta+'</b></span>':'')
+  $('panel').innerHTML='<b>'+hr(i)+'<i>–'+hr(i+1)+'</i></b><span>Прогноз <b>'+fmt(a[i])+'</b></span>'+(show?'<span>'+$('actual').textContent+' <b>'+fmt(b[i])+'</b></span><span>'+(comp?'Зміна':'Похибка')+' <b>'+delta+'</b></span>':'')
   $('timeTicks').style.setProperty('--hour',100*(i+.5)/a.length+'%')
   range.setAttribute('aria-valuetext',hr(i)+' – '+hr(i+1))
   $('before').disabled=i===0;$('after').disabled=i===a.length-1
