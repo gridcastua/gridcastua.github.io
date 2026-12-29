@@ -59,7 +59,7 @@
    if(!d.open)return
    const rows=[...o.series]
    if(o.band?.lo)rows.push({name:'Нижня межа',vals:o.band.lo},{name:'Верхня межа',vals:o.band.hi})
-   if(o.price&&rows.length===2)rows.push({name:o.diffName||'Прогноз − факт',vals:rows[0].vals.map((v,i)=>v==null||rows[1].vals[i]==null?null:v-rows[1].vals[i])})
+   if(o.price&&rows.length>=2)rows.push({name:o.diffName||'Прогноз − факт',vals:rows[0].vals.map((v,i)=>v==null||rows[1].vals[i]==null?null:v-rows[1].vals[i])})
    const labels=o.full||o.labels,signature=JSON.stringify([labels,rows.map(r=>[r.vals,r.name])])
    if(previous!==signature){
     previous=signature
@@ -191,7 +191,7 @@
  }
  const jumps={
   'market.html':[['rh','Вітер і сонце'],['load','Попит і газ'],['gh','Запаси газу'],['xh','Імпорт і експорт']],
-  'supply.html':[['oh','Недоступна потужність'],['nplot','Атомна генерація'],['wh','Запаси води'],['rh2','Річки']],
+  'supply.html':[['oh','Недоступна потужність'],['nplot','Атомна генерація'],['rh2','Витрата води'],['wh','Запаси енергії ГЕС'],['dh','Рівень Дунаю']],
   'accuracy.html':[['plot','За добу'],['sum','За період'],['plot2','Пікові години'],['ht','Карта похибок']],
   'battery.html':[['pr','Розклад'],['pn','За період'],['hist','Історія']],
   'spreads.html':[['two','Різниця цін'],['xh','Ціни перетинів']]
