@@ -401,8 +401,9 @@ const G = (() => {
    update();el.repaint()
   }
   const lastI = a => { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return i; return -1; };
-  const WX = Array.from({ length: 52 }, (_, i) => { const t = new Date(Date.UTC(2026, 0, 1 + i * 7)), p = new Date(Date.UTC(2026, 0, 1 + (i - 1) * 7)); return i === 0 || t.getUTCMonth() !== p.getUTCMonth() ? ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'][t.getUTCMonth()] : ''; });
-  const wkName = i => { const t = new Date(Date.UTC(2026, 0, 1 + i * 7)); return t.getUTCDate() + ' ' + MON[t.getUTCMonth()]; };
+  const weekAxis = year => Array.from({ length: 52 }, (_, i) => { const t = new Date(Date.UTC(year, 0, 1 + i * 7)), p = new Date(Date.UTC(year, 0, 1 + (i - 1) * 7)); return i === 0 || t.getUTCMonth() !== p.getUTCMonth() ? ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'][t.getUTCMonth()] : ''; });
+  const WX = weekAxis(new Date().getFullYear());
+  const wkName = (i,year=new Date().getFullYear()) => { const t = new Date(Date.UTC(year, 0, 1 + i * 7)); return t.getUTCDate() + ' ' + MON[t.getUTCMonth()]; };
   function niceMax(v) { if (!(v > 0)) return 1; v *= 1.05; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; }
   function panel(el, t, items, hint) {
     el.innerHTML = `<span class="t num">${esc(t)}</span>` + items.map(([l, v, c]) => `<span class="it">${esc(l)} <b class="num" style="${c ? 'color:' + c : ''}">${esc(v)}</b></span>`).join('') + (hint ? `<span class="hint">${esc(hint)}</span>` : '');
@@ -447,7 +448,7 @@ const G = (() => {
   function err(el, e) { el.innerHTML = `<div class="stub">Дані тимчасово недоступні. Спробуйте оновити сторінку пізніше.</div>`; console.error(e); }
   const SRC = { UA: 'АТ «Оператор ринку»', HU: 'HUPX', RO: 'OPCOM', RS: 'SEEPEX', PL: 'TGE', SK: 'OKTE', DE: 'EPEX SPOT' };
   const src = zs => 'Фактичні ціни — ' + zs.filter(z => SRC[z]).map(z => SRC[z] + ' (' + NAME[z] + ')').join(', ') + '.';
-  return { memo,status,failed,graph,tick,hourNumber,hourLabel,priceChart,priceModes,src, stack, updown, band, lastI, WX, wkName, NAME, COL, esc, fmt, pct, sgn, dLong, dWd, dShort, addDays, sameHour, todayKyiv, kyivH, sum, imax, imin, shell, load, bars, panel, seg, dateCtl, err, niceMax };
+  return { memo,status,failed,graph,tick,hourNumber,hourLabel,priceChart,priceModes,src, stack, updown, band, lastI, WX, weekAxis, wkName, NAME, COL, esc, fmt, pct, sgn, dLong, dWd, dShort, addDays, sameHour, todayKyiv, kyivH, sum, imax, imin, shell, load, bars, panel, seg, dateCtl, err, niceMax };
 })();
 (() => {
   const CODE = 'gridcast';

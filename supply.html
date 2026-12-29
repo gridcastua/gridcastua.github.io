@@ -149,7 +149,7 @@
   }
 
 function water(D){
-const F=D.flow||{},H=D.hydro||{},L=D.danube||{},today=D.made?.slice(0,10)||G.todayKyiv(),year=Number(today.slice(0,4)),fmt=n=>n==null?'—':Math.round(n).toLocaleString('uk-UA'),dif=n=>!Number.isFinite(n)?'—':(n>0?'+':'')+fmt(n),dt=d=>d.slice(5).split('-').reverse().join('.')
+const F=D.flow||{},H=D.hydro||{},L=D.danube||{},today=D.made?.slice(0,10)||G.todayKyiv(),currentYear=Number(today.slice(0,4)),fmt=n=>n==null?'—':Math.round(n).toLocaleString('uk-UA'),dif=n=>!Number.isFinite(n)?'—':(n>0?'+':'')+fmt(n),dt=d=>d.slice(5).split('-').reverse().join('.')
 const names=[{iron:'Дунай · Базіяш',mohacs:'Дунай · Могач',tisza:'Тиса · Сегед',sava:'Сава · Сремська Митровиця'},{RO:'Румунія',RS:'Сербія',BG:'Болгарія',AT:'Австрія',HR:'Хорватія',GR:'Греція'},{Paks:'Пакш',Budapest:'Будапешт',Mohacs:'Могач'}]
 const chosen=names.map((ns,t)=>Object.keys(ns).find(k=>available(t,k)))
 function available(t,k){
@@ -162,19 +162,20 @@ const units=['м³/с','ГВт·год','см']
 function render(t){
 const k=chosen[t],el=blocks[t],iron=k==='iron',q=[F,H,L][t][k]
 if(!k){el.querySelector('p').textContent='Немає свіжих даних.';return}
+const year=q.year||currentYear
 const v=t===0?q.v:t===1?q.cur:q.map(x=>x[1]),dates=t===0?q.d.map(dt):t===1?v.map((_,i)=>'від '+dt(new Date(Date.UTC(year,0,1+7*i)).toISOString().slice(0,10))):q.map(x=>dt(x[0])),last=t===0?v.findLastIndex((x,i)=>x!=null&&q.d[i]<=today):v.findLastIndex(x=>x!=null),u=units[t],p=t===0?q.norm:t===1?q.prev:null,
 title=['Витрата води в річках','Запаси енергії у водосховищах ГЕС','Рівень води в Дунаї'][t],
 desc=[iron?'Дунай на вході у водосховище «Залізні Ворота I». Дані румунської гідрологічної служби INHGA.':'Оцінка моделі GloFAS. Пунктир після '+dt(today)+' показує прогноз.', 'Скільки електроенергії потенційно можна виробити із запасеної води. Щотижневі дані ENTSO-E.', 'Висота води відносно нульової позначки обраного гідропоста.'][t],
 a=t===1?q.last:v[last],day=t===1?dt(q.date):dates[last],delta=v[last-1]==null?null:a-v[last-1],
-nums=t===0?[[iron?'За '+day:'Оцінка на '+day,fmt(a)+' '+u],['За добу',dif(delta)+' '+u],...(iron?[['Норма місяця',fmt(p?.[last])+' '+u],['Відхилення від норми',dif(p?.[last]?100*(a/p[last]-1):null)+' %']]:[1,2].filter(j=>dates[last+j]).map(j=>['Прогноз на '+dates[last+j],fmt(v[last+j])+' '+u]))]:t===1?[['Запас на '+day,fmt(a)+' '+u],['За тиждень',dif(q.p1==null?null:a-q.p1)+' '+u],['Торік',fmt(p[last])+' '+u],['До минулого року',dif(p[last]?(a/p[last]-1)*100:null)+' %']]:[['Рівень на '+day,fmt(a)+' см'],['За добу',dif(delta)+' см'],['Температура води',q[last][2]==null?'—':String(q[last][2]).replace('.',',')+' °C'],['Пост',names[t][k]]]
+nums=t===0?[[iron?'За '+day:'Оцінка на '+day,fmt(a)+' '+u],['За добу',dif(delta)+' '+u],...(iron?[['Норма місяця',fmt(p?.[last])+' '+u],['Відхилення від норми',dif(p?.[last]?100*(a/p[last]-1):null)+' %']]:[1,2].filter(j=>dates[last+j]).map(j=>['Прогноз на '+dates[last+j],fmt(v[last+j])+' '+u]))]:t===1?[['Запас на '+day+'.'+q.date.slice(0,4),fmt(a)+' '+u],['За тиждень',dif(q.p1==null?null:a-q.p1)+' '+u],[String(year-1),fmt(p[last])+' '+u],['До '+(year-1)+' року',dif(p[last]?(a/p[last]-1)*100:null)+' %']]:[['Рівень на '+day,fmt(a)+' см'],['За добу',dif(delta)+' см'],['Температура води',q[last][2]==null?'—':String(q[last][2]).replace('.',',')+' °C'],['Пост',names[t][k]]]
 if(last<0&&t===1)nums.splice(2,2,['Стан','Очікуємо дані за '+year])
 const legend=[['',t===1?year:t===2?'Рівень':iron?'За бюлетенем':'Оцінка'],...(p?[['dash',iron?'Норма місяця':year-1]]:[]),...(q.lo?.some(Number.isFinite)?[['band',t===1?'Межі '+(q.yrs||[]).join('–'):'Межі за попередні 3 роки']]:[]),...(t===0&&!iron?[['future','Прогноз']]:[])]
 el.innerHTML='<div class=wv-row><h2 id="'+ids[t]+'">'+title+'</h2><div class=wv-nav>'+Object.entries(names[t]).filter(([id])=>available(t,id)).map(([id,n])=>'<button aria-pressed="'+(id===k)+'" class="'+(id===k?'on':'')+'" data-k="'+id+'">'+n+'</button>').join('')+'</div></div><p>'+desc+'</p><div class=nums>'+nums.map(([l,x])=>'<div><small>'+l+'</small><b>'+x+'</b></div>').join('')+'</div><div class=keys>'+legend.map(([c,l])=>'<span><i class="'+c+'"></i>'+l+'</span>').join('')+'</div><svg class=wv-chart tabindex=0 aria-label="'+title+'"></svg><div class=pick></div><details><summary>Як читати графік</summary><p>'+[ 'м³/с — об’єм води, що проходить через поперечний переріз річки за секунду. Затінена область показує мінімум і максимум доступних значень на цю дату за три попередні роки. '+(iron?'Пунктир — багаторічна норма місяця. Дані бюлетеня охоплюють добу до 07:00 зазначеної дати.':'GloFAS — модель річкового стоку. Дані отримано через Open-Meteo.'),'ГВт·год — гігават-година, одиниця енергії. ENTSO-E — європейська мережа операторів систем передачі електроенергії. Дані зазвичай надходять із затримкою близько двох тижнів. Смуга показує найнижчий і найвищий запаси за відповідний тиждень у попередні роки. Фактичний виробіток залежить і від режиму роботи ГЕС.','Кожен пост має власну нульову позначку. Порівнюйте зміни на одному посту. Значення в сантиметрах не показує глибину річки.'][t]+'</p></details>'
 const forecast=iron&&q.fc
 if(forecast&&forecast.to>forecast.date&&forecast.steps?.length){
  const summary=document.createElement('p')
- summary.textContent='Прогноз INHGA до '+dt(forecast.to)+', м³/с · '+forecast.steps.map(([dir,n])=>({up:'зростання',down:'спад',flat:'без змін'}[dir]||'')+(n?' до '+fmt(n):'')).join(' → ')
- el.querySelector('details').append(summary)
+ summary.textContent='Прогноз INHGA до '+dt(forecast.to)+'.'+forecast.to.slice(0,4)+(forecast.source_to?' (рік уточнено за 7-денним інтервалом)':'')+', м³/с · '+forecast.steps.map(([dir,n])=>({up:'зростання',down:'спад',flat:'без змін'}[dir]||'')+(n?(dir==='flat'?' на рівні ':' до ')+fmt(n):'')).join(' → ')
+ el.querySelector('details').before(summary)
 }
 const table=document.createElement('details')
 table.innerHTML='<summary>Таблиця значень</summary><div class="wv-table"><table><thead><tr><th>'+(t===1?'Тиждень':'Дата')+'</th><th>'+u+'</th>'+(p?'<th>'+(iron?'Норма':year-1)+'</th>':'')+(q.lo?'<th>Мін.</th><th>Макс.</th>':'')+'</tr></thead><tbody>'+dates.map((d,j)=>'<tr><th>'+d+(t===0&&j>last?' · прогноз':'')+'</th><td>'+fmt(v[j])+'</td>'+(p?'<td>'+fmt(p[j])+'</td>':'')+(q.lo?'<td>'+fmt(q.lo[j])+'</td><td>'+fmt(q.hi[j])+'</td>':'')+'</tr>').join('')+'</tbody></table></div>'
