@@ -116,9 +116,8 @@ const G = (() => {
   }
   const priceModes=[['3','Бари'],['0','Лінія'],['1','Різниця'],['2','Сходинки']]
   const mint='var(--acc)', sand='var(--fact)', blue='var(--cool)'
-  const hourNumber=(i,n=24)=>String(clock(i,n)+1)+(n===25&&i===2?'A':n===25&&i===3?'B':'')
-  const tick=(i,n)=>'Година '+hourNumber(i,n)
-  const hourLabel=tick
+  const tick=(i,n=24)=>String(clock(i,n)).padStart(2,'0')+':00'+(n===25&&i===3?'*':'')
+  const hourLabel=(i,n=24)=>tick(i,n)+'–'+tick(i+1,n)
   const vector=(values,color,name,extra={})=>({vals:values||[],color,name,...extra})
   const num=v=>Number.isFinite(v)?Number(v).toLocaleString('uk-UA',{maximumFractionDigits:2}):'—'
   const colorAt=(s,i)=>typeof s.color==='function'?s.color(i):s.color
@@ -193,7 +192,7 @@ const G = (() => {
     const total=kind==='stack'||mix?labels.map((_,j)=>parts.every(s=>Number.isFinite(s.vals[j]))?sum(parts.map(s=>s.vals[j])):null):series[0].vals
     const spread=svg.id==='chart-dataset'&&series.length>1
     const valid=total.filter(Number.isFinite),mean=valid.length?sum(valid)/valid.length:0
-    const rel=o.price&&series.length>=2
+    const rel=o.price&&series.length===2
     const delta=total.map((v,k)=>{if(spread){const a=series.map(s=>s.vals[k]);return a.every(Number.isFinite)?Math.max(...a)-Math.min(...a):null}let ref=rel?series[1].vals[k]:kind==='balance'?total[k-1]:mean;return Number.isFinite(v)&&Number.isFinite(ref)?v-ref:null})
     const shade=v=>v>=0?'var(--acc)':'var(--neg)'
     for(let j=low;j<=high+step*.001;j+=step){
@@ -204,7 +203,7 @@ const G = (() => {
     let end=-100
     const times=o.hours&&n>=23&&n<=25
     for(let j=0;j<n;j++){
-      const t=String(labels[j]||'').replace(/^Година /,'')
+      const t=labels[j]
       if(!t||times&&j%(w<460?6:w<680?4:w<1150?3:w<1530?2:1)!==0)continue
       const half=Math.max(12,String(t).length*em*.315)
       const x=Math.max(L,Math.min(w-half-2,X(j)))
@@ -260,25 +259,25 @@ const G = (() => {
     }else if(kind==='hourbars'){
       const bw=Math.max(2,dx*.62)
       labels.forEach((_,j)=>{
-        const v=series[0].vals[j],actual=series[o.compare?2:1]?.vals[j],x=X(j)
+        const v=series[0].vals[j],actual=series[1]?.vals[j],x=X(j)
         if(Number.isFinite(v)){
          const y=Y(v),base=Y(0)
          g+='<rect x="'+(x-bw/2)+'" y="'+Math.min(base,y)+'" width="'+bw+'" height="'+Math.abs(base-y)+'" fill="'+mint+'" fill-opacity="'+(j===i?1:.32)+'"/>'
          g+=line(x-bw/2,y,x+bw/2,y,mint,3)
         }
         if(Number.isFinite(actual)){
-         if(Number.isFinite(v)&&actual>v)g+=line(x,Y(actual),x,Y(v),sand,j===i?2:1.6)
+         if(j===i)g+=line(x,Y(actual),x,Y(0),'var(--bg)',4)
+         g+=line(x,Y(actual),x,Y(0),sand,j===i?1.8:1.1)
          g+=line(x-dx*.43,Y(actual),x+dx*.43,Y(actual),'var(--bg)',5)
          g+=line(x-dx*.43,Y(actual),x+dx*.43,Y(actual),sand,2.5)
         }
       })
-      if(o.compare)g+='<path d="'+path(series[1].vals)+'" fill="none" stroke="var(--RS)" stroke-width="2.2" stroke-dasharray="6 3"/>'
     }else if(kind==='difference'){
       const [a,b]=series
       labels.forEach((_,j)=>{
         const f=a.vals[j],v=b?.vals[j],x=X(j)
         if(Number.isFinite(f)&&Number.isFinite(v))g+=line(x,Y(f),x,Y(v),'var(--gap)',Math.min(4,dx*.25))
-        if(Number.isFinite(v))g+=dot(x,Y(v),o.compare?'var(--RS)':sand,Math.min(4,dx*.34))
+        if(Number.isFinite(v))g+=dot(x,Y(v),sand,Math.min(4,dx*.34))
         if(Number.isFinite(f))g+=line(x-dx*.32,Y(f),x+dx*.32,Y(f),mint,3)
       })
     }else{
@@ -361,11 +360,10 @@ const G = (() => {
    if(q.prev)series.push(vector(q.prev,'var(--prev)',o.previous||'Торік',{dashed:true}))
    graph(el,{...o,labels:o.x,full:o.full||o.x.map((_,i)=>wkName(i)),series,band:q,kind:'line'})
   }
-  function priceChart(plot,a,b,show,h,mode,labels,onSel,other){
-   const series=[vector(a,mint,plot.dataset.lead||'Прогноз')]
-   if(other)series.push(vector(other,'var(--RS)','D+2',{dashed:true}))
-   if(show&&!(other&&mode===1))series.push(vector(b,sand,plot.dataset.actual||'Факт',{dashed:true}))
-   plot.dataset.mode=mode;inspect(plot,{series,labels,compare:!!other,diffName:plot.dataset.diff,sel:h,onSel,price:true,axisReference:b,hours:true,title:'Погодинні ціни',kind:['line','difference','step','hourbars'][mode]})
+  function priceChart(plot,a,b,show,h,mode,labels,onSel){
+   const series=[vector(a,mint,'Прогноз')]
+   if(show)series.push(vector(b,sand,plot.dataset.actual||'Факт',{dashed:true}))
+   plot.dataset.mode=mode;inspect(plot,{series,labels,diffName:plot.dataset.diff,sel:h,onSel,price:true,axisReference:b,hours:true,title:'Погодинні ціни',kind:['line','difference','step','hourbars'][mode]})
   }
 
   function pricePanel(el,o){
@@ -447,7 +445,7 @@ const G = (() => {
   function err(el, e) { el.innerHTML = `<div class="stub">Дані тимчасово недоступні. Спробуйте оновити сторінку пізніше.</div>`; console.error(e); }
   const SRC = { UA: 'АТ «Оператор ринку»', HU: 'HUPX', RO: 'OPCOM', RS: 'SEEPEX', PL: 'TGE', SK: 'OKTE', DE: 'EPEX SPOT' };
   const src = zs => 'Фактичні ціни — ' + zs.filter(z => SRC[z]).map(z => SRC[z] + ' (' + NAME[z] + ')').join(', ') + '.';
-  return { memo,status,failed,graph,tick,hourNumber,hourLabel,priceChart,priceModes,src, stack, updown, band, lastI, WX, wkName, NAME, COL, esc, fmt, pct, sgn, dLong, dWd, dShort, addDays, sameHour, todayKyiv, kyivH, sum, imax, imin, shell, load, bars, panel, seg, dateCtl, err, niceMax };
+  return { memo,status,failed,graph,tick,hourLabel,priceChart,priceModes,src, stack, updown, band, lastI, WX, wkName, NAME, COL, esc, fmt, pct, sgn, dLong, dWd, dShort, addDays, sameHour, todayKyiv, kyivH, sum, imax, imin, shell, load, bars, panel, seg, dateCtl, err, niceMax };
 })();
 (() => {
   const CODE = 'gridcast';
