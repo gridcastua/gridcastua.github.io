@@ -7,10 +7,10 @@
 <meta name="description" content="Історія цін РДН, наших прогнозів, оцінки вітру й сонця та палива: перегляд, порівняння ринків і вивантаження в CSV.">
 <link rel="canonical" href="https://gridcast.com.ua/data">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r63"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
+<link rel="stylesheet" href="assets/theme.css?v=r67"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
 <link rel="icon" href="assets/signal.svg?v=r63">
-<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"></head>
-<body>
+<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"><link rel="stylesheet" href="assets/studio.css?v=r67"></head>
+<body data-screen="data">
 <div id="hdr"></div>
 <main class="wrap">
 <section style="display:flex;flex-direction:column;gap:14px">
@@ -31,7 +31,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r65"></script>
+<script src="assets/app.js?v=r67"></script>
 <script>
 {
   G.shell('data.html');
@@ -49,11 +49,11 @@
   };
   const COLX = { 'HU-UA': 'var(--HU)', 'SK-UA': 'var(--SK)', 'PL-UA': 'var(--PL)', 'RO-UA': 'var(--cool)', 'MD-UA': 'var(--DE)', 'UA-HU': 'var(--HU-2)', 'UA-SK': 'var(--SK-2)', 'UA-PL': 'var(--PL-2)', 'UA-RO': 'var(--RO-2)', 'UA-MD': 'var(--DE-2)', 'HU-RS': 'var(--RS)', 'RS-HU': 'var(--ink)', 'TTF': 'var(--PL)', 'CO₂': 'var(--DE)', 'Собівартість': 'var(--acc)' };
   const S = { ds: 'dam', on: { HU: true, RO: true, RS: true }, step: 'h', from: null, to: null, h: null };
-  const kurs = d => (F.days[d] || {}).kurs || 49;
+
   function get(ds, key, d) {
     const base = key.replace('·ф', ''), fact = key.endsWith('·ф');
-    if (ds === 'dam' || ds === 'fc') { const e = (F.days[d] || {})[key]; const v = e && e[ds === 'dam' ? 'fa' : 'fc']; return v && key === 'UA' ? v.map(x => x == null ? null : x / kurs(d)) : v || null; }
-    if (ds === 'err') { const e = (F.days[d] || {})[key]; if (!e || !e.fc || !e.fa) return null; const k = key === 'UA' ? kurs(d) : 1; return e.fc.map((x, i) => x == null || e.fa[i] == null ? null : (x - e.fa[i]) / k); }
+    if (ds === 'dam' || ds === 'fc') { const e = (F.days[d] || {})[key]; const v = e && e[ds === 'dam' ? 'fa' : 'fc']; return v && key === 'UA' ? v.map((x,i) => G.toEUR(F,d,i,x)) : v || null; }
+    if (ds === 'err') { const e = (F.days[d] || {})[key]; if (!e || !e.fc || !e.fa) return null; return e.fc.map((x, i) => x == null || e.fa[i] == null ? null : key==='UA' ? G.toEUR(F,d,i,x-e.fa[i]) : x-e.fa[i]); }
     if (ds === 'wind' || ds === 'sun') { const e = ((M.res || {})[d] || {})[base]; if (!e) return null; return e[(ds === 'wind' ? 'w' : 's') + (fact ? 'a' : '')] || null; }
     if (ds === 'cross') return ((C[d] || {})[key] || {}).p || null;
     if (ds === 'ex') return (((X.ex || {})[key] || {})[d] || {}).net || null;
@@ -77,6 +77,7 @@
     return { ds, X, ser, daily };
   }
   function draw() {
+    saveView({set:S.ds,series:DS[S.ds].keys.filter(k=>S.on[k]).join(','),step:S.step,from:S.from,to:S.to});
     const ds = DS[S.ds];
     $('ds').innerHTML = Object.entries(DS).map(([k, v]) => `<option value="${k}"${k === S.ds ? ' selected' : ''}>${G.esc(v.name)}</option>`).join('');
     G.seg($('step'), ds.daily ? [['d', 'Доба']] : [['h', 'Година'], ['d', 'Доба']], ds.daily ? 'd' : S.step, k => { S.step = k; S.h = null; draw(); });
@@ -85,17 +86,18 @@
     const { X, ser, daily } = build();
     const unit = daily && (S.ds === 'wind' || S.ds === 'sun' || S.ds === 'ex') ? 'ГВт·год за добу' : daily && S.ds !== 'fuel' ? ds.unit + ', база (середнє за добу)' : ds.unit;
     $('ct').textContent = ds.name; $('unit').title = '';
-    $('srcl').textContent = S.ds === 'dam' || S.ds === 'err' ? G.src(ds.keys.filter(k => S.on[k])) : ''; $('unit').textContent = unit;
+    $('srcl').textContent = S.ds === 'dam' || S.ds === 'err' ? G.src(ds.keys.filter(k => S.on[k])) : ''; $('unit').textContent = S.on.UA ? unit : unit.replace(' (UA — за курсом НБУ)','');
     const n=X.length,live=ser.filter(s=>s.vals.some(v=>v!=null))
     let last=n-1;while(last>0&&!live.every(s=>s.vals[last]!=null))last--
     if(!last)last=Math.max(0,...live.map(s=>G.lastI(s.vals)))
     const hv=S.h==null||S.h>=n?last:S.h
+    if(S.on.UA&&['dam','err','fc'].includes(S.ds)&&X[hv])$('srcl').textContent+=daily?' Для України застосовано курс НБУ на київську дату кожної години або останній відомий на цю дату.':G.fxNote(F,X[hv].d,X[hv].h-1)
     G.status({dam:'forecast',fc:'forecast',err:'forecast',wind:'market',sun:'market',fuel:'market',cross:'cross',ex:'supply'}[S.ds])
     const full=X.map(x=>G.dShort(x.d)+(x.h?', '+G.tick(x.h-1):''))
     const labels=X.map((x,i)=>daily?G.dShort(x.d):n<=24?G.tick(x.h-1):x.h===1?G.dShort(x.d):'')
-    G.graph($('dataset'),{fixedPrice:['dam','fc'].includes(S.ds),title:ds.name,kind:'line',labels,full,sel:hv,onSel:i=>{S.h=i;draw()},series:ser.map(s=>({name:label(s.k),color:color(s.k),dashed:s.k.endsWith('·ф'),vals:s.vals}))})
+    G.graph($('dataset'),{digits:['dam','fc','err'].includes(S.ds)?2:undefined,fixedPrice:['dam','fc'].includes(S.ds),title:ds.name,kind:'line',labels,full,sel:hv,onSel:i=>{S.h=i;draw()},series:ser.map(s=>({name:label(s.k),color:color(s.k),dashed:s.k.endsWith('·ф'),vals:s.vals}))})
     const x = X[hv] || {};
-    G.panel($('panel'), x.d ? G.dShort(x.d) + (x.h ? ', ' + G.tick(x.h-1)+' CET' : '') : '—', ser.map(s => [label(s.k), G.fmt(s.vals[hv], S.ds === 'fuel' || daily ? 1 : 0), color(s.k)]), 'Наведіть на графік');
+    G.panel($('panel'), x.d ? G.dShort(x.d) + (x.h ? ', ' + G.tick(x.h-1)+' CET' : '') : '—', ser.map(s => [label(s.k), G.fmt(s.vals[hv], ['dam','fc','err'].includes(S.ds) ? 2 : S.ds === 'fuel' || daily ? 1 : 0), color(s.k)]), 'Наведіть на графік');
     $('tab').innerHTML = '<thead><tr><th scope="col">Ряд</th><th scope="col">Максимум</th><th scope="col">Мінімум</th><th scope="col">Значень</th></tr></thead><tbody>'
       + ser.map(s => { const a = G.imax(s.vals), b = G.imin(s.vals); const lab = i => X[i] ? G.dShort(X[i].d) + (X[i].h ? ' ' + G.tick(X[i].h-1) : '') : '';
         return `<tr><th scope="row">${G.esc(label(s.k))}</th><td>${a < 0 ? '—' : G.fmt(s.vals[a], 1) + ', ' + lab(a)}</td><td>${b < 0 ? '—' : G.fmt(s.vals[b], 1) + ', ' + lab(b)}</td><td>${s.vals.filter(v => v != null).length}</td></tr>`; }).join('') + '</tbody>';
@@ -115,9 +117,17 @@
     $('from').onchange = e => { S.from = e.target.value; if (S.from > S.to) S.to = S.from, $('to').value = S.to; S.h = null; draw(); };
     $('to').onchange = e => { S.to = e.target.value; if (S.to < S.from) S.from = S.to, $('from').value = S.from; S.h = null; draw(); };
     $('ds').onchange = e => { S.ds = e.target.value; const k = DS[S.ds].keys; S.on = {}; k.slice(0, 3).forEach(x => S.on[x] = true); if (S.ds === 'wind' || S.ds === 'sun') S.on = { DE: true, 'DE·ф': true }; S.h = null; draw(); };
+    const q=new URLSearchParams(location.search);
+    if(Object.hasOwn(DS,q.get('set'))){
+      S.ds=q.get('set'); $('ds').value=S.ds;
+      const keys=DS[S.ds].keys, chosen=q.has('series')?q.get('series').split(','):keys.slice(0,3);
+      S.on=Object.fromEntries(keys.filter(k=>chosen.includes(k)).map(k=>[k,true]));
+      if(q.get('step')==='d')S.step='d';
+      if(d.includes(q.get('from'))&&d.includes(q.get('to'))&&q.get('from')<=q.get('to')){S.from=$('from').value=q.get('from');S.to=$('to').value=q.get('to')}
+    }
     draw();
   }).catch(e => G.err($('tab'), e));
 }
 </script>
-<script src="assets/explore.js?v=r63"></script></body>
+<script src="assets/explore.js?v=r67"></script><script src="assets/studio.js?v=r67"></script></body>
 </html>

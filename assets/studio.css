@@ -1,0 +1,179 @@
+html body {font-variant-numeric:tabular-nums}
+body :focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
+body .sr-only,.price-view #ct{position:absolute;inset:auto;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+body .top .logo {letter-spacing:-1.2px}
+body .top .menu a.on{color:var(--acc);font-weight:620}
+body .top .theme-switch,body .chart-dock summary{color:var(--mut);text-decoration:none}
+main h1,main h2{letter-spacing:-.036em}
+main .seg button.on,main .seg button[aria-selected=true]{font-weight:595}
+main .seg button:hover:not(:disabled):not(.on),main .chart-dock summary:hover,main summary:hover {color:var(--acc)}
+main .seg button,main .btn,main summary,button.series-tag,main select{touch-action:manipulation}
+main .guide {display:grid;grid-template-columns:auto 1fr;font-size:15px;margin:20px 0 26px}
+.guide>*{margin:0;padding:10px 12px 10px 0;border-top:1px solid var(--line);line-height:1.5}
+.guide dt{font-weight:610;color:var(--acc);padding-right:24px}
+main .topic>summary{font-weight:500;line-height:1.4;padding:11px 0}
+main details.topic[open]>summary {color:var(--acc)}
+body main:not(.home) section:has(>.primary-controls),body main:not(.home) section:has(>.weather-controls){gap:5px!important}
+main .chart-dock {gap:4px 14px;align-items:center}
+main .chart-dock summary {font-weight:490;color:var(--ink)}
+main .chart-dock tbody tr{cursor:pointer}
+main .chart-dock tbody tr:hover td,main .chart-dock tbody tr:hover th{background:var(--hover)}
+main .chart .panel:not(.ledger),.home #price .inspection {padding:9px 0;gap:5px 16px;border-top:1px solid var(--line)}
+main .chart .panel .it b,main #price #panel span b {font-weight:580}
+main #price .inspection {margin-top:4px}
+main.home .edition-head {padding-block:6px}
+main.home .forecast-mean #average {font-weight:600;letter-spacing:-.035em}
+main.home #markets .market-item {padding:1px 5px;border-left:3px solid transparent}
+main.home #markets .market-item:has(button[data-z][aria-pressed=true]){background:var(--sel);border-left-color:var(--acc)}
+main.home #markets .market-item:hover{background:var(--hover)}
+main.home #markets .market-item .pin {display:grid;place-items:center;width:30px;min-width:30px;color:var(--mut);padding:0;align-self:stretch}
+main.home #markets .market-item .pin svg {width:16px;height:16px}
+main.home #markets .market-item .pin:is([aria-pressed=true],:hover){color:var(--acc)}
+main.home #markets .market-item button[data-z]{box-shadow:none;padding-left:4px;background:none;gap:6px}
+main.home #markets .market-item button span small{font-weight:420;font-size:12px}
+main.home #markets .market-item button b{font-size:16px;letter-spacing:-.01em;font-weight:600}
+main.home #markets .market-item button b small {font-size:12px;letter-spacing:0}
+main.home #markets button[data-z] svg {height:33px}
+main.home .place {align-items:center}
+main.home #region {font-weight:580}
+body main .narrow-select,body main .mode-choice{display:none}
+main .price-view{position:relative}
+main .price-view:has(.price-svg)>.row:first-child{position:absolute;top:7px;left:0;min-height:38px;max-width:50%}
+main .price-view .price-switch {display:flex;justify-content:flex-end;width:fit-content;margin:0 0 0 auto}
+main .price-view .price-svg {margin-top:2px}
+main .primary-controls,.pair-row,.weather-controls,.compare-row{display:flex;align-items:center;justify-content:space-between;gap:6px 14px}
+main .pair-row #net{min-height:36px}
+main #leg2:empty {display:none}
+main #idle:not([hidden]){margin:6px 0 12px;max-width:66ch;color:var(--mut);font-size:14px}
+main #oend:not([hidden]){padding:8px 0 8px 13px;border-left-width:2px;max-width:74ch;font-size:14px;font-weight:440;line-height:1.5}
+main .series-key {gap:2px 16px}
+main .series-tag{min-height:34px}
+main .series-tag[aria-pressed=false]{color:var(--mut);font-weight:400}
+main .series-tag[aria-pressed=false] i{background:none!important;box-shadow:0 0 0 1px var(--mut) inset;height:7px;width:7px;border-radius:50%}
+main .series-tag:hover{color:var(--acc)}
+main .export .card{border:none;padding:0 0 10px}
+main .chart .row.compare-row {gap:4px 10px}
+main .compare-row #cmp{font-size:13px}
+main .chart:has(#oplot){padding-top:6px}
+@media(min-width:990px){
+ main.home .edition-head{padding-block:5px}
+ main.home #price{padding-top:7px}
+ main.home #price #canvas{height:clamp(350px,48vh,580px)}
+ body[data-screen=spreads] main>section:first-child{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:22px!important}
+ body[data-screen=spreads] main>section:first-child>*{grid-column:1/-1}
+ body[data-screen=spreads] main>section:first-child>.primary-controls {grid-column:1}
+ body[data-screen=spreads] main>section:first-child>.pair-row{grid-column:2;gap:22px}
+ body[data-screen=supply] main section:has(>#oz){gap:5px!important}
+ main #cfg{border-left:1px solid var(--line);padding-left:15px}
+}
+@media(max-width:980px){
+ body main :is(#zs,#tabs,#mode,#rz){display:none}
+ body main .narrow-select,body main .mode-choice{display:block;font:inherit;color:var(--ink);background:var(--bg);height:37px;border:0;min-width:0;border-radius:0;padding:0;font-weight:560;font-size:14px}
+ body main .narrow-select {max-width:min(41vw,175px);color:var(--acc)}
+ body main .primary-controls, body main .weather-controls>.ctl {display:flex;flex-wrap:nowrap;width:100%;gap:3px;align-items:center;justify-content:space-between}
+ body[data-screen=battery] main .primary-controls {display:grid;grid-template-columns:1fr auto;gap:2px}
+ body main #cfg{grid-row:2;grid-column:1/-1;justify-content:flex-start}
+ body main .price-view:has(.price-svg)>.row:first-child{top:5px;max-width:calc(100% - 96px);min-height:36px}
+ body main .price-view .price-switch {display:none}
+ body main .price-view .mode-choice{margin-left:auto;font-size:13px;color:var(--acc);height:36px}
+ body main .price-view:not(:has(.price-svg)) .mode-choice {display:none}
+ body main .primary-controls :is(#dates,#dc),body main .weather-controls #dates{display:flex;flex-wrap:nowrap;gap:0}
+ body main :is(.primary-controls,.weather-controls) :is(#dates,#dc) .btn[data-a=t]{display:none}
+ body main :is(.primary-controls,.weather-controls) :is(#dates,#dc) .btn{padding:0;width:36px;min-width:36px;height:38px;min-height:36px;font-size:20px;background:none;border:0}
+ body main :is(.primary-controls,.weather-controls) :is(#dates,#dc) input[type=date]{width:120px;font-size:14px;padding:0;height:38px;min-height:36px;text-align:center;background:transparent;border:0}
+ main .weather-controls{gap:0}
+ main .pair-select #pair-choice{padding-left:1px;max-width:44vw;font-size:13px;background:var(--bg);border:0;color:var(--ink)}
+ body main .pair-row{gap:4px}
+ body main .pair-row #net{gap:6px;font-size:13px}
+ body main .chart .spread-head #leg{flex:1 1 auto}
+ body[data-screen=supply] main .row:has(#oh){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+ body[data-screen=supply] main .row:has(#oh) #country-picker{max-width:28vw;font-size:13px;color:var(--acc);font-weight:520;background:none;border:none;padding:0}
+}
+@media(max-width:700px){
+ body main:not(.home) .chart {padding:4px 0}
+ body main .price-view .price-svg{height:clamp(260px,39svh,358px)}
+ body main .chart .panel:not(.ledger){padding-block:9px;gap:5px 13px}
+ body main .chart-dock{gap:2px 8px;font-size:12px}
+ body main .chart-dock .axis-limit {font-size:12px}
+ body main .chart-dock .axis-limit select {max-width:82px}
+ body main .chart-dock .numbers summary{font-size:12px;padding-block:9px}
+ body main .series-key{gap:1px 14px}
+ body main .series-key .series-tag{min-height:34px}
+ body main #oend:not([hidden]){font-size:13px}
+ body main.home .edition-head {padding:2px 0}
+ body main.home #price .inspection{gap:2px;padding-block:6px}
+ body main.home #price #panel{flex-wrap:wrap;gap:5px 8px}
+ body main.home .forecast-mean #average{font-size:21px}
+ body main.home #price #canvas{height:clamp(253px,calc(100svh - 389px),466px)}
+ body main .compare-row #cmp{font-size:12px}
+ body main .chart .row.compare-row{flex-wrap:nowrap}
+ body main .chart .row.compare-row #leg{flex-wrap:wrap}
+ body main #cfg button{font-size:13px}
+ body main .price-view #leg{font-size:12px}
+ body main:not(.home) section:has(>#oz){gap:4px!important}
+}
+@media(max-width:368px){
+ body main :is(.primary-controls,.weather-controls) :is(#dates,#dc) .btn{width:30px;min-width:30px}
+ body main :is(.primary-controls,.weather-controls) :is(#dates,#dc) input[type=date]{width:107px;font-size:12px}
+ body main .narrow-select {font-size:13px;max-width:36vw}
+ body main .price-view #leg{font-size:11px;gap:3px 7px}
+ body main .pair-row #net{font-size:12px;max-width:45%;line-height:1.2}
+ body main .pair-select #pair-choice{font-size:12px;max-width:48vw}
+ body main .chart-dock .axis-limit select{max-width:69px}
+ body main .guide{font-size:14px}
+ body main .guide dt{padding-right:8px}
+ body main.home #price #panel{flex-wrap:wrap;justify-content:flex-start}
+}
+
+main .prose .guide {margin:0 0 18px}
+main .hm{min-width:max(925px,calc(48px + 36px * var(--n)));gap:3px}
+main .hm span.d{position:sticky;left:0;z-index:1;background:var(--bg);font-size:12px}
+main .hm button{height:32px;min-width:32px;border-radius:1px}
+main .hm button:focus-visible {outline-offset:0}
+.series-tag .iso-code{display:none}
+main .extra-delta{display:inline-flex;align-items:center;gap:6px;border:none;font:inherit;background:transparent;color:var(--mut);padding:5px 0;min-height:34px;cursor:pointer}
+main .extra-delta:before{content:"";width:10px;height:10px;border:1px solid var(--mut);border-radius:2px}
+main .extra-delta[aria-pressed=true]{color:var(--acc)}
+main .extra-delta[aria-pressed=true]:before{border-color:var(--acc);background:var(--acc);box-shadow:0 0 0 2px var(--bg) inset}
+main #oh .total-mw{margin-left:8px;color:var(--acc)}
+body main .model-intro nav button{min-height:34px}
+body main .chart .legend:empty{display:none}
+body main .export {border-bottom:0}
+body main .chart .series-tag{min-height:32px}
+body main .chart .series-key {margin-top:0;margin-bottom:0}
+body main.home #price .inspection{margin-top:0}
+body main.home .edition-head{padding:3px 0}
+@media(max-width:980px){
+ main #oh .total-mw{display:block;margin:2px 0 0;font-size:15px}
+ body[data-screen=supply] main .row:has(#oh) #country-picker{width:100%!important;min-width:0!important;align-self:start}
+ body[data-screen=supply] main .row:has(#oh){grid-template-columns:minmax(0,1fr) minmax(78px,26%);gap:5px}
+ body main .chart .series-key {gap:2px 7px}
+ main .series-tag .iso-code{display:inline}
+ main .series-tag .full-name{display:none}
+ body main .chart .series-key:has(.iso-code) {justify-content:flex-start;gap:2px clamp(4px,2vw,14px)}
+ body main .chart .series-key .series-tag:has(.iso-code){justify-content:center;width:auto;gap:4px;min-width:38px;min-height:32px;padding:0;font-size:12px}
+ body main .chart .series-tag:has(.iso-code) i{width:9px}
+ body main .chart .series-tag[aria-pressed=false] i{width:7px}
+ body main .chart .series-tag[aria-pressed=true]:has(.iso-code){font-weight:600}
+ body main .chart-dock .axis-limit select{min-width:0}
+}
+@media(max-width:700px){
+ body main.home .edition-head{padding:0}
+ body main .chart .series-key:has(.iso-code){justify-content:space-between}
+ body main .price-view #leg span{white-space:nowrap}
+}
+@media(max-width:368px){
+ body main .chart .series-key:has(.iso-code){gap:4px}
+ main #oh{font-size:14px!important}
+ body main .chart-dock .axis-limit select{font-size:12px}
+ body main .chart-dock:has(.graph-unit:not(:empty)) .numbers summary svg{display:none}
+}
+body[data-screen=data] main:not(.home) .chart:has(#dataset){padding-top:1px}
+@media(min-width:981px){
+ body[data-screen=market] main:not(.home) .chart:has(#plot){padding-top:4px}
+ body main.home .edition-head{padding-block:1px}
+ body main .guide{margin-top:0}
+}
+@media(max-width:700px){
+ body main.home #price #canvas{height:clamp(253px,calc(100svh - 366px),478px)}
+}

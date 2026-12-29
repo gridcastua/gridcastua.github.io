@@ -92,3 +92,14 @@
  --sel:#163a3c;
  --acc-soft:#2a7068;
 }
+:root, :root[data-theme=light]{
+ --acc:#006f64;--accbg:#dff2ed;--acc-soft:#85cec0;--on-acc:white;
+ --ink:#172c30;--mut:#445e61;--bg:#fcfdfb;--line:#cfddda;--grid:#e4ebe9;--axis:#8aa29c;
+ --sel:#e5f4ef;--hover:#eef6f3;--neg:#465bb0;--fact:#b64710;--guide:#39746f;--tag:#e1f2ee;--tag-ink:#0f524b;
+}
+:root[data-theme=dark]{
+ --bg:#0b1a1e;--card:#102328;--ink:#ebf4f1;--mut:#b2c6c7;--grid:#203438;--line:#2b4346;
+ --acc:#5ce2c1;--accbg:#113d37;--acc-soft:#307b6c;--on-acc:#092420;
+ --fact:#ffc282;--neg:#9fbcff;--axis:#537775;--sel:#143431;--hover:#122c2f;
+ --tag:#244841;--tag-ink:#bdfff0;--guide:#80b4ac;
+}

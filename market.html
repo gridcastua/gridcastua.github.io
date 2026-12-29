@@ -7,10 +7,10 @@
 <meta name="description" content="Що рухає ціни РДН: газ TTF і CO₂, собівартість газової генерації, очікуваний вітер і сонце, попит і газосховища в регіоні.">
 <link rel="canonical" href="https://gridcast.com.ua/market">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r63"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
+<link rel="stylesheet" href="assets/theme.css?v=r67"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
 <link rel="icon" href="assets/signal.svg?v=r63">
-<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"></head>
-<body>
+<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"><link rel="stylesheet" href="assets/studio.css?v=r67"></head>
+<body data-screen="market">
 <div id="hdr"></div>
 <main class="wrap">
 <section style="display:flex;flex-direction:column;gap:14px">
@@ -20,9 +20,9 @@
 
 <section style="display:flex;flex-direction:column;gap:14px">
 <div class="row"><div><h2 id="rh">Вітер і сонце</h2></div>
-<div class="ctl"><div class="seg" id="rz" role="tablist" aria-label="Країна"></div><button class="btn" id="cmp" aria-pressed="false">Порівняти з фактом</button><div class="ctl" id="dates"></div></div></div>
+<div class="ctl"><div class="seg" id="rz" role="tablist" aria-label="Країна"></div><div class="ctl" id="dates"></div></div></div>
 
-<div class="chart"><div class="legend" id="leg"></div><div id="plot"></div><div class="panel" id="panel"></div><p class="note" style="margin:4px 0 0">Генерацію оцінюємо за прогнозом погоди в місцях розташування станцій. Фактичні дані надає ENTSO-E. Час CET, потужність у МВт.</p><p class="note" id="rnote"></p></div><div class="cards" id="rcards"></div>
+<div class="chart"><div class="row compare-row"><div class="legend" id="leg"></div><button class="btn" id="cmp" aria-pressed="false">Порівняти з фактом</button></div><div id="plot"></div><div class="panel" id="panel"></div><p class="note" style="margin:4px 0 0">Генерацію оцінюємо за прогнозом погоди в місцях розташування станцій. Фактичні дані надає ENTSO-E. Час CET, потужність у МВт.</p><p class="note" id="rnote"></p></div><div class="cards" id="rcards"></div>
 </section>
 <section style="display:flex;flex-direction:column;gap:14px">
 <h2>Газ, квоти CO₂ і собівартість</h2>
@@ -76,7 +76,7 @@
     G.dateCtl($('dates'), rdays, S.d, x => { S.d = x; S.h = null; res(); });
     $('cmp').classList.toggle('on', S.cmp); $('cmp').setAttribute('aria-pressed', S.cmp); $('cmp').onclick = () => { S.cmp = !S.cmp; res(); };
     const tm = rdays[rdays.length - 1];
-    $('rh').textContent = 'Вітер і сонце, ' + (S.d === tm ? 'завтра, ' : '') + G.dLong(S.d);
+    $('rh').textContent = 'Вітер і сонце';
     const s = d.s.map(v => v || 0), w = d.w.map(v => v || 0), sum = a => G.sum(a) / 1000;
     const pe = (e, a) => a ? G.pct((e - a) / a * 100) : '—';
     const ae = (e, a) => { let se = 0, sa = 0; e.forEach((v, i) => { if (a[i] != null) { se += Math.abs(v - a[i]); sa += a[i]; } }); return sa ? (se / sa * 100).toFixed(1).replace('.', ',') + ' %' : '—'; };
@@ -134,5 +134,5 @@
   }).catch(e => G.err($('fuel'), e));
 }
 </script>
-<script src="assets/explore.js?v=r63"></script></body>
+<script src="assets/explore.js?v=r67"></script><script src="assets/studio.js?v=r67"></script></body>
 </html>

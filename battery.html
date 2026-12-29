@@ -7,7 +7,7 @@
 <meta name="description" content="Коли заряджати й розряджати батарею 1 МВт на РДН України за прогнозом цін і скільки лишилось би після витрат, у гривнях. Також Угорщина, Румунія, Сербія.">
 <link rel="canonical" href="https://gridcast.com.ua/battery">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r63"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
+<link rel="stylesheet" href="assets/theme.css?v=r67"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
 <link rel="icon" href="assets/signal.svg?v=r63">
 <style>
 #sch .two{height:130px}#sch .c{position:relative}#sch .u,#sch .d{position:relative}
@@ -16,20 +16,20 @@
 .t tr[data-z]{cursor:pointer}.t tr.on{background:var(--line)}.t td{white-space:nowrap}.mut{color:var(--mut)}.inp{display:flex;flex-wrap:wrap;gap:12px}.inp label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}.inp input,.inp select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:44px;width:220px}.inp select{width:300px;max-width:100%}
 .pos{color:var(--ok)}.neg{color:var(--risk)}.ch{color:var(--cool)}.ds{color:var(--acc)}
 </style>
-<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"></head>
-<body>
+<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"><link rel="stylesheet" href="assets/studio.css?v=r67"></head>
+<body data-screen="battery">
 <div id="hdr"></div>
 <main class="wrap">
 <section style="display:flex;flex-direction:column;gap:14px">
 <h1>Батареї</h1>
 <details class="explain"><summary>Як читати графік</summary><p class="lead">Розклад заряду й розряду батареї потужністю 1 МВт побудовано за прогнозом РДН. Результат розраховано за фактичними цінами. Для України показано гривні після витрат і київський час, для інших ринків — євро та CET.</p></details>
-<div class="row"><div class="seg" id="zs" role="group" aria-label="Ринок"></div><div class="ctl" id="dates"></div></div>
-<div class="seg" id="cfg" role="group" aria-label="Батарея" style="align-self:flex-start;max-width:100%"></div>
+<div class="row primary-controls"><div class="seg" id="zs" role="group" aria-label="Ринок"></div><div class="seg" id="cfg" role="group" aria-label="Батарея"></div><div class="ctl" id="dates"></div></div>
 
-<div class="chart">
+
+<div class="chart price-view">
 <div class="row"><h2 id="ct"></h2><div class="legend" id="leg"></div></div>
 <div id="pr"></div><div class="panel" id="panel"></div>
-<div class="row" style="margin-top:14px"><h3 style="font-size:15px">Розклад батареї, МВт·год</h3><div class="legend" id="leg2"></div></div>
+<div class="row" style="margin-top:14px"><h3 id="plan-name" style="font-size:15px">Розклад батареї, МВт·год</h3><div class="legend" id="leg2"></div></div>
 <p class="note" id="idle" hidden>Простій. Різниця прогнозних цін не покриває витрат.</p><div id="sch" style="margin-top:8px"></div>
 <div class="cards" id="k"></div><p class="note" id="srcl" style="margin:8px 0 0"></p>
 </div>
@@ -59,7 +59,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r65"></script>
+<script src="assets/app.js?v=r67"></script>
 <script>
 {
   G.shell('battery.html');
@@ -94,7 +94,7 @@
     G.dateCtl($('dates'), days, d, x => { S.d = x; S.h = null; day(); }, 'Остання');
     $('ct').textContent = `${G.NAME[z]}, ${G.dLong(d)}`; $('srcl').textContent = G.src([z]) + ' Прогноз і розклад — наші.';
     table(); ukr();
-    if (!r) { $('k').innerHTML = $('panel').innerHTML = $('sch').innerHTML = $('leg').innerHTML = $('leg2').innerHTML = ''; $('idle').hidden=true; $('pr').innerHTML = '<div class="stub">Для цієї доби немає прогнозу.</div>'; return; }
+    if (!r) { $('plan-name').parentElement.hidden=true; $('k').innerHTML = $('panel').innerHTML = $('sch').innerHTML = $('leg').innerHTML = $('leg2').innerHTML = ''; $('idle').hidden=true; $('pr').innerHTML = '<div class="stub">Для цієї доби немає прогнозу.</div>'; return; }
     const ua = z === 'UA', fa = price(z, d, 'fa'), sf = fa && fa.some(v => v != null), has = r.real != null, zero = !r.q.some(v => v), sign = v => v >= 0 ? OK : BAD;
     $('k').innerHTML = card('Очікувано', eur(r.exp, z), ua ? 'за прогнозом цін, після витрат' : 'за прогнозом цін', DS) + card('Фактично', eur(r.real, z), has ? 'той самий розклад за фактичними цінами' : 'ціни ще не відомі', has ? sign(r.real) : null)
       + (has ? card('Теоретичний максимум', eur(r.ideal, z), 'якби ціни знали наперед' + (r.ideal > 0 ? '; ми взяли ' + pc(r.real, r.ideal) : '')) + card('«Як учора»', eur(r.yday, z), 'розклад за цінами попередньої доби') : card('Заряд, години', hrs(r.q, -1), 'найдешевші за прогнозом', CH) + card('Розряд, години', hrs(r.q, 1), 'найдорожчі за прогнозом', DS));
@@ -102,11 +102,14 @@
     $('leg').innerHTML = sw(C, 'Прогноз ціни') + (sf ? sw('var(--fact)', 'Факт ціни') : ''); $('leg2').innerHTML = sw(DS, 'Розряд') + sw(CH, 'Заряд') + (r.qi ? sw('var(--ink)', 'Найкращий за фактом', 1) : '');
     const [t, c] = act(r.q[h]), it = [['Прогноз', fc[h] == null ? '—' : eur(fc[h], z), C], ...(sf ? [['Факт', fa[h] == null ? '—' : eur(fa[h], z)]] : []), ['Батарея', t, c]];
     if (r.qi) { const [u, w] = act(r.qi[h]); it.push(['Найкраще було б', u, w]); }
-    G.panel($('panel'), G.tick(h,r.q.length)+(ua?' Київ':' CET'), it, 'Наведіть на годину');
+    G.panel($('panel'), G.tick(h,r.q.length)+(ua?', час Києва':' CET'), it, 'Наведіть на годину');
     G.band($('pr'), { q: { cur: fc, prev: sf ? fa : null }, prevColor: 'var(--fact)', color: C, zero: false, x: lab, sel: h, onSel: sel });
     $('idle').hidden=!zero
     const none=zero&&!(r.qi||[]).some(v=>v)
-    $('sch').hidden=none;if(none)$('leg2').innerHTML=''
+    $('sch').hidden=none;$('plan-name').parentElement.hidden=none
+    $('plan-name').textContent=zero?'Оптимальний розклад за фактом, МВт·год':'Розклад батареї, МВт·год'
+    if(zero)$('leg2').innerHTML=none?'':sw('var(--ink)','За фактичними цінами',1)
+    $('idle').textContent=none?'Простій. Різниця цін не покриває витрат.':'План моделі — простій. Контур показує, коли варто було б заряджати й розряджати батарею, якби ціни були відомі наперед.'
     G.updown($('sch'),{vals:r.q,ref:r.qi,sel:h,onSel:sel,hours:true,up:DS,down:CH,title:'Розряд (+) і заряд (−), МВт·год',labels:r.q.map((_,i)=>G.tick(i,r.q.length))})
 
   }
@@ -175,5 +178,5 @@
   }).catch(e => G.err($('pr'), e));
 }
 </script>
-<script src="assets/explore.js?v=r63"></script></body>
+<script src="assets/explore.js?v=r67"></script><script src="assets/studio.js?v=r67"></script></body>
 </html>

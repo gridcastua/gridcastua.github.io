@@ -15,7 +15,7 @@
   'plot-price':'€/МВт·год, CET'
  }
  function install(svg){
-  const dock=node('div','chart-dock'),d=node('details','numbers'),btn=node('summary','', 'Таблиця значень'),holder=node('div','table-scroll')
+  const dock=node('div','chart-dock'),d=node('details','numbers'),btn=node('summary','', 'Таблиця'),holder=node('div','table-scroll')
   const unit=node('span','graph-unit')
   const parent=svg.id==='canvas'?document.querySelector('.inspection'):svg.parentElement.querySelector('.price-hour')||svg
   parent.after(dock)
@@ -31,13 +31,17 @@
   svg.releaseButton=release
   svg.setAttribute('aria-description','Стрілки змінюють вибір. Enter фіксує його, Escape знімає фіксацію.')
   dock.insertBefore(release,d)
+  const delta=node('button','extra-delta','До середнього')
+  delta.type='button';delta.title='Показати відхилення від середнього за видимий період';delta.setAttribute('aria-pressed','false')
+  delta.onclick=()=>{svg.showDelta=!svg.showDelta;delta.setAttribute('aria-pressed',String(svg.showDelta));svg.refreshDelta()}
+  if(['chart-oplot','chart-nplot','chart-plot'].includes(svg.id)&&!svg.config?.price)dock.insertBefore(delta,d)
   let axisKey=''
   let previous=''
   function update(){
    const o=svg.config
    if(!o||!svg.isConnected)return
    const currency=by('zs')?.querySelector('.on')?.textContent==='Україна'?'грн':'€'
-   unit.textContent=svg.id==='canvas'?'':svg.id==='pr-price'?(currency+'/МВт·год, '+(currency==='грн'?'Київ':'CET')):units[svg.id]||''
+   unit.textContent=svg.id==='canvas'?'':svg.id==='pr-price'?(currency+'/МВт·год, '+(currency==='грн'?'час Києва':'CET')):units[svg.id]||''
 
    const a=svg.priceAxis
    axis.hidden=!a
@@ -71,7 +75,7 @@
     labels.forEach((l,i)=>{
      const tr=node('tr',''),cell=node('th',''),choice=node('button','value-link',String(l||i+1))
      choice.type='button';choice.onclick=()=>{svg.config.onSel(i);if(!dock.classList.contains('side-table'))d.open=false;svg.focus({preventScroll:true});svg.scrollIntoView({block:'center'})}
-     cell.append(choice);tr.append(cell)
+     tr.onclick=e=>{if(!choice.contains(e.target)&&!getSelection().toString())choice.click()};cell.append(choice);tr.append(cell)
      rows.forEach(r=>tr.append(node('td','',o.digits&&Number.isFinite(r.vals[i])?G.fmt(r.vals[i],o.digits).replace('-','−'):num(r.vals[i]))))
      body.append(tr)
     })
@@ -94,11 +98,13 @@
    by('dataset').before(legend)
    function sync(){
     legend.replaceChildren()
-    by('ser').querySelectorAll('button.on').forEach(b=>{
+    by('ser').querySelectorAll('button').forEach(b=>{
      const tag=node('button','series-tag'),marker=b.querySelector('i')?.cloneNode(true)
      if(marker)tag.append(marker)
-     tag.append(b.textContent)
-     tag.title='Сховати ряд';tag.onclick=()=>b.click()
+     if(/^[A-Z]{2}$/.test(b.dataset.k)){
+const full=node('span','full-name',b.textContent),code=node('span','iso-code',b.dataset.k);tag.append(full,code);tag.setAttribute('aria-label',b.textContent)
+}else tag.append(b.textContent)
+     const on=b.classList.contains('on');tag.setAttribute('aria-pressed',String(on));tag.title=(on?'Приховати ':'Показати ')+b.textContent;tag.onclick=()=>{const active=tag.matches(':focus-visible'),i=[...legend.children].indexOf(tag);b.click();if(active)queueMicrotask(()=>legend.children[i]?.focus({preventScroll:true}))}
      legend.append(tag)
     })
     if(!legend.children.length)legend.textContent='Виберіть хоча б один ряд у налаштуваннях вище.'
@@ -262,5 +268,5 @@ if(stats&&matchMedia('(min-width:1150px) and (min-height:870px)').matches)stats.
    btn.onclick=()=>{d.open=true;summary.focus({preventScroll:true});d.scrollIntoView({block:'start'})}
    nav.append(btn);topics.append(d)
  })
- article.append(intro,topics)
+ topics.prepend(article.querySelector('.guide'));article.append(intro,topics)
 })()

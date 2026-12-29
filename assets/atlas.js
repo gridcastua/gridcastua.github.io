@@ -8,7 +8,7 @@ G.load('forecast').then(D=>{
  const dates=()=>lead==='1'?one:Object.keys(history).filter(d=>lead==='2'||one.includes(d)).sort()
  const fx=D.nbu||{}, rateDays=Object.keys(fx).filter(d=>fx[d]>0).sort().reverse()
  const fxDate=d=>rateDays.find(k=>k<=d)
- const rate=(d=day)=>fx[fxDate(d)]||D.days[d]?.kurs
+ const rate=(d=day)=>fx[fxDate(d)]
  const label=()=>lead==='2'?'D+2':'D+1'
  const fmt=x=>G.fmt(x,1),hr=i=>i<0?'—':G.tick(i,a?.length),valid=a=>a.filter(Number.isFinite),mean=a=>valid(a).length?G.sum(valid(a))/valid(a).length:null
  let day=days.at(-1),z=G.memo.get('home',names,'UA'),cur=G.memo.get('cur',['loc','eur'],'loc'),h=null,mode=+G.memo.get('mode',['0','1','2','3'],'3'),show=false,a,b,unit,comp
@@ -23,7 +23,7 @@ G.load('forecast').then(D=>{
  function series(k,d,t){
   if(t==='two'){
    const v=history[d]?.[k]||[]
-   return k==='PL'?polish(v,d):k==='UA'&&unitOf(k)==='€'?v.map(x=>x==null?null:x/rate(d)):v
+   return k==='PL'?polish(v,d):k==='UA'&&unitOf(k)==='€'?v.map(x=>x==null||!rate(d)?null:x/rate(d)):v
   }
   const e=D.days[d]?.[k],v=e?.[t]
   if(!v)return Array(24).fill(null)
@@ -83,7 +83,7 @@ G.load('forecast').then(D=>{
   $('markets').innerHTML=order().map(k=>{
    const first=current(k),second=other&&series(k,day,'two')
    const v=other?first.map((x,i)=>x==null||second[i]==null?null:x-second[i]):first,i=G.imax(v),sel=z===k
-   return '<div class="market-item"><button class="pin" data-star="'+k+'" aria-label="Закріпити ринок, '+G.NAME[k]+'" aria-pressed="'+fav.includes(k)+'">'+(fav.includes(k)?'★':'☆')+'</button><button data-z="'+k+'" aria-pressed="'+sel+'"><span>'+G.NAME[k]+'<small>'+(other?'Зміна за добу':'Пік · '+G.hourNumber(i,v.length)+' год')+'</small></span>'+mini(v,sel)+'<b>'+(other?G.sgn(mean(v),1):fmt(mean(v)))+' <small>'+unitOf(k)+'</small></b></button></div>'
+   return '<div class="market-item"><button class="pin" data-star="'+k+'" aria-label="Закріпити ринок, '+G.NAME[k]+'" aria-pressed="'+fav.includes(k)+'">'+(fav.includes(k)?'★':'☆')+'</button><button data-z="'+k+'" aria-pressed="'+sel+'"><span>'+G.NAME[k]+'<small>'+(other?'Зміна за добу':'Пік, година '+G.hourNumber(i,v.length))+'</small></span>'+mini(v,sel)+'<b>'+(other?G.sgn(mean(v),1):fmt(mean(v)))+' <small>'+unitOf(k)+'</small></b></button></div>'
   }).join('')
   $('markets').querySelectorAll('[data-star]').forEach(btn=>btn.onclick=()=>{
     const k=btn.dataset.star
@@ -115,7 +115,7 @@ G.load('forecast').then(D=>{
   const ib=G.imax(b)
   $('average').textContent=other?G.sgn(mean(delta),1):fmt(mean(a))
   $('stats').innerHTML=[['Мінімум, '+hr(im),fmt(a[im])],['Максимум, '+hr(ip),fmt(a[ip])],...(show?[[(comp?'Пік '+prior+', ':'Пік факту, ')+hr(ib),fmt(b[ib])]]:[]),['Розмах прогнозу',fmt(ip<0?null:a[ip]-a[im])]].map(([l,v])=>'<div><small>'+l+'</small><b>'+v+' '+unit+'</b></div>').join('')
-  $('mae').textContent=comp?'немає факту':fmt(mean(err))+' '+unit+(err.length<a.length?' за '+err.length+' год':''); $('srcl').textContent=G.src([z])+' '+(comp?(show?'Порівняння з цінами за '+prior+'.':'Фактичних цін за цю добу ще немає.'):'Сума абсолютних похибок за годинами '+fmt(err.length?G.sum(err):null)+' '+unit+'/МВт·год. Абсолютна похибка від 50 € за МВт·год у '+err.filter(x=>x>=(unit==='€'?50:50*rate())).length+' з '+err.length+' годин.')+(show&&ip>=0&&b[ib]?' Різниця між піками '+G.pct((a[ip]/b[ib]-1)*100)+'.':'')
+  $('mae').textContent=comp?'немає факту':fmt(mean(err))+' '+unit+(err.length<a.length?' за '+err.length+' год':''); $('srcl').textContent=G.src([z])+' '+(comp?(show?'Порівняння з цінами за '+prior+'.':'Фактичних цін за цю добу ще немає.'):'Сума абсолютних похибок за годинами '+fmt(err.length?G.sum(err):null)+' '+unit+'/МВт·год. Абсолютна похибка від 50 € за МВт·год у '+err.filter(x=>x>=(unit==='€'?50:50*(unit==='zł'?plRate(day):rate()))).length+' з '+err.length+' годин.')+(show&&ip>=0&&b[ib]?' Різниця між піками '+G.pct((a[ip]/b[ib]-1)*100)+'.':'')
   $('peaks').textContent=top
   if(other){
    const secondErr=valid(other.map((v,i)=>b[i]==null||v==null?null:Math.abs(v-b[i])))
@@ -127,6 +127,7 @@ G.load('forecast').then(D=>{
   $('dateName').textContent=G.dWd(day)
   $('axisZone').textContent=tz
   $('timeTicks').innerHTML=a.map((x,i)=>'<i class="'+(i%3===0?'full':'')+'"></i>').join('')
+  saveView({lead,market:z,day,mode,unit:z==='PL'?plCur:cur})
   pick(h)
  }
  function pick(i){
@@ -144,5 +145,11 @@ G.load('forecast').then(D=>{
  }
  $('before').onclick=()=>pick(Math.max(0,h-1));$('after').onclick=()=>pick(Math.min(a.length-1,h+1))
  range.oninput=()=>pick(+range.value)
+ const query=new URLSearchParams(location.search)
+ if(['1','both','2'].includes(query.get('lead'))){lead=query.get('lead');if(!dates().length)lead='1'}
+ day=dates().includes(query.get('day'))?query.get('day'):dates().at(-1)
+ if(names.includes(query.get('market')))z=query.get('market')
+ if(['0','1','2','3'].includes(query.get('mode')))mode=+query.get('mode')
+ if(['loc','eur'].includes(query.get('unit'))){if(z==='PL')plCur=query.get('unit');else if(z==='UA')cur=query.get('unit')}
  render();new ResizeObserver(draw).observe(plot)
 }).catch(e=>G.err(document.getElementById('markets'),e))

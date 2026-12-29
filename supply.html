@@ -7,7 +7,7 @@
 <meta name="description" content="Ремонти електростанцій регіону з назвами блоків, атомна генерація, запаси енергії ГЕС, витрата води в річках і рівень Дунаю.">
 <link rel="canonical" href="https://gridcast.com.ua/supply">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r63"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
+<link rel="stylesheet" href="assets/theme.css?v=r67"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
 <link rel="icon" href="assets/signal.svg?v=r63">
 <link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"><style>
 .water{--a:var(--acc);--dim:var(--mut);--rule:var(--line);--past:#536ea0;--fill:#edf2f6;--range:#d6e3ed;--gold:#a55314;min-width:0}
@@ -52,8 +52,8 @@
 .water .keys{gap:6px 12px;font-size:11px}
 .water .wv-chart{height:182px}
 .water .pick,.water small{font-size:11px}}
-</style></head>
-<body>
+</style><link rel="stylesheet" href="assets/studio.css?v=r67"></head>
+<body data-screen="supply">
 <div id="hdr"></div>
 <main class="wrap">
 <section style="display:flex;flex-direction:column;gap:14px">
@@ -79,7 +79,7 @@
 <section class="water" id="level"><h2 id="dh">Рівень води в Дунаї</h2><p></p></section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r63"></script>
+<script src="assets/app.js?v=r67"></script>
 <script>
 {
   G.shell('supply.html');
@@ -102,7 +102,7 @@
     const by = {}, ten = v => G.fmt(Math.round(v / 10) * 10); drop[i].filter(u => u.fo).forEach(u => by[u.z] = (by[u.z] || 0) + u.v[i]);
     const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
     const only = top && top[1] >= mw[i] * .98;
-    $('oend').textContent = `${G.dLong(O.days[i])} закінчується строк повідомлень ` + (only ? `про аварійні зупинки (${G.NAME[top[0]]}), приблизно ${ten(mw[i])} МВт` : `приблизно про ${ten(mw[i])} МВт` + (top && top[1] >= mw[i] * .3 ? `, з них ${ten(top[1])} МВт — аварійні зупинки (${G.NAME[top[0]]})` : '')) + '. Це дата з повідомлень, а не підтверджений запуск блоків: строк можуть продовжити.';
+    $('oend').textContent = `${G.dLong(O.days[i])} закінчується строк повідомлень ` + (only ? `про аварійні зупинки (${G.NAME[top[0]]}), приблизно ${ten(mw[i])} МВт` : `приблизно про ${ten(mw[i])} МВт` + (top && top[1] >= mw[i] * .3 ? `, з них ${ten(top[1])} МВт — аварійні зупинки (${G.NAME[top[0]]})` : '')) + '. Дату запуску блоків ще не підтверджено.';
   }
   function out() {
     const O = X.out; if (!O) { $('oplot').innerHTML = '<div class="stub">Немає даних про ремонти.</div>'; return; }
@@ -112,7 +112,7 @@
     const ser = Object.entries(FU).map(([f, [nm, c]]) => ({ f, nm, color: c, vals: O.days.map((_, i) => G.sum(sel.map(z => ((O.z[z] || {})[f] || [])[i]))) })).filter(s => s.vals.some(v => v > 0));
     const ti = Math.max(0, O.days.indexOf(G.addDays(G.todayKyiv(), 1))); if (S.k == null) S.k = ti;
     const k = S.k, tot = G.sum(ser.map(s => s.vals[k]));
-    $('oh').textContent = `Недоступна потужність, ${G.dLong(O.days[k])}: ${G.fmt(tot)} МВт`;
+    $('oh').innerHTML = `Недоступна потужність<span class="total-mw">${G.dLong(O.days[k])}: ${G.fmt(tot)} МВт</span>`;
     $('osrc').textContent = (S.z === 'all' ? 'Регіон: ' + REG.map(z => G.NAME[z]).join(', ') + '. ' : '') + 'Планові й аварійні повідомлення ENTSO-E станом на ' + tm(O.made) + ' CET.'; $('coverage').textContent=miss(O,sel);
     $('oleg').innerHTML = ser.map(s => `<span><i class="sw" style="background:${s.color}"></i>${s.nm}</span>`).join('');
     G.panel($('opanel'), G.dShort(O.days[k]) + ', ' + G.dWd(O.days[k]), [['Разом', G.fmt(tot) + ' МВт'], ...ser.filter(s => s.vals[k] > 0).map(s => [s.nm, G.fmt(s.vals[k]) + ' МВт', s.color])], 'Наведіть на день');
@@ -204,5 +204,5 @@ blocks.forEach((block,t)=>{
   Promise.all([G.load('market'), G.load('supply')]).then(([m, x]) => { M = m; X = x; out(); npp(); water(X); }).catch(e => G.err($('oplot'), e));
 }
 </script>
-<script src="assets/explore.js?v=r66"></script></body>
+<script src="assets/explore.js?v=r67"></script><script src="assets/studio.js?v=r67"></script></body>
 </html>
