@@ -4,12 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gridcast — генерація: ремонти, АЕС, водосховища</title>
-<meta name="description" content="Ремонти електростанцій регіону з назвами блоків, атомна генерація, запаси води у водосховищах ГЕС і рівень Дунаю.">
+<meta name="description" content="Ремонти електростанцій регіону з назвами блоків, атомна генерація, запаси енергії ГЕС, витрата води в річках і рівень Дунаю.">
 <link rel="canonical" href="https://gridcast.com.ua/supply">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
 <link rel="stylesheet" href="assets/theme.css?v=r63"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
 <link rel="icon" href="assets/signal.svg?v=r63">
-<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"></head>
+<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"><style>
+.water{--a:var(--acc);--dim:var(--mut);--rule:var(--line);--past:#536ea0;--fill:#edf2f6;--range:#d6e3ed;--gold:#a55314;min-width:0}
+[data-theme=dark] .water{--past:#93baf2;--fill:#1b353c;--range:#1b353c;--gold:#ffc184}
+.water .wv-row,.water .wv-nav,.water .keys,.water summary{display:flex;align-items:center;gap:14px}
+.water .wv-row{justify-content:space-between;flex-wrap:wrap;gap:8px}
+.water .wv-nav{gap:3px;font-size:13px;flex-wrap:wrap}
+.water .wv-nav button{background:none;color:var(--dim);font:inherit;min-height:34px;border:0;padding:7px 10px;border-radius:5px;cursor:pointer;white-space:normal}
+.water .wv-nav button:hover,.water .wv-nav button.on{color:var(--a);background:var(--fill)}
+.water p,.water small,.water .keys{color:var(--dim)}
+.water p{margin:6px 0 14px;line-height:1.5;font-size:14px}
+.water small{display:block;font-size:12px}
+.water .nums{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0;font-variant-numeric:tabular-nums}
+.water .nums div+div{border-left:1px solid var(--rule);padding-left:24px}
+.water .nums b{display:block;font-size:22px;margin-top:4px;font-weight:550}
+.water .nums div:first-child b{color:var(--a)}
+.water .keys{gap:6px 18px;font-size:12px;flex-wrap:wrap}
+.water .keys span{display:flex;align-items:center;gap:6px}
+.water .keys i{width:21px;border-top:3px solid var(--a)}
+.water .keys .dash{border-top:2px dashed var(--past)}
+.water .keys .band{border:0;background:var(--range);height:11px}
+.water .keys .future{border-top:2px dashed var(--gold)}
+.water .wv-chart{width:100%;display:block;height:clamp(214px,19vw,300px);touch-action:pan-y;cursor:crosshair;margin:9px 0 6px}
+.water .wv-chart text{fill:var(--dim);font:11px 'Golos Text',Arial}
+.water summary{cursor:pointer;font-size:13px;color:var(--a);padding:8px 0;width:fit-content;gap:6px}
+.water summary:before{content:'＋'}
+.water details[open] summary:before{content:'−'}
+.water details p{max-width:740px;margin:8px 0}
+.water .pick{font-size:12px;color:var(--dim);min-height:18px}
+.water .pick b{color:var(--ink)}
+.water .wv-table{overflow:auto;max-height:300px}
+@media(max-width:820px){
+.water .wv-row{display:block}
+.water .wv-nav{display:grid;grid-template-columns:repeat(2,1fr);margin-top:10px}
+.water .wv-nav button{padding:7px 2px;font-size:12px}
+.water:not(#river) .wv-nav{grid-template-columns:repeat(3,1fr)}
+.water p{font-size:12px;margin:9px 0}
+.water .nums{grid-template-columns:1fr 1fr;gap:12px 0;margin:14px 0}
+.water .nums div+div{padding-left:12px}
+.water .nums div:nth-child(3){border:none;padding:0}
+.water .nums b{font-size:18px}
+.water .keys{gap:6px 12px;font-size:11px}
+.water .wv-chart{height:182px}
+.water .pick,.water small{font-size:11px}}
+</style></head>
 <body>
 <div id="hdr"></div>
 <main class="wrap">
@@ -31,16 +74,9 @@
 <div id="nplan"></div>
 <div class="scroll"><table class="t" id="nev"></table></div>
 </section>
-<section style="display:flex;flex-direction:column;gap:14px">
-<div class="row"><div><h2 id="wh">Водосховища ГЕС</h2><p class="note" style="margin:4px 0 0">Запас енергії у водосховищах, ГВт·год, щотижня (ENTSO-E, із затримкою близько двох тижнів). Сіра смуга — межі попередніх років, пунктир — торік.</p></div></div>
-<div class="cards" id="wcards"></div>
-<div class="chart"><div id="wplot"></div><div class="panel" id="wpanel"></div></div>
-</section>
-<section style="display:flex;flex-direction:column;gap:14px">
-<div class="row"><div><h2 id="rh2">Дунай, Тиса і Сава</h2><p class="note" id="fnote" style="margin:4px 0 0"></p></div><div class="seg" id="fz" role="tablist" aria-label="Річка"></div></div>
-<div class="cards" id="dcards"></div>
-<div class="chart"><div id="fplot"></div><div class="panel" id="fpanel"></div></div>
-</section>
+<section class="water" id="river"><h2 id="rh2">Витрата води в річках</h2><p></p></section>
+<section class="water" id="store"><h2 id="wh">Запаси енергії у водосховищах ГЕС</h2><p></p></section>
+<section class="water" id="level"><h2 id="dh">Рівень води в Дунаї</h2><p></p></section>
 </main>
 <div id="ftr"></div>
 <script src="assets/app.js?v=r63"></script>
@@ -111,38 +147,61 @@
     $('nev').innerHTML = N.ev && N.ev.length ? '<thead><tr><th scope="col">Коли (CET)</th><th scope="col">Країна</th><th scope="col">Було, МВт</th><th scope="col">Стало, МВт</th><th scope="col">Зміна</th></tr></thead><tbody>'
       + N.ev.map(([t, z, a, b]) => `<tr><td>${G.dShort(t.slice(0, 10))} ${t.slice(11)}</td><th scope="row">${NN[z] || z}</th><td>${G.fmt(a)}</td><td>${G.fmt(b)}</td><td style="font-weight:700;color:${b < a ? 'var(--risk)' : 'var(--ok)'}">${b < a ? '−' : '+'}${G.fmt(Math.abs(b - a))}</td></tr>`).join('') + '</tbody>' : '';
   }
-  function hydro() {
-    const D = X.hydro || {}, zs = ['RO', 'RS', 'BG', 'AT', 'HR', 'GR'].filter(z => D[z]); if (!zs.length) { $('wcards').innerHTML = '<div class="stub">Немає даних.</div>'; return; }
-    if (!zs.includes(S.wz)) S.wz = zs[0];
-    const st = q => { const i = G.lastI(q.cur); if (q.lo[i] == null) return ['', null]; return q.cur[i] < q.lo[i] ? ['нижче за всі роки ' + q.yrs.join('–'), 'var(--risk)'] : q.cur[i] > q.hi[i] ? ['вище за всі роки ' + q.yrs.join('–'), 'var(--ok)'] : ['у межах ' + q.yrs.join('–'), null]; };
-    $('wcards').innerHTML = zs.map(z => { const q = D[z], [t, c] = st(q), i = G.lastI(q.cur); return `<button class="card${z === S.wz ? ' on' : ''}" data-z="${z}"><span class="lab">${G.NAME[z]}, ${G.dShort(q.date)}</span><span class="big num">${G.fmt(q.last)}</span><span class="sub">${q.p1 != null ? 'за тиждень ' + G.sgn(Math.round(q.last - q.p1)) + ', ' : ''}торік ${G.fmt(q.prev[i])} ГВт·год<br><span style="${c ? 'color:' + c : ''}">${t}</span></span></button>`; }).join('');
-    $('wcards').querySelectorAll('button').forEach(b => b.onclick = () => { S.wz = b.dataset.z; S.wi = null; hydro(); });
-    const q = D[S.wz], i = S.wi == null ? G.lastI(q.cur) : S.wi;
-    $('wh').textContent = 'Водосховища ГЕС, ' + G.NAME[S.wz];
-    G.panel($('wpanel'), 'тиждень з ' + G.wkName(i), [['Цей рік', q.cur[i] == null ? '—' : G.fmt(q.cur[i]) + ' ГВт·год', 'var(--acc)'], ['Торік', G.fmt(q.prev[i]) + ' ГВт·год'], ...(q.lo[i] != null ? [['Межі ' + q.yrs.join('–'), G.fmt(q.lo[i]) + '–' + G.fmt(q.hi[i])]] : [])], 'Наведіть на тиждень');
-    G.band($('wplot'), { q,title:'Запас енергії, ГВт·год', x: G.WX, sel: i, onSel: k => { S.wi = k; hydro(); } });
-  }
-  function river() {
-    const D = X.flow || {}, N = { iron: 'Дунай, Залізні Ворота', mohacs: 'Дунай, Mohács', tisza: 'Тиса, Szeged', sava: 'Сава, Sremska Mitrovica' }, zs = Object.keys(N).filter(z => D[z]), L = X.danube || {};
-    const I = D.iron, TR = { up: 'ріст', down: 'спад', flat: 'без змін' };
-    let ic = '';
-    if (I) {
-      const k = G.lastI(I.v), p = I.v[k - 1], nm = I.norm[k];
-      ic = card('Дунай, вхід у Румунію, м³/с, ' + G.dShort(I.d[k]), G.fmt(I.v[k]), (p != null ? 'за добу ' + (I.v[k] === p ? 'без змін' : G.sgn(I.v[k] - p)) + ', ' : '') + (nm ? 'норма місяця ' + G.fmt(nm) : ''));
-      const L = I.fc && I.fc.steps.filter(([, v]) => v);
-      if (I.fc) ic += card('Прогноз INHGA, м³/с, до ' + G.dShort(I.fc.to), G.fmt(L[L.length - 1][1]), I.fc.steps.map(([t, v]) => TR[t] + (v ? (t === 'flat' ? ' ' : ' до ') + G.fmt(v) : '')).join(' → '));
-    }
-    $('dcards').innerHTML = ic + [['Paks', 'Дунай біля АЕС Paks'], ['Budapest', 'Дунай, Будапешт'], ['Mohacs', 'Дунай, Mohács']].filter(([k]) => L[k]).map(([k, n]) => { const a = L[k], l = a[a.length - 1], p = a[a.length - 2]; return card(n + ', ' + G.dShort(l[0]), G.fmt(l[1]) + ' см', (p ? 'за добу ' + G.sgn(l[1] - p[1]) + ' см, ' : '') + (l[2] != null ? 'вода ' + G.fmt(l[2], 1) + ' °C' : '')); }).join('');
-    if (!zs.length) { $('fplot').innerHTML = '<div class="stub">Немає даних.</div>'; return; }
-    if (!zs.includes(S.fz)) S.fz = zs[0];
-    G.seg($('fz'), zs.map(z => [z, N[z]]), S.fz, k => { S.fz = k; S.fi = null; river(); });
-    const q = D[S.fz], of = q.src === 'inhga', td = G.todayKyiv(), ti = q.d.indexOf(td), i = S.fi == null ? (ti < 0 || q.v[ti] == null ? G.lastI(q.v) : ti) : S.fi;
-    $('fnote').innerHTML = of ? 'Витрата води, м³/с: офіційні щоденні бюлетені <a href="https://www.hidro.ro/en/bulletin_type/diagnoza-si-prognoza-pentru-dunare/" rel="noopener" target="_blank">INHGA</a> (Румунія), перетин Baziaș — вхід у водосховище Залізні Ворота I. Значення за добу до 07:00 вказаної дати, округлені до 50–100. Сіра лінія — багаторічна норма місяця.' : 'Витрата води, м³/с: модель GloFAS (Open-Meteo), не виміри, останні три дні — прогноз. Не звірено з вимірами на цьому посту; біля Baziaș модель типово розходиться з офіційними даними майже на 20 %.';
-    G.panel($('fpanel'), G.dShort(q.d[i]) + (q.d[i] > td ? ', прогноз' : ''), [['Витрата', q.v[i] == null ? 'немає бюлетеня' : G.fmt(q.v[i]) + ' м³/с', 'var(--HU)'], ...(q.norm && q.norm[i] != null ? [['Норма місяця', G.fmt(q.norm[i])]] : []), ...(q.lo[i] != null ? [['Межі трьох попередніх років', G.fmt(q.lo[i]) + '–' + G.fmt(q.hi[i])]] : [])], 'Наведіть на день');
-    G.band($('fplot'), { q: { cur: q.v, prev: q.norm, lo: q.lo, hi: q.hi }, full:q.d.map(G.dShort),x:q.d.map(G.dShort),title:'Витрата води, м³/с',name:'Витрата',previous:'Норма', color: 'var(--HU)', sel: i, onSel: k => { S.fi = k; river(); } });
-  }
-  Promise.all([G.load('market'), G.load('supply')]).then(([m, x]) => { M = m; X = x; out(); npp(); hydro(); river(); }).catch(e => G.err($('oplot'), e));
+
+function water(D){
+const F=D.flow||{},H=D.hydro||{},L=D.danube||{},today=D.made?.slice(0,10)||G.todayKyiv(),year=Number(today.slice(0,4)),fmt=n=>n==null?'—':Math.round(n).toLocaleString('uk-UA'),dif=n=>!Number.isFinite(n)?'—':(n>0?'+':'')+fmt(n),dt=d=>d.slice(5).split('-').reverse().join('.')
+const names=[{iron:'Дунай · Базіяш',mohacs:'Дунай · Могач',tisza:'Тиса · Сегед',sava:'Сава · Сремська Митровиця'},{RO:'Румунія',RS:'Сербія',BG:'Болгарія',AT:'Австрія',HR:'Хорватія',GR:'Греція'},{Paks:'Пакш',Budapest:'Будапешт',Mohacs:'Могач'}]
+const chosen=names.map((ns,t)=>Object.keys(ns).find(k=>available(t,k)))
+function available(t,k){
+ const q=[F,H,L][t][k]
+ return t===0?q?.v?.some(Number.isFinite):t===1?Number.isFinite(q?.last)&&q?.cur?.length:q?.length
+}
+const blocks=Array.from(document.querySelectorAll('section.water'))
+const ids=['rh2','wh','dh']
+const units=['м³/с','ГВт·год','см']
+function render(t){
+const k=chosen[t],el=blocks[t],iron=k==='iron',q=[F,H,L][t][k]
+if(!k){el.querySelector('p').textContent='Немає свіжих даних.';return}
+const v=t===0?q.v:t===1?q.cur:q.map(x=>x[1]),dates=t===0?q.d.map(dt):t===1?v.map((_,i)=>'від '+dt(new Date(Date.UTC(year,0,1+7*i)).toISOString().slice(0,10))):q.map(x=>dt(x[0])),last=t===0?v.findLastIndex((x,i)=>x!=null&&q.d[i]<=today):v.findLastIndex(x=>x!=null),u=units[t],p=t===0?q.norm:t===1?q.prev:null,
+title=['Витрата води в річках','Запаси енергії у водосховищах ГЕС','Рівень води в Дунаї'][t],
+desc=[iron?'Дунай на вході у водосховище «Залізні Ворота I». Дані румунської гідрологічної служби INHGA.':'Оцінка моделі GloFAS. Пунктир після '+dt(today)+' показує прогноз.', 'Скільки електроенергії потенційно можна виробити із запасеної води. Щотижневі дані ENTSO-E.', 'Висота води відносно нульової позначки обраного гідропоста.'][t],
+a=t===1?q.last:v[last],day=t===1?dt(q.date):dates[last],delta=v[last-1]==null?null:a-v[last-1],
+nums=t===0?[[iron?'За '+day:'Оцінка на '+day,fmt(a)+' '+u],['За добу',dif(delta)+' '+u],...(iron?[['Норма місяця',fmt(p?.[last])+' '+u],['Відхилення від норми',dif(p?.[last]?100*(a/p[last]-1):null)+' %']]:[1,2].filter(j=>dates[last+j]).map(j=>['Прогноз на '+dates[last+j],fmt(v[last+j])+' '+u]))]:t===1?[['Запас на '+day,fmt(a)+' '+u],['За тиждень',dif(q.p1==null?null:a-q.p1)+' '+u],['Торік',fmt(p[last])+' '+u],['До минулого року',dif(p[last]?(a/p[last]-1)*100:null)+' %']]:[['Рівень на '+day,fmt(a)+' см'],['За добу',dif(delta)+' см'],['Температура води',q[last][2]==null?'—':String(q[last][2]).replace('.',',')+' °C'],['Пост',names[t][k]]]
+if(last<0&&t===1)nums.splice(2,2,['Стан','Очікуємо дані за '+year])
+const legend=[['',t===1?year:t===2?'Рівень':iron?'За бюлетенем':'Оцінка'],...(p?[['dash',iron?'Норма місяця':year-1]]:[]),...(q.lo?.some(Number.isFinite)?[['band',t===1?'Межі '+(q.yrs||[]).join('–'):'Межі за попередні 3 роки']]:[]),...(t===0&&!iron?[['future','Прогноз']]:[])]
+el.innerHTML='<div class=wv-row><h2 id="'+ids[t]+'">'+title+'</h2><div class=wv-nav>'+Object.entries(names[t]).filter(([id])=>available(t,id)).map(([id,n])=>'<button aria-pressed="'+(id===k)+'" class="'+(id===k?'on':'')+'" data-k="'+id+'">'+n+'</button>').join('')+'</div></div><p>'+desc+'</p><div class=nums>'+nums.map(([l,x])=>'<div><small>'+l+'</small><b>'+x+'</b></div>').join('')+'</div><div class=keys>'+legend.map(([c,l])=>'<span><i class="'+c+'"></i>'+l+'</span>').join('')+'</div><svg class=wv-chart tabindex=0 aria-label="'+title+'"></svg><div class=pick></div><details><summary>Як читати графік</summary><p>'+[ 'м³/с — об’єм води, що проходить через поперечний переріз річки за секунду. Затінена область показує мінімум і максимум доступних значень на цю дату за три попередні роки. '+(iron?'Пунктир — багаторічна норма місяця. Дані бюлетеня охоплюють добу до 07:00 зазначеної дати.':'GloFAS — модель річкового стоку. Дані отримано через Open-Meteo.'),'ГВт·год — гігават-година, одиниця енергії. ENTSO-E — європейська мережа операторів систем передачі електроенергії. Дані зазвичай надходять із затримкою близько двох тижнів. Смуга показує найнижчий і найвищий запаси за відповідний тиждень у попередні роки. Фактичний виробіток залежить і від режиму роботи ГЕС.','Кожен пост має власну нульову позначку. Порівнюйте зміни на одному посту. Значення в сантиметрах не показує глибину річки.'][t]+'</p></details>'
+const forecast=iron&&q.fc
+if(forecast&&forecast.to>forecast.date&&forecast.steps?.length){
+ const summary=document.createElement('p')
+ summary.textContent='Прогноз INHGA до '+dt(forecast.to)+', м³/с · '+forecast.steps.map(([dir,n])=>({up:'зростання',down:'спад',flat:'без змін'}[dir]||'')+(n?' до '+fmt(n):'')).join(' → ')
+ el.querySelector('details').append(summary)
+}
+const table=document.createElement('details')
+table.innerHTML='<summary>Таблиця значень</summary><div class="wv-table"><table><thead><tr><th>'+(t===1?'Тиждень':'Дата')+'</th><th>'+u+'</th>'+(p?'<th>'+(iron?'Норма':year-1)+'</th>':'')+(q.lo?'<th>Мін.</th><th>Макс.</th>':'')+'</tr></thead><tbody>'+dates.map((d,j)=>'<tr><th>'+d+(t===0&&j>last?' · прогноз':'')+'</th><td>'+fmt(v[j])+'</td>'+(p?'<td>'+fmt(p[j])+'</td>':'')+(q.lo?'<td>'+fmt(q.lo[j])+'</td><td>'+fmt(q.hi[j])+'</td>':'')+'</tr>').join('')+'</tbody></table></div>'
+el.append(table)
+el.querySelectorAll('button').forEach(b=>b.onclick=()=>{chosen[t]=b.dataset.k;render(t);el.querySelector('[aria-pressed=true]').focus({preventScroll:true})})
+const svg=el.querySelector('svg'),w=svg.clientWidth,h=svg.clientHeight,all=[v,p,q.lo,q.hi].flat().filter(Number.isFinite),min=Math.min(...all),max=Math.max(...all),raw=Math.max(1,(max-min)/4),pow=10**Math.floor(Math.log10(raw)),step=[1,1.5,2,2.5,3,4,5,6,8,10].find(x=>x*pow>=raw)*pow,bot=Math.floor(min/step)*step,top=Math.ceil(max/step)*step,X=i=>48+i*(w-70)/Math.max(1,v.length-1),Y=x=>10+(top-x)/(top-bot)*(h-39)
+let g=''
+for(let j=bot;j<=top;j+=step)g+='<text x="42" y="'+(Y(j)+4)+'" text-anchor="end">'+fmt(j)+'</text><path stroke="var(--rule)" d="M46 '+Y(j)+' H'+(w-18)+'"/>'
+for(let j=0;j<=(w<600?4:8);j++){let i=Math.round(j*(v.length-1)/(w<600?4:8));g+='<text text-anchor="middle" x="'+X(i)+'" y="'+(h-6)+'">'+dates[i].replace('від ','')+'</text>'}
+if(q.lo)for(let i=1;i<v.length;i++)if([q.lo[i-1],q.lo[i],q.hi[i],q.hi[i-1]].every(Number.isFinite))g+='<polygon fill="var(--range)" stroke="var(--range,var(--fill))" points="'+[X(i-1),Y(q.lo[i-1]),X(i),Y(q.lo[i]),X(i),Y(q.hi[i]),X(i-1),Y(q.hi[i-1])].join(' ')+'"/>'
+function line(arr,c,from,to,dash){let path='';arr.forEach((x,i)=>{if(i>=from&&i<=to&&x!=null)path+=(i===from||arr[i-1]==null?'M':'L')+X(i)+' '+Y(x)});g+='<path fill="none" stroke="var(--'+c+')" stroke-width="'+(dash?1.8:2.6)+'" stroke-linejoin="round" stroke-dasharray="'+(dash?'6 4':'none')+'" d="'+path+'"/>'}
+if(p)line(p,'past',0,v.length,true);line(v,'a',0,last,false);if(t===0&&last>=0)line(v,'gold',last,v.length,true)
+svg.innerHTML=g+'<g></g>'
+let i=last
+function select(j){i=Math.min(v.length-1,Math.max(0,j));svg.lastElementChild.innerHTML='<path stroke="var(--dim)" stroke-dasharray="2 3" d="M'+X(i)+' 10 V'+(h-28)+'"/>'+(v[i]==null?'':'<circle cx="'+X(i)+'" cy="'+Y(v[i])+'" r="5" stroke="var(--bg)" stroke-width="2" fill="var(--'+(i>last?'gold':'a')+')"/>');el.querySelector('.pick').innerHTML=(t===1?'Тиждень ':'')+dates[i]+' · <b>'+fmt(v[i])+' '+u+'</b>'+(p?.[i]!=null?' · '+(iron?'Норма':year-1)+' '+fmt(p[i]):'')+(q.lo?.[i]!=null?' · Межі '+fmt(q.lo[i])+'–'+fmt(q.hi[i]):'')+(t===0&&i>last?' · Прогноз':'')}
+select(Math.max(0,last));svg.onpointermove=svg.onpointerdown=e=>select(Math.round((e.clientX-svg.getBoundingClientRect().left-46)/(w-66)*(v.length-1)));svg.onpointerleave=e=>{if(e.pointerType==='mouse')select(last)};svg.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft')select(i+(e.key==='ArrowRight'?1:-1))}
+}
+
+blocks.forEach((block,t)=>{
+ let width=block.clientWidth
+ const update=()=>{try{render(t)}catch(e){console.warn('Гідрологія',e);block.innerHTML='<p>Не вдалося показати дані.</p>'}}
+ update()
+ new ResizeObserver(()=>{if(width!==block.clientWidth){width=block.clientWidth;update()}}).observe(block)
+})
+}
+  Promise.all([G.load('market'), G.load('supply')]).then(([m, x]) => { M = m; X = x; out(); npp(); water(X); }).catch(e => G.err($('oplot'), e));
 }
 </script>
-<script src="assets/explore.js?v=r63"></script></body>
+<script src="assets/explore.js?v=r66"></script></body>
 </html>
