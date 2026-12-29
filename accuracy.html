@@ -48,7 +48,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r63"></script>
+<script src="assets/app.js?v=r65"></script>
 <script>
 {
   G.shell('accuracy.html');
@@ -110,7 +110,7 @@
     if (!S.c || !R.some(r => r.d === S.c[0])) { let m = -1; R.forEach(r => r.err.forEach((e, i) => { if (e != null && Math.abs(e) > m) { m = Math.abs(e); S.c = [r.d, i]; } })); }
     const col = e => { if (e == null) return 'transparent'; const a = Math.min(1, Math.abs(e) / 100); return `color-mix(in srgb,var(--${e >= 0 ? 'acc' : 'neg'}) ${(100 * ((0.06 + 0.94 * a).toFixed(2))).toFixed(0)}%,var(--cell))`; };
     const n = Math.max(...R.map(r => r.err.length)); $('hm').style.setProperty('--n', n);
-    $('hm').innerHTML = '<span></span>' + idx(n).map(i => `<span>${G.tick(i,n).slice(0,2)}</span>`).join('') + R.map(r => `<span class="d">${G.dShort(r.d)}</span>` + [...r.err, ...Array(n - r.err.length).fill(null)].map((e, i) => `<button data-d="${r.d}" data-i="${i}" class="${S.c[0] === r.d && S.c[1] === i ? 'on' : ''}" style="background:${col(e)}" aria-label="${G.dShort(r.d)}, ${G.tick(i,r.err.length)} CET: ${e == null ? 'немає даних' : G.sgn(e) + ' €'}"></button>`).join('')).join('');
+    $('hm').innerHTML = '<span></span>' + idx(n).map(i => `<span>${G.hourNumber(i,n)}</span>`).join('') + R.map(r => `<span class="d">${G.dShort(r.d)}</span>` + [...r.err, ...Array(n - r.err.length).fill(null)].map((e, i) => `<button data-d="${r.d}" data-i="${i}" class="${S.c[0] === r.d && S.c[1] === i ? 'on' : ''}" style="background:${col(e)}" aria-label="${G.dShort(r.d)}, ${G.tick(i,r.err.length)} CET: ${e == null ? 'немає даних' : G.sgn(e) + ' €'}"></button>`).join('')).join('');
     $('hm').querySelectorAll('button').forEach(b => { const c = [b.dataset.d, +b.dataset.i], on = () => { $('hm').querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); S.c = c; show(c); };
       b.onmouseenter = b.onfocus = on; b.onclick = () => { on(); S.d = c[0]; S.h = c[1]; one(); $('tabs').scrollIntoView({ behavior: 'smooth', block: 'center' }); }; });
     show(S.c);
