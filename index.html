@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gridcast — прогноз цін РДН на завтра</title>
-<meta name="description" content="Погодинний прогноз цін ринку на добу наперед (РДН) для України, Угорщини, Румунії та Сербії: прогноз на завтра, факт, точність.">
+<title>Gridcast — прогноз цін РДН на завтра та дві доби наперед</title>
+<meta name="description" content="Погодинний прогноз цін ринку на добу наперед (РДН) для України, Угорщини, Румунії, Сербії та Польщі: прогноз на завтра, факт, точність.">
 <link rel="canonical" href="https://gridcast.com.ua/">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r63"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
-<link rel="icon" href="assets/signal.svg?v=r63">
-<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"></head>
+<link rel="stylesheet" href="assets/theme.css?v=r64"><link rel="stylesheet" href="assets/font.css?v=r64"><link rel="stylesheet" href="assets/app.css?v=r64"><link rel="stylesheet" href="assets/atlas.css?v=r64">
+<link rel="icon" href="assets/signal.svg?v=r64">
+<link rel="stylesheet" href="assets/edition.css?v=r64"><link rel="stylesheet" href="assets/charts.css?v=r64"></head>
 <body>
 <div id="hdr"></div>
 <main class="wrap home">
 <div class="edition-head">
-<h1>Прогноз РДН</h1>
+<h1>Прогноз РДН</h1><div id="horizons" class="seg" role="tablist" aria-label="Горизонт прогнозу"></div>
 <div class="ctl"><span id="dateName"></span><div id="dates" class="ctl"></div></div>
 </div>
 <div class="layout">
@@ -24,7 +24,7 @@
 <div class="forecast-mean"><div class="caption">Середня <span>ціна </span>за прогнозом</div><strong id="average"></strong> <span id="ct"></span></div>
 <div class="seg" id="cur" aria-label="Валюта"></div>
 </div>
-<div class="tools"><div class="legend"><span><i></i>Прогноз</span><button type="button" id="actual" class="series-toggle" style="--c:var(--fact)" aria-pressed="false"></button></div>
+<div class="tools"><div class="legend"><span id="forecastLabel"><i></i>Прогноз</span><span id="second" hidden>D+2</span><button type="button" id="actual" class="series-toggle" style="--c:var(--fact)" aria-pressed="false"></button></div>
 <select id="mobile-mode" aria-label="Тип графіка"><option value="3">Бари</option><option value="0">Лінія</option><option value="1">Різниця</option><option value="2">Сходинки</option></select><div id="modes" class="seg" aria-label="Тип графіка"></div></div>
 <svg class="price-svg" id="canvas" role="img" aria-label="Погодинна ціна РДН"></svg>
 <div class="inspection">
@@ -35,7 +35,7 @@
 <button id="after" aria-label="Наступна година">›</button>
 </div>
 </div>
-</section>
+<div id="issued"></div></section>
 <aside>
 <h2>Ринки <small>за МВт·год</small></h2>
 <div id="markets"></div>
@@ -44,8 +44,8 @@
 <div class="peaklist">Найдорожчі години за прогнозом<b id="peaks"></b></div>
 </aside>
 </div>
-<section class="row" id="poland"></section>
+
 <div class="source"><details><summary>Джерело цін і похибки</summary><span id="srcl"></span></details><a href="accuracy">Точність прогнозу</a></div>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r63"></script><script src="assets/atlas.js?v=r63"></script><script src="assets/explore.js?v=r63"></script></body></html>
+<script src="assets/app.js?v=r65"></script><script src="assets/atlas.js?v=r65"></script><script src="assets/explore.js?v=r64"></script></body></html>
