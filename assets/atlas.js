@@ -12,15 +12,22 @@ G.load('forecast').then(D=>{
  const label=()=>lead==='2'?'D+2':'D+1'
  const fmt=x=>G.fmt(x,1),hr=i=>i<0?'—':G.tick(i,a?.length),valid=a=>a.filter(Number.isFinite),mean=a=>valid(a).length?G.sum(valid(a))/valid(a).length:null
  let day=days.at(-1),z=G.memo.get('home',names,'UA'),cur=G.memo.get('cur',['loc','eur'],'loc'),h=null,mode=+G.memo.get('mode',['0','1','2','3'],'3'),show=false,a,b,unit,comp
- const unitOf=k=>k==='UA'&&(cur==='loc'||!rate())?'грн':'€'
+ const nbp=D.nbp||{},plDays=Object.keys(nbp).filter(k=>nbp[k]>0).sort().reverse()
+ const plDate=d=>plDays.find(k=>k<=d),plRate=d=>nbp[plDate(d)]
+ let plCur=G.memo.get('plCur',['loc','eur'],'loc')
+ const unitOf=k=>k==='PL'&&plCur==='loc'&&plRate(day)?'zł':k==='UA'&&(cur==='loc'||!rate())?'грн':'€'
+ function polish(v,d){
+  const r=plRate(d)
+  return unitOf('PL')==='zł'?v.map(x=>x==null||!r?null:x*r):v
+ }
  function series(k,d,t){
   if(t==='two'){
    const v=history[d]?.[k]||[]
-   return k==='UA'&&unitOf(k)==='€'?v.map(x=>x/rate()):v
+   return k==='PL'?polish(v,d):k==='UA'&&unitOf(k)==='€'?v.map(x=>x==null?null:x/rate(d)):v
   }
   const e=D.days[d]?.[k],v=e?.[t]
   if(!v)return Array(24).fill(null)
-  if(k!=='UA')return v
+  if(k!=='UA')return k==='PL'?polish(v,d):v
   const prev=D.days[G.addDays(d,-1)]?.UA
   const u=[t==='fc'?e.k1:prev?.fa?.at(-1),...v.slice(0,-1)]
   const fxValue=rate(d)
@@ -53,7 +60,7 @@ G.load('forecast').then(D=>{
   $('second').hidden=!other
   $('average').previousElementSibling.textContent=other?'Зміна D+1 − D+2':'Середня за '+label()
   const issue=n=>G.dShort(G.addDays(day,-n))
-  $('issued').textContent='Поставка '+G.dShort(day)+', '+(other?'D+1 від '+issue(1)+', D+2 від '+issue(2):label()+' від '+issue(+lead))+(lead!=='1'&&day<'2026-12-28'?' (D+2 до оновлення моделі)':'')+(z==='UA'&&!rate()?'. Курс недоступний.':unitOf('UA')==='€'&&fxDate(day)?'. '+(fxDate(day)===day?'Курс НБУ':'Останній відомий курс НБУ')+' за '+G.dShort(fxDate(day))+': '+G.fmt(rate(),4)+' грн/€':'')
+  $('issued').textContent='Поставка '+G.dShort(day)+', '+(other?'D+1 від '+issue(1)+', D+2 від '+issue(2):label()+' від '+issue(+lead))+(lead!=='1'&&day<'2026-12-28'?' (D+2 до оновлення моделі)':'')+(z==='PL'?(!plRate(day)?'. Курс NBP недоступний, ціни в євро.':unit==='zł'?'. '+(plDate(day)===day?'Курс NBP':'Останній відомий курс NBP')+' за '+G.dShort(plDate(day))+': '+G.fmt(plRate(day),4)+' zł/€':''):z!=='UA'?'':!rate()?'. Курс недоступний.':unitOf('UA')==='€'&&fxDate(day)?'. '+(fxDate(day)===day?'Курс НБУ':'Останній відомий курс НБУ')+' за '+G.dShort(fxDate(day))+': '+G.fmt(rate(),4)+' грн/€':'')
   const before=comp
   comp=!valid(b).length
   if(comp!==before)show=!comp
@@ -76,7 +83,7 @@ G.load('forecast').then(D=>{
   $('markets').innerHTML=order().map(k=>{
    const first=current(k),second=other&&series(k,day,'two')
    const v=other?first.map((x,i)=>x==null||second[i]==null?null:x-second[i]):first,i=G.imax(v),sel=z===k
-   return '<div class="market-item"><button class="pin" data-star="'+k+'" aria-label="Закріпити ринок, '+G.NAME[k]+'" aria-pressed="'+fav.includes(k)+'">'+(fav.includes(k)?'★':'☆')+'</button><button data-z="'+k+'" aria-pressed="'+sel+'"><span>'+G.NAME[k]+'<small>'+(other?'Зміна за добу':'Пік '+G.tick(i,v.length))+'</small></span>'+mini(v,sel)+'<b>'+(other?G.sgn(mean(v),1):fmt(mean(v)))+' <small>'+unitOf(k)+'</small></b></button></div>'
+   return '<div class="market-item"><button class="pin" data-star="'+k+'" aria-label="Закріпити ринок, '+G.NAME[k]+'" aria-pressed="'+fav.includes(k)+'">'+(fav.includes(k)?'★':'☆')+'</button><button data-z="'+k+'" aria-pressed="'+sel+'"><span>'+G.NAME[k]+'<small>'+(other?'Зміна за добу':'Пік · '+G.hourNumber(i,v.length)+' год')+'</small></span>'+mini(v,sel)+'<b>'+(other?G.sgn(mean(v),1):fmt(mean(v)))+' <small>'+unitOf(k)+'</small></b></button></div>'
   }).join('')
   $('markets').querySelectorAll('[data-star]').forEach(btn=>btn.onclick=()=>{
     const k=btn.dataset.star
@@ -85,11 +92,14 @@ G.load('forecast').then(D=>{
     render()
   })
   $('markets').querySelectorAll('[data-z]').forEach(btn=>btn.onclick=()=>{select(btn.dataset.z);$('price').scrollIntoView({block:'start'})})
-  $('cur').hidden=z!=='UA'
-  G.seg($('cur'),[['loc','грн'],['eur','€']],cur,k=>{cur=k;G.memo.set('cur',k);render()})
+  const poland=z==='PL'
+  $('cur').hidden=poland?!plRate(day):z!=='UA'||!rate()
+  G.seg($('cur'),[['loc',poland?'zł':'грн'],['eur','€']],poland?plCur:cur,k=>{
+   if(poland)plCur=k;else cur=k
+   G.memo.set(poland?'plCur':'cur',k);render()
+  })
   G.seg($('modes'),G.priceModes,String(mode),k=>{mode=+k;G.memo.set('mode',k);if(mode===1&&!other)show=true;render()})
-  $('cur').lastElementChild.disabled=!rate()
-  if(!rate())$('cur').hidden=true
+
   $('mobile-mode').options[2].disabled=$('modes').querySelector('[data-k="1"]').disabled=!other&&!valid(b).length
   $('mobile-mode').value=mode
   $('mobile-mode').onchange=e=>$('modes').querySelector('[data-k="'+e.target.value+'"]').click()
@@ -101,7 +111,7 @@ G.load('forecast').then(D=>{
   $('actual').hidden=!valid(b).length||!!other&&(comp||mode===1)
   $('actual').onclick=()=>{show=!show;render()}
   const err=valid(a.map((x,i)=>x!=null&&b[i]!=null?Math.abs(x-b[i]):null))
-  const top=a.map((x,i)=>[x,i]).filter(([x])=>x!=null).sort((a,b)=>b[0]-a[0]).slice(0,3).map(p=>hr(p[1])).join(', ')
+  const top=a.map((x,i)=>[x,i]).filter(([x])=>x!=null).sort((a,b)=>b[0]-a[0]).slice(0,3).map(p=>G.hourNumber(p[1],a.length)).join(', ')
   const ib=G.imax(b)
   $('average').textContent=other?G.sgn(mean(delta),1):fmt(mean(a))
   $('stats').innerHTML=[['Мінімум, '+hr(im),fmt(a[im])],['Максимум, '+hr(ip),fmt(a[ip])],...(show?[[(comp?'Пік '+prior+', ':'Пік факту, ')+hr(ib),fmt(b[ib])]]:[]),['Розмах прогнозу',fmt(ip<0?null:a[ip]-a[im])]].map(([l,v])=>'<div><small>'+l+'</small><b>'+v+' '+unit+'</b></div>').join('')
@@ -122,10 +132,10 @@ G.load('forecast').then(D=>{
  function pick(i){
   h=i;range.value=h
   let delta=a[h]!=null&&b[h]!=null?G.sgn(a[h]-b[h],1):'—'
-  $('panel').innerHTML='<b>'+hr(i)+'<i>–'+hr(i+1)+'</i></b><span>Прогноз <b>'+fmt(a[i])+'</b></span>'+(show?'<span>'+$('actual').textContent+' <b>'+fmt(b[i])+'</b></span><span>'+(comp?'Зміна':'Похибка')+' <b>'+delta+'</b></span>':'')
+  $('panel').innerHTML='<b>'+hr(i)+'</b><span>Прогноз <b>'+fmt(a[i])+'</b></span>'+(show?'<span>'+$('actual').textContent+' <b>'+fmt(b[i])+'</b></span><span>'+(comp?'Зміна':'Похибка')+' <b>'+delta+'</b></span>':'')
   if(other)$('panel').innerHTML='<b>'+hr(i)+'</b><span>D+1 <b>'+fmt(a[i])+'</b></span><span>D+2 <b>'+fmt(other[i])+'</b></span>'+(show&&mode!==1?'<span>Факт <b>'+fmt(b[i])+'</b></span>':'')+'<span>Δ <b>'+(a[i]==null||other[i]==null?'—':G.sgn(a[i]-other[i],1))+'</b></span>'
   $('timeTicks').style.setProperty('--hour',100*(i+.5)/a.length+'%')
-  range.setAttribute('aria-valuetext',hr(i)+' – '+hr(i+1))
+  range.setAttribute('aria-valuetext',hr(i))
   $('before').disabled=i===0;$('after').disabled=i===a.length-1
   draw()
  }

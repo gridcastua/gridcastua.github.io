@@ -116,8 +116,9 @@ const G = (() => {
   }
   const priceModes=[['3','Бари'],['0','Лінія'],['1','Різниця'],['2','Сходинки']]
   const mint='var(--acc)', sand='var(--fact)', blue='var(--cool)'
-  const tick=(i,n=24)=>String(clock(i,n)).padStart(2,'0')+':00'+(n===25&&i===3?'*':'')
-  const hourLabel=(i,n=24)=>tick(i,n)+'–'+tick(i+1,n)
+  const hourNumber=(i,n=24)=>String(clock(i,n)+1)+(n===25&&i===2?'A':n===25&&i===3?'B':'')
+  const tick=(i,n)=>'Година '+hourNumber(i,n)
+  const hourLabel=tick
   const vector=(values,color,name,extra={})=>({vals:values||[],color,name,...extra})
   const num=v=>Number.isFinite(v)?Number(v).toLocaleString('uk-UA',{maximumFractionDigits:2}):'—'
   const colorAt=(s,i)=>typeof s.color==='function'?s.color(i):s.color
@@ -203,7 +204,7 @@ const G = (() => {
     let end=-100
     const times=o.hours&&n>=23&&n<=25
     for(let j=0;j<n;j++){
-      const t=labels[j]
+      const t=String(labels[j]||'').replace(/^Година /,'')
       if(!t||times&&j%(w<460?6:w<680?4:w<1150?3:w<1530?2:1)!==0)continue
       const half=Math.max(12,String(t).length*em*.315)
       const x=Math.max(L,Math.min(w-half-2,X(j)))
@@ -446,7 +447,7 @@ const G = (() => {
   function err(el, e) { el.innerHTML = `<div class="stub">Дані тимчасово недоступні. Спробуйте оновити сторінку пізніше.</div>`; console.error(e); }
   const SRC = { UA: 'АТ «Оператор ринку»', HU: 'HUPX', RO: 'OPCOM', RS: 'SEEPEX', PL: 'TGE', SK: 'OKTE', DE: 'EPEX SPOT' };
   const src = zs => 'Фактичні ціни — ' + zs.filter(z => SRC[z]).map(z => SRC[z] + ' (' + NAME[z] + ')').join(', ') + '.';
-  return { memo,status,failed,graph,tick,hourLabel,priceChart,priceModes,src, stack, updown, band, lastI, WX, wkName, NAME, COL, esc, fmt, pct, sgn, dLong, dWd, dShort, addDays, sameHour, todayKyiv, kyivH, sum, imax, imin, shell, load, bars, panel, seg, dateCtl, err, niceMax };
+  return { memo,status,failed,graph,tick,hourNumber,hourLabel,priceChart,priceModes,src, stack, updown, band, lastI, WX, wkName, NAME, COL, esc, fmt, pct, sgn, dLong, dWd, dShort, addDays, sameHour, todayKyiv, kyivH, sum, imax, imin, shell, load, bars, panel, seg, dateCtl, err, niceMax };
 })();
 (() => {
   const CODE = 'gridcast';

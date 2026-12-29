@@ -30,7 +30,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r63"></script>
+<script src="assets/app.js?v=r65"></script>
 <script>
 {
   G.shell('spreads.html');
@@ -50,7 +50,7 @@
     G.dateCtl($('dates'), days, d, x => { S.d = x; S.h = null; draw(); });
     const sp = P.map(([a, b]) => { const x = val(a, d, S.mode), y = val(b, d, S.mode); return x && y ? x.map((v, i) => v == null || y[i] == null ? null : r2(v - y[i])) : null; });
     $('pairs').innerHTML = P.map(([a, b], k) => { const s = sp[k]; if (!s) return ''; const i = G.imax(s.map(v => v == null ? null : Math.abs(v))), pos = s.filter(v => v > 0).length;
-      return `<button class="card${k === S.p ? ' on' : ''}" data-k="${k}"><span style="font-weight:700">${G.NAME[a]} − ${G.NAME[b]}</span><span class="num" style="font-size:22px;font-weight:800">${G.sgn(s[i])} €</span><span class="sub">найбільша за модулем о ${G.tick(i,s.length)}, ${G.NAME[a]} дорожча ${pos} з ${s.filter(v => v != null).length} год</span></button>`; }).join('');
+      return `<button class="card${k === S.p ? ' on' : ''}" data-k="${k}"><span style="font-weight:700">${G.NAME[a]} − ${G.NAME[b]}</span><span class="num" style="font-size:22px;font-weight:800">${G.sgn(s[i])} €</span><span class="sub">найбільша за модулем · ${G.tick(i,s.length)}, ${G.NAME[a]} дорожча ${pos} з ${s.filter(v => v != null).length} год</span></button>`; }).join('');
     $('pairs').querySelectorAll('button').forEach(b => b.onclick = () => { S.p = +b.dataset.k; G.memo.set('pair', PK[S.p]); S.h = null; draw(); });
     if (!sp[S.p]) S.p = sp.findIndex(x => x);
     if (S.p < 0) { S.p = 0; $('ct').textContent = 'Немає даних на цю дату'; $('two').innerHTML = ''; cross(); return; }
