@@ -32,3 +32,36 @@
    new MutationObserver(pin).observe(market,{childList:true});pin()
  }
 })()
+;(()=>{
+ const q=x=>document.querySelector(x), media=matchMedia('(max-width:700px)')
+ if(!q('main.home')||!q('#zone68'))return
+ const country=q('.country'),updated=q('#hdr .upd'),zone=q('#zone68'),place=q('#price .place'),tools=q('#price .tools'),header=q('#hdr .top>.wrap')
+ function arrange(){
+   if(media.matches){
+     header.querySelector('.menu-toggle').before(country);country.append(zone);place.append(tools);q('#issued').after(updated)
+   }else{
+     place.prepend(country);place.after(tools);q('#mobile-mode').before(zone);header.querySelector('nav').after(updated)
+   }
+ }
+ media.addEventListener('change',arrange);arrange()
+})()
+;(()=>{
+ const q=s=>document.querySelector(s),mode=q('#mobile-mode'),place=q('#price .place')
+ if(!place||!mode||!q('#zone68'))return
+ const icons=['M2 16l5-9 6 5 6-10','M2 8l5-5 6 9 6-4 M2 16l5-3 6 4 6-2','M2 16h5V6h6v5h6V3','M3 17v-6 M8 17V4 M13 17V9 M18 17V2']
+ const fit=()=>{
+  if(!matchMedia('(max-width:700px)').matches)return
+  const sum=q('.forecast-mean'),act=q('#actual'),width=place.clientWidth
+  mode.style.setProperty('--glyph','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 20"><path d="'+icons[+mode.value]+' M25 8l3 3 3-3" fill="none" stroke="'+getComputedStyle(mode).color+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/></svg>')+'")')
+  place.classList.remove('tiny69')
+  const space=()=>width-sum.offsetWidth-act.offsetWidth
+  if(space()<54)place.classList.add('tiny69')
+  const compact=space()<104
+  mode.classList.toggle('icon69',compact)
+  mode.title='Тип графіка · '+mode.selectedOptions[0]?.textContent
+ }
+ window.fitCompact=fit
+ document.fonts.ready.then(fit);window.addEventListener('resize',fit)
+ new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
+ fit()
+})()

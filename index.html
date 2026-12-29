@@ -9,7 +9,7 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
 <link rel="stylesheet" href="assets/theme.css?v=r67"><link rel="stylesheet" href="assets/font.css?v=r64"><link rel="stylesheet" href="assets/app.css?v=r64"><link rel="stylesheet" href="assets/atlas.css?v=r64">
 <link rel="icon" href="assets/signal.svg?v=r64">
-<link rel="stylesheet" href="assets/edition.css?v=r64"><link rel="stylesheet" href="assets/charts.css?v=r64"><link rel="stylesheet" href="assets/studio.css?v=r67"></head>
+<link rel="stylesheet" href="assets/edition.css?v=r64"><link rel="stylesheet" href="assets/charts.css?v=r64"><link rel="stylesheet" href="assets/studio.css?v=r69"></head>
 <body data-screen="index">
 <div id="hdr"></div>
 <main class="wrap home">
@@ -21,11 +21,11 @@
 <section id="price">
 <div class="place">
 <div class="country"><select id="region" aria-label="Ринок"></select><span id="zone"></span></div>
-<div class="forecast-mean"><div class="caption">Середня <span>ціна </span>за прогнозом</div><strong id="average"></strong> <span id="ct"></span></div>
+<div class="forecast-mean"><div class="caption">Середня <span>ціна </span>за прогнозом</div><span class="short68"></span><strong id="average"></strong> <span id="ct"></span><select id="currency68" aria-label="Валюта за МВт·год" hidden></select></div>
 <div class="seg" id="cur" aria-label="Валюта"></div>
 </div>
 <div class="tools"><div class="legend"><span id="forecastLabel"><i></i>Прогноз</span><span id="second" hidden>D+2</span><button type="button" id="actual" class="series-toggle" style="--c:var(--fact)" aria-pressed="false"></button></div>
-<select id="mobile-mode" aria-label="Тип графіка"><option value="3">Бари</option><option value="0">Лінія</option><option value="1">Різниця</option><option value="2">Сходинки</option></select><div id="modes" class="seg" aria-label="Тип графіка"></div></div>
+<span id="zone68"></span><select id="mobile-mode" aria-label="Тип графіка"><option value="3">Бари</option><option value="0">Лінія</option><option value="1">Різниця</option><option value="2">Сходинки</option></select><div id="modes" class="seg" aria-label="Тип графіка"></div></div>
 <svg class="price-svg" id="canvas" role="img" aria-label="Погодинна ціна РДН"></svg>
 <div class="inspection">
 <div id="panel"></div>
@@ -48,4 +48,4 @@
 <div class="source"><details><summary>Джерело цін і похибки</summary><span id="srcl"></span></details><a href="accuracy">Точність прогнозу</a></div>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r67"></script><script src="assets/atlas.js?v=r67"></script><script src="assets/explore.js?v=r67"></script><script src="assets/studio.js?v=r67"></script></body></html>
+<script src="assets/app.js?v=r69"></script><script src="assets/atlas.js?v=r69"></script><script src="assets/explore.js?v=r67"></script><script src="assets/studio.js?v=r69"></script></body></html>

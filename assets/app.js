@@ -157,8 +157,8 @@ const G = (() => {
       const other=(o.axisReference||[]).filter(Number.isFinite)
       const lo=Math.min(min,...other),hi=Math.max(max,...other)
       const levels=local?[4000,6000,8000,10000,12000,16000,20000,24000]:pln?[250,400,500,600,750,800,1000,1200,1500,2000,3000,4000]:[100,150,200,250,300,400,500,600,800,1000]
-      const top=levels.find(x=>x>=hi*1.04)||Math.ceil(hi*1.04/1000)*1000
-      const step=top%5===0&&top%4!==0?top/5:top/4
+      const top=levels.find(x=>x>=hi*(svg.id==='canvas'&&matchMedia('(max-width:700px)').matches?1.025:1.04))||Math.ceil(hi*1.04/1000)*1000
+      const step=top===250&&svg.id==='canvas'&&matchMedia('(max-width:700px)').matches?50:top%5===0&&top%4!==0?top/5:top/4
       const bottom=lo<0?Math.floor(lo/step)*step:0
       svg.priceAxis={key,choices,limit:0,top,bottom,min,max,unit:local?'грн':pln?'zł':'€'}
       return [bottom,top,step]
@@ -194,8 +194,17 @@ const G = (() => {
     const values=series.flatMap(s=>s.vals).concat(band?.lo||[],band?.hi||[]).filter(Number.isFinite)
     if(!n||!values.length){svg.priceAxis=null;svg.innerHTML=svgText(w/2,H/2,'Немає значень за цей період');return}
     if(kind==='stack')values.push(...labels.map((_,i)=>sum(series.map(s=>s.vals[i]))))
-    const i=Math.max(0,Math.min(n-1,o.sel??0)),L=54,R=w-16,B=H-(withDiff?85:27),T=29,dx=(R-L)/n
+    const compact=svg.id==='canvas'&&matchMedia('(max-width:700px)').matches
     const [low,high,step]=priceAxis(svg,o,Math.min(...values),Math.max(...values))||scaleTicks(Math.min(...values),Math.max(...values),bar)
+    let left=54
+    if(compact){
+      const ctx=svg.metrics68??=document.createElement('canvas').getContext('2d')
+      ctx.font='500 '+em+'px '+getComputedStyle(svg).fontFamily
+      left=0
+      for(let k=low;k<=high+step*.001;k+=step)left=Math.max(left,Math.ceil(ctx.measureText(num(Math.abs(k)<.0001?0:k)).width)+6)
+    }
+    const i=Math.max(0,Math.min(n-1,o.sel??0)),L=left,R=w-(compact?3:16),B=H-(withDiff?85:27),T=compact?10:29,dx=(R-L)/n
+    svg.plotBox={L,R,dx}
     const X=j=>L+dx*(j+.5),Y=v=>B-(v-low)/(high-low)*(B-T)
     const point=x=>Math.round(x*10)/10
     let g=''
@@ -210,7 +219,7 @@ const G = (() => {
     for(let j=low;j<=high+step*.001;j+=step){
       let y=Y(j)
       g+=line(L,y,R,y,Math.abs(j)<.0001?'var(--axis)':'var(--grid)',1,'')
-      g+=svgText(L-8,y+4,num(Math.abs(j)<.0001?0:j),'end')
+      g+=svgText(L-(compact?5:8),y+4,num(Math.abs(j)<.0001?0:j),'end')
     }
     let end=-100
     const times=o.hours&&n>=23&&n<=25
@@ -219,8 +228,13 @@ const G = (() => {
       if(!t||times&&j&&j!==n-1&&((j+1)%(w<460?6:w<680?4:w<1150?3:w<1530?2:1)!==0||(n-1-j)*dx<39))continue
       const half=Math.max(12,String(t).length*em*.315)
       const x=Math.max(L,Math.min(w-half-2,X(j)))
+      if(compact&&Math.abs(X(i)-x)<27)continue
       if(x-half<end+(times?7:13))continue
       g+=svgText(x,H-7,t);end=x+half
+    }
+    if(compact){
+      const text=String(labels[i]).replace(/^Година /,''),sw=Math.max(22,9+text.length*8),sx=Math.min(w-sw/2-1,Math.max(sw/2+1,X(i)))
+      g+='<rect x="'+(sx-sw/2)+'" y="'+(H-22)+'" width="'+sw+'" height="21" rx="4" fill="'+mint+'"/>'+svgText(sx,H-7,text,'middle','var(--on-acc)')
     }
     const path=(arr,stairs=false)=>{
       let p=''
@@ -269,7 +283,7 @@ const G = (() => {
         })
       })
     }else if(kind==='hourbars'){
-      const bw=Math.max(2,dx*.62)
+      const bw=Math.max(2,dx*(compact ? .66 : .62))
       labels.forEach((_,j)=>{
         const v=series[0].vals[j],actual=series[o.compare?2:1]?.vals[j],x=X(j)
         if(Number.isFinite(v)){
@@ -304,10 +318,10 @@ const G = (() => {
       })
     }
     const tops=kind==='hourbars'?series.map(s=>s.vals[i]).filter(Number.isFinite).map(v=>Math.min(Y(v),Y(0))):[]
-    g+=line(guide,22,guide,tops.length?Math.min(...tops):B,bar?'var(--guide)':mint,1,'3 3')
+    g+=line(guide,compact?T:22,guide,tops.length?Math.min(...tops):B,bar?'var(--guide)':mint,1,'3 3')
     if(!bar&&kind!=='hourbars')series.slice().reverse().forEach(s=>{if(Number.isFinite(s.vals[i]))g+=dot(guide,Y(s.vals[i]),colorAt(s,i),4.6)})
     const cap=String(o.full?.[i]||labels[i]||i+1),width=Math.min(w-8,cap.length*em*.6+18),cx=Math.max(width/2+2,Math.min(w-width/2-2,guide))
-    g+='<rect x="'+(cx-width/2)+'" y="0" rx="3" width="'+width+'" height="20" fill="'+mint+'"/>'+svgText(cx,14.5,cap,'middle','var(--on-acc)')
+    if(!compact)g+='<rect x="'+(cx-width/2)+'" y="0" rx="3" width="'+width+'" height="20" fill="'+mint+'"/>'+svgText(cx,14.5,cap,'middle','var(--on-acc)')
     svg.innerHTML=g
     svg.setAttribute('aria-valuetext',cap+' '+series.map(s=>s.name+' '+num(s.vals[i])).join(', '))
   }
@@ -338,7 +352,7 @@ const G = (() => {
         if(e.type==='pointermove'&&svg.classList.contains('held'))return
         if(e.type==='pointerdown'&&e.pointerType==='mouse'&&e.button===0)freeze(!svg.classList.contains('held'))
         const r=svg.getBoundingClientRect()
-        move(Math.floor((e.clientX-r.left-54)*svg.config.labels.length/(r.width-70)))
+        const box=svg.plotBox;if(box)move(Math.floor((e.clientX-r.left-box.L)/box.dx))
       }
       svg.onkeydown=e=>{
         if(e.key==='Escape')freeze(false)

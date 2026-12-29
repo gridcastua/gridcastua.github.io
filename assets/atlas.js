@@ -56,9 +56,9 @@ G.load('forecast').then(D=>{
   $('horizons').hidden=!Object.keys(history).length
   $('horizons').lastElementChild.disabled=!one.some(d=>history[d])
   $('price').dataset.lead=lead
-  $('forecastLabel').innerHTML='<i></i>'+label()
+  $('forecastLabel').innerHTML='<i></i><span class="prefix68">Прогноз </span>'+label()
   $('second').hidden=!other
-  $('average').previousElementSibling.textContent=other?'Зміна D+1 − D+2':'Середня за '+label()
+  document.querySelector('.forecast-mean .caption').textContent=other?'Зміна D+1 − D+2':'Середня за '+label()
   const issue=n=>G.dShort(G.addDays(day,-n))
   $('issued').textContent='Поставка '+G.dShort(day)+', '+(other?'D+1 від '+issue(1)+', D+2 від '+issue(2):label()+' від '+issue(+lead))+(lead!=='1'&&day<'2026-12-28'?' (D+2 до оновлення моделі)':'')+(z==='PL'?(!plRate(day)?'. Курс NBP недоступний, ціни в євро.':unit==='zł'?'. '+(plDate(day)===day?'Курс NBP':'Останній відомий курс NBP')+' за '+G.dShort(plDate(day))+': '+G.fmt(plRate(day),4)+' zł/€':''):z!=='UA'?'':!rate()?'. Курс недоступний.':unitOf('UA')==='€'&&fxDate(day)?'. '+(fxDate(day)===day?'Курс НБУ':'Останній відомий курс НБУ')+' за '+G.dShort(fxDate(day))+': '+G.fmt(rate(),4)+' грн/€':'')
   const before=comp
@@ -105,6 +105,13 @@ G.load('forecast').then(D=>{
   $('mobile-mode').onchange=e=>$('modes').querySelector('[data-k="'+e.target.value+'"]').click()
   $('ct').textContent=unit+'/МВт·год'
   $('zone').textContent=tz
+  if($('zone68')){
+  $('zone68').textContent=z==='UA'?'Час Києва':'CET'
+  const unitPick=$('currency68');unitPick.hidden=$('cur').hidden
+  unitPick.replaceChildren(...[...$('cur').children].map(b=>new Option(b.textContent+'/МВт·год',b.dataset.k,false,b.classList.contains('on'))))
+  unitPick.onchange=()=>$('cur').children[unitPick.selectedIndex].click()
+  document.querySelector('.short68').textContent=other?'Δ D+1−D+2' :'Середня'
+  }
   const prior=G.dShort(compareDay),factLabel=comp?'Ціна '+prior:'Факт'
   $('actual').innerHTML='<i></i>'+factLabel
   $('actual').setAttribute('aria-pressed',show)
@@ -127,6 +134,7 @@ G.load('forecast').then(D=>{
   $('dateName').textContent=G.dWd(day)
   $('axisZone').textContent=tz
   $('timeTicks').innerHTML=a.map((x,i)=>'<i class="'+(i%3===0?'full':'')+'"></i>').join('')
+  window.fitCompact?.()
   saveView({lead,market:z,day,mode,unit:z==='PL'?plCur:cur})
   pick(h)
  }
@@ -135,6 +143,7 @@ G.load('forecast').then(D=>{
   let delta=a[h]!=null&&b[h]!=null?G.sgn(a[h]-b[h],1):'—'
   $('panel').innerHTML='<b>'+hr(i)+'</b><span>Прогноз <b>'+fmt(a[i])+'</b></span>'+(show?'<span>'+$('actual').textContent+' <b>'+fmt(b[i])+'</b></span><span>'+(comp?'Зміна':'Похибка')+' <b>'+delta+'</b></span>':'')
   if(other)$('panel').innerHTML='<b>'+hr(i)+'</b><span>D+1 <b>'+fmt(a[i])+'</b></span><span>D+2 <b>'+fmt(other[i])+'</b></span>'+(show&&mode!==1?'<span>Факт <b>'+fmt(b[i])+'</b></span>':'')+'<span>Δ <b>'+(a[i]==null||other[i]==null?'—':G.sgn(a[i]-other[i],1))+'</b></span>'
+  if($('zone68'))$('panel').firstElementChild.dataset.time=$('zone68').textContent
   $('timeTicks').style.setProperty('--hour',100*(i+.5)/a.length+'%')
   range.setAttribute('aria-valuetext',hr(i))
   $('before').disabled=i===0;$('after').disabled=i===a.length-1

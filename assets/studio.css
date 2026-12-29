@@ -177,3 +177,186 @@ body[data-screen=data] main:not(.home) .chart:has(#dataset){padding-top:1px}
 @media(max-width:700px){
  body main.home #price #canvas{height:clamp(253px,calc(100svh - 366px),478px)}
 }
+
+#currency68,.short68,#zone68{display:none}
+@media(max-width:700px){
+ body[data-screen=index] #hdr .wrap{padding-inline:12px;min-height:44px;height:44px}
+ body[data-screen=index] #hdr .logo{font-size:20px}
+ body[data-screen=index] #hdr .logo svg{width:23px;height:23px}
+ body[data-screen=index] .top .menu-toggle{font-size:13px;height:36px;min-height:36px;background:none;border:0;padding-inline:7px 1px}
+ body[data-screen=index] main.wrap.home{padding-inline:12px;padding-top:0;max-width:none;width:100%}
+ body main.home .edition-head{height:42px;min-height:0;gap:5px;padding:0;align-items:center}
+ body main.home #horizons{height:100%;padding:0;gap:0;background:none;align-items:stretch;overflow:visible}
+ body main.home #horizons button{position:relative;display:flex;align-items:center;justify-content:center;padding-inline:8px;height:100%;font-weight:490;background:none;border-radius:0;color:var(--mut);font-size:13px}
+ body main.home #horizons button:first-child{padding-left:1px}
+ body main.home #horizons button.on{background:none;color:var(--acc);font-weight:650}
+ body main.home #horizons button[data-k="2"].on{background:none;color:var(--RS)}
+ body main.home #horizons button.on:after{content:"";position:absolute;inset:auto 3px -1px 3px;height:2px;background:currentColor}
+ body main.home #horizons button:first-child:after{left:0}
+ body main.home #dates button[data-a]{min-width:32px;width:32px;min-height:36px;height:36px}
+ body main.home #dates input{font-size:13px;padding:0;width:111px;font-weight:510}
+ body main.home #dates{margin-right:-5px;gap:0}
+ body main.home #price{padding-block:0}
+ body main.home #price .place{min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0;padding:2px 0 0}
+ body main.home #price .country{display:flex;gap:3px;align-items:center;width:auto;min-width:0;margin:0}
+ body main.home #price #region{font-size:16px;letter-spacing:-.025em;padding:0;height:36px;width:auto;max-width:110px;font-weight:620}
+ body main.home #price #zone,body main.home #price #cur,body main.home #price .caption{display:none}
+ body main.home #price .forecast-mean{display:flex;flex-wrap:nowrap;gap:4px;align-items:baseline;justify-content:flex-end;min-width:0;white-space:nowrap;width:auto;position:static;transform:none;margin:0;text-align:right}
+ body main.home #price .forecast-mean .short68{display:inline;color:var(--mut);font-size:12px;font-weight:440;margin-right:2px}
+ body main.home #price #average{display:inline;font-size:20px;line-height:1.2;letter-spacing:-.035em;font-weight:620}
+ body main.home #price #ct{display:inline;font-size:12px;color:var(--mut);margin:0}
+ body main.home #price #currency68:not([hidden]){display:inline;color:var(--acc);font-size:13px;background:var(--bg);border:none;padding:0;height:34px;width:auto;min-width:0;max-width:114px;font-weight:510}
+ body main.home #price .forecast-mean:has(#currency68:not([hidden])) #ct{display:none}
+ body main.home #price .tools{display:flex;justify-content:space-between;gap:6px;min-height:33px;height:34px;padding:0;margin:0 0 2px}
+ body main.home #price .legend{font-size:12px;gap:12px;align-items:center;white-space:nowrap}
+ body main.home #price .legend #actual{font-size:12px;min-height:34px}
+ body main.home #price .tools #mobile-mode{min-height:34px;height:34px;font-size:13px;font-weight:520;padding:0}
+ body main.home #price .tools #zone68{display:inline;color:var(--mut);font-size:12px;margin-right:auto;margin-left:8px;padding-left:12px;border-left:1px solid var(--line);line-height:1.15}
+ body main.home #price #canvas{width:calc(100% + 12px);margin-left:-7px;height:clamp(272px,calc(100svh - 326px),508px);font-size:12px}
+ body main.home #price .inspection{padding-block:7px 2px;border-bottom:1px solid var(--line);margin:0}
+ body main.home #price #panel{display:flex;flex-flow:row nowrap;justify-content:space-between;align-items:stretch;gap:4px;width:100%;font-size:11px;color:var(--mut);padding:0 1px}
+ body main.home #price #panel>span{display:flex;flex-direction:column;gap:1px;align-items:flex-end;line-height:1.3;font-size:11px}
+ body main.home #price #panel>span b{font-size:16px;font-weight:580;line-height:1.25}
+ body main.home #price #panel>b{display:flex;align-items:center;letter-spacing:-.015em;font-size:13px}
+ body main.home #price .chart-dock{border-top:0;padding:0}
+ body main.home #price .shuttle{margin-block:0}
+ body main.home #price #issued{font-size:12px;margin-block:5px 9px}
+}
+@media(max-width:369px){
+ body[data-screen=index] main.wrap.home{padding-inline:9px}
+ body main.home #horizons button{font-size:12px;padding-inline:5px}
+ body main.home #dates button[data-a]{width:26px;min-width:26px}
+ body main.home #dates input{width:104px;font-size:12px}
+ body main.home #price #region{font-size:14px;max-width:88px}
+ body main.home #price #average{font-size:17px}
+ body main.home #price .forecast-mean .short68{font-size:11px}
+ body main.home #price #currency68:not([hidden]){font-size:12px}
+ body main.home #price .tools #zone68{font-size:11px;margin-left:0;padding-left:5px}
+ body main.home #price #panel>span b{font-size:14px}
+ body main.home #price #panel>b{font-size:12px}
+}
+@media(max-width:405px){
+ body main.home #price[data-lead=both] .tools #zone68{border:0;margin-left:0;padding-left:0;font-size:11px}
+ body main.home #price[data-lead=both] .legend{gap:5px}
+ body main.home #price[data-lead=both] #panel>b{font-size:12px}
+ body main.home #price[data-lead=both] #panel>span b{font-size:13px}
+}
+
+@media(min-width:370px) and (max-width:700px){
+ body main.home #price:not([data-lead=both]) #forecastLabel i:after{display:none}
+ body main.home #price:not([data-lead=both]) #forecastLabel .prefix68{display:inline}
+}
+.prefix68{display:none}
+@media(max-width:700px){
+ body main.home #price .forecast-mean #average{flex:none}
+ body main.home #price .forecast-mean{flex-shrink:0}
+ body main.home #price .country #region {width:100%}
+ body main.home #price .tools #mobile-mode{width:92px;max-width:26vw}
+ body main.home #price #panel>span{min-width:0}
+ body main.home #price #panel{padding:0}
+ body main.home #price .tools #zone68{white-space:nowrap}
+ body main.home #price[data-lead=both] .short68{font-size:0}
+ body main.home #price[data-lead=both] .short68:before{content:"Зміна";font-size:12px}
+}
+@media(max-width:355px){
+ body main.home #price[data-lead=both] #panel{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:3px 1px}
+ body main.home #price[data-lead=both] #panel>b{grid-column:1/-1}
+ body main.home #price[data-lead=both] #panel>span:first-of-type{align-items:flex-start}
+ body main.home #price .forecast-mean{gap:2px}
+ body main.home #price .forecast-mean #currency68:not([hidden]){font-size:11px}
+ body main.home #price .forecast-mean .short68{font-size:0;margin:0}
+ body main.home #price .forecast-mean .short68:before{font-size:11px;content:"Сер."}
+ body main.home #price .tools #zone68{font-size:10px}
+ body main.home #price .legend{gap:7px}
+ body main.home #price #panel>span b{font-size:13px}
+ body main.home #price .tools #mobile-mode{font-size:12px}
+}
+@media(max-width:700px){
+ body main.home #price .tools{flex-wrap:nowrap}
+ body main.home #price .tools .legend{flex-wrap:nowrap}
+ body main.home #price[data-lead=both] .tools #zone68{display:none}
+ body main.home #price[data-lead=both] #panel>b{flex-direction:column;align-items:flex-start;justify-content:center}
+ body main.home #price[data-lead=both] #panel>b:after{content:attr(data-time);font-size:11px;color:var(--mut);font-weight:430}
+ body main.home #price .tools #mobile-mode{flex:0 0 auto}
+}
+@media(max-width:369px){
+ body main.home #price .tools #zone68{display:none}
+ body main.home #price #panel>b{flex-direction:column;align-items:flex-start;justify-content:center}
+ body main.home #price #panel>b:after{content:attr(data-time);font-size:11px;color:var(--mut);font-weight:430}
+ body main.home #price[data-lead=both] .forecast-mean .short68:before{content:'Зміна';font-size:11px}
+ body main.home #price .tools #mobile-mode{font-size:12px;max-width:83px}
+ body main.home #price[data-lead=both] #panel>b{grid-column:1/-1;flex-direction:row;justify-content:flex-start;align-items:baseline;gap:7px}
+ body main.home #price[data-lead=both] #panel{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+ body main.home #price[data-lead=both] #panel>span:first-of-type{align-items:flex-start}
+}
+
+@media(max-width:700px){
+ body[data-screen=index] #hdr .top>.wrap{height:40px;min-height:40px;gap:8px;justify-content:space-between}
+ body[data-screen=index] #hdr .top>.wrap>.logo{flex:none;margin:0}
+ body[data-screen=index] #hdr .top>.wrap>.menu-toggle{margin:0;min-width:46px}
+ body[data-screen=index] #hdr .country{display:flex;align-items:center;gap:6px;min-width:0}
+ body[data-screen=index] #hdr .country #region{width:98px;height:38px;font:inherit;letter-spacing:-.02em;font-size:15px;font-weight:580;color:var(--ink);background-color:var(--bg);cursor:pointer;padding:0 1px;border:0}
+ body[data-screen=index] #hdr .country #zone{display:none}
+ body[data-screen=index] #hdr .country #zone68{display:block;font-size:11px;letter-spacing:-.01em;color:var(--mut);white-space:nowrap}
+ body[data-screen=index] main.home .edition-head{height:37px}
+ body[data-screen=index] main.home #horizons button{height:36px;min-height:36px}
+ body[data-screen=index] main.home #price .place{height:40px;min-height:40px;padding:0;gap:4px;justify-content:space-between;align-items:center}
+ body[data-screen=index] main.home #price .forecast-mean{justify-content:start;gap:3px}
+ body[data-screen=index] main.home #price .forecast-mean .short68{margin:0 1px 0 0}
+ body[data-screen=index] main.home #price .forecast-mean .short68:before{content:"Середня";font-size:12px}
+ body[data-screen=index] main.home #price .forecast-mean .short68{font-size:0}
+ body[data-screen=index] main.home #price #average{font-size:19px}
+ body[data-screen=index] main.home #price .forecast-mean:before{content:"";display:inline-block;height:8px;width:8px;border-top:2px solid var(--acc);background:var(--acc-soft);margin-right:3px}
+ body[data-screen=index] main.home #price[data-lead="2"] .forecast-mean:before{border-color:var(--RS);background:color-mix(in srgb,var(--RS) 35%,transparent)}
+ body[data-screen=index] main.home #price[data-lead="both"] .forecast-mean:before{display:none}
+ body[data-screen=index] main.home #price[data-lead="both"] .forecast-mean .short68:before{content:"Δ D+1−D+2"}
+ body[data-screen=index] main.home #price .tools,body[data-screen=index] main.home #price .tools .legend{display:contents}
+ body[data-screen=index] main.home #price #second,body[data-screen=index] main.home #price #forecastLabel{display:none}
+ body[data-screen=index] main.home #price .tools #actual:not([hidden]){display:flex;min-height:38px;align-items:center;gap:5px;flex:none;white-space:nowrap;font-size:13px}
+ body[data-screen=index] main.home #price .tools #mobile-mode{height:37px;min-height:37px;width:85px;max-width:none;flex:none;font-size:13px}
+ body[data-screen=index] main.home #price .tools:has(#actual[hidden]) #mobile-mode{margin-left:auto}
+ body[data-screen=index] main.home #price .upd{display:block;color:var(--mut);font-size:12px;line-height:1.45;margin:0 0 8px}
+ body[data-screen=index] main.home #price #issued{margin-bottom:1px}
+ body[data-screen=index] main.home #price .upd .dot{display:none}
+ body[data-screen=index] main.home #price #panel>span:first-of-type b{color:var(--acc)}
+ body[data-screen=index] main.home #price[data-lead="2"] #panel>span:first-of-type b{color:var(--RS)}
+ body[data-screen=index] main.home #price #panel>b:after{display:none}
+ body[data-screen=index] main.home #price #canvas{height:clamp(260px,calc(100svh - 300px),508px)}
+}
+@media(max-width:389px){
+ body[data-screen=index] main.home #price .forecast-mean .short68:before{content:"Сер.";font-size:12px}
+ body[data-screen=index] main.home #price[data-lead="both"] .forecast-mean .short68:before{content:"Зміна"}
+ body[data-screen=index] main.home #price #average{font-size:17px}
+ body[data-screen=index] main.home #price .forecast-mean #currency68:not([hidden]){font-size:12px}
+ body[data-screen=index] main.home #price .tools #mobile-mode{width:80px;font-size:12px}
+ body[data-screen=index] main.home #price .tools #actual:not([hidden]){font-size:12px}
+ body[data-screen=index] main.home #price .forecast-mean{gap:2px}
+}
+@media(max-width:365px){
+ body[data-screen=index] #hdr .country #zone68{display:none}
+ body[data-screen=index] main.home #price #panel>b:after{display:block}
+ body[data-screen=index] main.home #price .forecast-mean:before{display:none}
+ body[data-screen=index] main.home #price #average{font-size:16px}
+ body[data-screen=index] main.home #price .forecast-mean #currency68:not([hidden]){font-size:11px}
+ body[data-screen=index] main.home #price .tools #mobile-mode{width:75px}
+ body[data-screen=index] main.home #price .tools #actual:not([hidden]){gap:4px}
+ body[data-screen=index] main.home #price #ct{font-size:11px}
+}
+
+@media(max-width:700px){
+ body[data-screen=index] main.home #price .tools #mobile-mode.icon69{appearance:none;cursor:pointer;min-width:39px;width:39px;background:var(--glyph) center right / 34px 20px no-repeat;text-indent:-999px;overflow:hidden}
+ body[data-screen=index] main.home #price .tools #mobile-mode.icon69 option{text-indent:0;color:var(--ink);background:var(--bg)}
+ body[data-screen=index] main.home #price .upd #upd .long{display:inline}
+ body[data-screen=index] main.home #price .place.tiny69{gap:2px}
+ body[data-screen=index] main.home #price .place.tiny69 .forecast-mean .short68:before{content:"Сер.";font-size:11px}
+ body[data-screen=index] main.home #price[data-lead=both] .place.tiny69 .forecast-mean .short68:before{content:"Зміна"}
+ body[data-screen=index] main.home #price .place.tiny69 .forecast-mean:before{display:none}
+ body[data-screen=index] main.home #price .place.tiny69 #currency68:not([hidden]){font-size:11px}
+ body[data-screen=index] main.home #price .place.tiny69 .tools #actual:not([hidden]){font-size:11px;gap:3px}
+ body[data-screen=index] main.home #price .place.tiny69 #average{font-size:16px}
+}
+@media(min-width:531px) and (max-width:700px){
+ body[data-screen=index] main.home #price .tools #modes,body[data-screen=index] main.home #price .country,body[data-screen=index] main.home .edition-head h1{display:none}
+ body[data-screen=index] main.home #price .tools #mobile-mode{display:block;font:inherit;font-size:14px;border:0;background-color:var(--bg);color:var(--acc)}
+ body[data-screen=index] main.home #price .place{float:none}
+}
