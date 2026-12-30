@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gridcast — батареї на ринку на добу наперед</title>
-<meta name="description" content="Коли заряджати й розряджати батарею 1 МВт на РДН України за прогнозом цін і скільки лишилось би після витрат, у гривнях. Також Угорщина, Румунія, Сербія.">
+<title>Арбітраж на РДН України — заряд і розряд батареї | Gridcast</title>
+<meta name="description" content="Коли заряджати та розряджати батарею потужністю 1 МВт? Перевірте погодинний розклад за прогнозом РДН і результат за фактичними цінами після витрат.">
 <link rel="canonical" href="https://gridcast.com.ua/battery">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r67"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
-<link rel="icon" href="assets/signal.svg?v=r63">
+<link rel="stylesheet" href="assets/theme.css?v=r70"><link rel="stylesheet" href="assets/font.css?v=r70"><link rel="stylesheet" href="assets/app.css?v=r70"><link rel="stylesheet" href="assets/atlas.css?v=r70">
+<link rel="icon" href="assets/signal.svg?v=r70">
 <style>
 #sch .two{height:130px}#sch .c{position:relative}#sch .u,#sch .d{position:relative}
 #sch i.id{position:absolute;left:0;right:0;margin:0 1px;background:none!important;border:1.5px solid var(--ink);pointer-events:none}
@@ -16,13 +16,13 @@
 .t tr[data-z]{cursor:pointer}.t tr.on{background:var(--line)}.t td{white-space:nowrap}.mut{color:var(--mut)}.inp{display:flex;flex-wrap:wrap;gap:12px}.inp label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}.inp input,.inp select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:44px;width:220px}.inp select{width:300px;max-width:100%}
 .pos{color:var(--ok)}.neg{color:var(--risk)}.ch{color:var(--cool)}.ds{color:var(--acc)}
 </style>
-<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"><link rel="stylesheet" href="assets/studio.css?v=r67"></head>
+<link rel="stylesheet" href="assets/edition.css?v=r70"><link rel="stylesheet" href="assets/charts.css?v=r70"><link rel="stylesheet" href="assets/studio.css?v=r70"></head>
 <body data-screen="battery">
 <div id="hdr"></div>
 <main class="wrap">
 <section style="display:flex;flex-direction:column;gap:14px">
 <h1>Батареї</h1>
-<details class="explain"><summary>Як читати графік</summary><p class="lead">Розклад заряду й розряду батареї потужністю 1 МВт побудовано за прогнозом РДН. Результат розраховано за фактичними цінами. Для України показано гривні після витрат і київський час, для інших ринків — євро та CET.</p></details>
+<details class="explain"><summary>Як читати графік</summary><p class="lead">Для цінового арбітражу батарея потужністю 1 МВт заряджається в дешевші години й віддає енергію в дорожчі. Розклад визначає <a href="./">прогноз цін РДН</a>, а результат рахуємо за фактичними цінами. Для України показано гривні після витрат і київський час, для інших ринків — євро та CET.</p></details>
 <div class="row primary-controls"><div class="seg" id="zs" role="group" aria-label="Ринок"></div><div class="seg" id="cfg" role="group" aria-label="Батарея"></div><div class="ctl" id="dates"></div></div>
 
 
@@ -59,7 +59,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r67"></script>
+<script src="assets/app.js?v=r70"></script>
 <script>
 {
   G.shell('battery.html');
@@ -178,5 +178,5 @@
   }).catch(e => G.err($('pr'), e));
 }
 </script>
-<script src="assets/explore.js?v=r67"></script><script src="assets/studio.js?v=r67"></script></body>
+<script src="assets/explore.js?v=r70"></script><script src="assets/studio.js?v=r70"></script></body>
 </html>
