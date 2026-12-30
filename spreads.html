@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gridcast — різниця цін між ринками</title>
-<meta name="description" content="Різниця цін РДН між Україною, Угорщиною, Румунією та Сербією по годинах: за прогнозом на завтра і за фактом.">
+<title>Різниця цін РДН між країнами та ціни перетинів | Gridcast</title>
+<meta name="description" content="Порівняйте ціни електроенергії на РДН України, Угорщини та інших ринків за годинами. Перевірте, як ціна перетину впливає на спред.">
 <link rel="canonical" href="https://gridcast.com.ua/spreads">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r67"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
-<link rel="icon" href="assets/signal.svg?v=r63">
-<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"><link rel="stylesheet" href="assets/studio.css?v=r67"></head>
+<link rel="stylesheet" href="assets/theme.css?v=r70"><link rel="stylesheet" href="assets/font.css?v=r70"><link rel="stylesheet" href="assets/app.css?v=r70"><link rel="stylesheet" href="assets/atlas.css?v=r70">
+<link rel="icon" href="assets/signal.svg?v=r70">
+<link rel="stylesheet" href="assets/edition.css?v=r70"><link rel="stylesheet" href="assets/charts.css?v=r70"><link rel="stylesheet" href="assets/studio.css?v=r70"></head>
 <body data-screen="spreads">
 <div id="hdr"></div>
 <main class="wrap">
 <section style="display:flex;flex-direction:column;gap:14px">
 <h1>Спреди РДН</h1>
-<details class="explain"><summary>Про розділ</summary><p class="lead">Спред — ціна першого ринку мінус ціна другого, у €/МВт·год за кожну годину CET. Якщо дорожчий другий ринок, спред від’ємний. Можна врахувати ціну перетину за результатами добового аукціону: вона наближає спред до нуля. Збори, тарифи й CBAM у розрахунок не входять.</p></details>
+<details class="explain"><summary>Про розділ</summary><p class="lead">Спред РДН — різниця між цінами електроенергії на двох ринках за одну годину CET, у €/МВт·год. Для пари Україна й Угорщина від ціни в Україні віднімаємо ціну в Угорщині. Порівняйте <a href="./">прогноз цін РДН</a> із фактом. Можна врахувати ціну перетину з добового аукціону. Збори, тарифи й CBAM у розрахунок не входять.</p></details>
 <div class="row primary-controls"><div class="seg" id="mode" role="group" aria-label="Дані"></div><div class="ctl" id="dates"></div></div>
 
 <div class="pair-row"><label class="pair-select"><select id="pair-choice" aria-label="Пара ринків"></select></label><button type="button" class="switch" id="net" role="switch" aria-checked="false" hidden>Врахувати перетин<i></i></button></div><div class="chart">
@@ -30,7 +30,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r67"></script>
+<script src="assets/app.js?v=r70"></script>
 <script>
 {
   G.shell('spreads.html');
@@ -90,5 +90,5 @@
   Promise.all([G.load('forecast'), G.load('cross').catch(() => ({ days: {} }))]).then(([j, c]) => { D = j; C = c.days || {}; days = Object.keys(D.days).filter(d => (D.days[d].HU || {}).fc); S.d = days[days.length - 1]; draw(); }).catch(e => G.err($('pairs'), e));
 }
 </script>
-<script src="assets/explore.js?v=r67"></script><script src="assets/studio.js?v=r67"></script></body>
+<script src="assets/explore.js?v=r70"></script><script src="assets/studio.js?v=r70"></script></body>
 </html>
