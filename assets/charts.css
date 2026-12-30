@@ -13,7 +13,7 @@ svg.atlas-graph>*{pointer-events:none}
 .chart .panel .it .num{color:var(--ink)}
 .chart-dock{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;color:var(--mut);font-size:12px;padding:2px 0 4px}
 .chart-dock .numbers{margin-left:auto}
-.chart-dock:has(.numbers[open]) .numbers{width:100%}
+.chart-dock:not(:has(.numbers[open]))+.table-scroll{display:none}
 summary{cursor:pointer}
 .chart-dock summary{color:var(--mut);list-style:none;text-align:right;padding:5px 0}
 .chart-dock summary:hover,.topic summary:hover{color:var(--ink)}
@@ -219,7 +219,7 @@ main svg.atlas-graph{margin-top:5px}
 @media(min-width:2200px){
  .home .layout{grid-template-columns:minmax(0,1fr) clamp(365px,16vw,550px) auto;gap:2vw}
  .home .side-table{align-content:start;display:block;border-left:1px solid var(--line);padding:5px 0 0 1.5vw}
- .home .side-table .numbers[open]{width:clamp(395px,17vw,610px)}
+ .home .side-table .numbers{width:clamp(395px,17vw,610px)}
  .home .side-table summary{font-size:16px;text-align:left;padding:10px 0}
  .home .side-table .table-scroll{max-height:calc(100svh - 220px)}
  .home .side-table .t{width:100%}
@@ -232,7 +232,7 @@ main svg.atlas-graph{margin-top:5px}
 .axis-limit select{color:var(--ink);background:var(--bg);border:none;font:inherit;padding:0 2px;height:34px;cursor:pointer}
 .axis-limit option:disabled{color:var(--mut)}
 .axis-info{color:var(--fact);font-size:12px;flex-basis:100%;order:3}
-.chart-dock:not(.side-table) .numbers[open]{order:4}
+.chart-dock:not(.side-table) .numbers[open] summary{color:var(--acc)}
 .home .side-table .axis-limit{display:block}
 .home .side-table .axis-info:not([hidden]){display:block;max-width:350px}
 
@@ -337,7 +337,7 @@ main .prose p{line-height:1.6}
 @media(prefers-reduced-motion:no-preference){
  .menu a,main .seg button,main .btn,main .card,.home #markets button,main summary,.value-link,main .t tbody tr{transition:color .13s,background-color .13s,border-color .13s}
  main button:not(:disabled):active{transform:translateY(1px)}
- .chart-dock details[open] .table-scroll,details.topic[open]>:not(summary){animation:reveal .15s ease-out}
+ .chart-dock:has(.numbers[open])+.table-scroll,details.topic[open]>:not(summary){animation:reveal .15s ease-out}
  @keyframes reveal{from{opacity:.45;transform:translateY(-2px)}to{opacity:1;transform:translateY(0)}}
 }
 

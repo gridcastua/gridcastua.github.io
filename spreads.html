@@ -7,9 +7,9 @@
 <meta name="description" content="Порівняйте ціни електроенергії на РДН України, Угорщини та інших ринків за годинами. Перевірте, як ціна перетину впливає на спред.">
 <link rel="canonical" href="https://gridcast.com.ua/spreads">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r70"><link rel="stylesheet" href="assets/font.css?v=r70"><link rel="stylesheet" href="assets/app.css?v=r70"><link rel="stylesheet" href="assets/atlas.css?v=r70">
-<link rel="icon" href="assets/signal.svg?v=r70">
-<link rel="stylesheet" href="assets/edition.css?v=r70"><link rel="stylesheet" href="assets/charts.css?v=r70"><link rel="stylesheet" href="assets/studio.css?v=r70"></head>
+<link rel="stylesheet" href="assets/theme.css?v=r75"><link rel="stylesheet" href="assets/font.css?v=r75"><link rel="stylesheet" href="assets/app.css?v=r75"><link rel="stylesheet" href="assets/atlas.css?v=r75">
+<link rel="icon" href="assets/signal.svg?v=r75">
+<link rel="stylesheet" href="assets/edition.css?v=r75"><link rel="stylesheet" href="assets/charts.css?v=r75"><link rel="stylesheet" href="assets/studio.css?v=r75"></head>
 <body data-screen="spreads">
 <div id="hdr"></div>
 <main class="wrap">
@@ -18,6 +18,7 @@
 <details class="explain"><summary>Про розділ</summary><p class="lead">Спред РДН — різниця між цінами електроенергії на двох ринках за одну годину CET, у €/МВт·год. Для пари Україна й Угорщина від ціни в Україні віднімаємо ціну в Угорщині. Порівняйте <a href="./">прогноз цін РДН</a> із фактом. Можна врахувати ціну перетину з добового аукціону. Збори, тарифи й CBAM у розрахунок не входять.</p></details>
 <div class="row primary-controls"><div class="seg" id="mode" role="group" aria-label="Дані"></div><div class="ctl" id="dates"></div></div>
 
+<p id="no-spreads" class="stub" hidden>Немає даних на цю дату</p>
 <div class="pair-row"><label class="pair-select"><select id="pair-choice" aria-label="Пара ринків"></select></label><button type="button" class="switch" id="net" role="switch" aria-checked="false" hidden>Врахувати перетин<i></i></button></div><div class="chart">
 <div class="row spread-head"><h2 id="ct"></h2><div class="legend" id="leg"></div></div>
 <div id="two"></div><div class="panel" id="panel"></div><p class="note" id="netnote" hidden>Спред після перетину — ще не прибуток: збори, тарифи, CBAM та інші витрати не враховано.</p><p class="note" id="srcl" style="margin:8px 0 0"></p>
@@ -30,7 +31,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r70"></script>
+<script src="assets/app.js?v=r75"></script>
 <script>
 {
   G.shell('spreads.html');
@@ -53,12 +54,19 @@
       return `<button class="card${k === S.p ? ' on' : ''}" data-k="${k}"><span style="font-weight:700">${G.NAME[a]} − ${G.NAME[b]}</span><span class="num" style="font-size:22px;font-weight:800">${G.sgn(s[i])} €</span><span class="sub">найбільша за модулем · ${G.tick(i,s.length)}, ${G.NAME[a]} дорожча ${pos} з ${s.filter(v => v != null).length} год</span></button>`; }).join('');
     $('pairs').querySelectorAll('button').forEach(b => b.onclick = () => { S.p = +b.dataset.k; G.memo.set('pair', PK[S.p]); S.h = null; draw(); });
     if (!sp[S.p]) S.p = sp.findIndex(x => x);
-    if (S.p < 0) { S.p = 0; $('ct').textContent = 'Немає даних на цю дату'; $('two').innerHTML = ''; cross(); return; }
+    const stage=$('two').closest('.chart-stage')||$('two').closest('.chart')
+    stage.hidden=S.p<0
+    $('no-spreads').hidden=S.p>=0
+    if (S.p < 0) { S.p = 0; $('net').hidden=true; $('pair-choice').replaceChildren(); cross(); return; }
     $('pair-choice').innerHTML=P.map(([x,y],j)=>sp[j]?'<option value="'+j+'">'+G.NAME[x]+' − '+G.NAME[y]+'</option>':'').join('')
     $('pair-choice').value=S.p
     $('pair-choice').onchange=e=>{S.p=+e.target.value;G.memo.set('pair',PK[S.p]);S.h=null;draw()}
     const [a, b] = P[S.p], raw = sp[S.p], nt0 = after(a, b, raw), none = nt0 && nt0.every(v => v == null), nt = none ? null : nt0, s = S.net && nt ? nt : raw;
     const on = S.net && !!nt, hv = S.h == null ? Math.max(0, G.imax(s.map(v => v == null ? null : Math.abs(v)))) : S.h;
+    G.marketList('two','pairs','Пари ринків','Найбільший за модулем спред без перетину, €/МВт·год',key=>{
+      const [left,right]=P[key],vals=sp[key],peak=G.imax(vals.map(x=>x==null?null:Math.abs(x)))
+      return {label:G.NAME[left]+' − '+G.NAME[right],value:G.sgn(vals[peak],2),note:peak<0?'Немає даних':G.tick(peak,vals.length)+' CET'}
+    },S.p)
     $('net').hidden = !nt; $('net').setAttribute('aria-checked', on); $('net').onclick = () => { S.net = !S.net; S.h = hv; draw(); };
     $('netnote').hidden = !on;
     $('srcl').textContent = (S.mode === 'fa' ? G.src([a, b]) : 'Наш прогноз.' + (a === 'UA' && raw[raw.length - 1] == null ? ' ' + G.tick(raw.length - 1, raw.length) + ' CET належить наступній добі за Києвом. Прогнозу України на цю годину ще немає.' : '')) + (S.net && nt && nt.some(v => v == null) ? ' Порожні години — у потрібному напрямку перетин не пропонували.' : none ? ' Перетин у напрямку дорожчого ринку на цю добу не пропонували.' : '');
@@ -90,5 +98,5 @@
   Promise.all([G.load('forecast'), G.load('cross').catch(() => ({ days: {} }))]).then(([j, c]) => { D = j; C = c.days || {}; days = Object.keys(D.days).filter(d => (D.days[d].HU || {}).fc); S.d = days[days.length - 1]; draw(); }).catch(e => G.err($('pairs'), e));
 }
 </script>
-<script src="assets/explore.js?v=r70"></script><script src="assets/studio.js?v=r70"></script></body>
+<script src="assets/explore.js?v=r75"></script><script src="assets/studio.js?v=r75"></script></body>
 </html>

@@ -62,6 +62,7 @@ const G = (() => {
       };
       document.addEventListener('pointerdown',e=>{if(nav.classList.contains('expanded')&&!h.contains(e.target))setOpen(false)})
       toggle.onclick = () => setOpen(!nav.classList.contains('expanded'));
+      matchMedia('(max-width:970px)').addEventListener('change',()=>setOpen(false))
       document.addEventListener('keydown', e => { if(e.key === 'Escape' && nav.classList.contains('expanded')){setOpen(false); toggle.focus()} });
     }
     if (f) f.innerHTML = `<footer><div class="wrap"><span>Прогноз має інформаційний характер і не є торговою чи інвестиційною порадою.</span><span>Дані: ENTSO-E, HUPX, OPCOM, SEEPEX, TGE, OKTE, ОР України, Open-Meteo, AGSI, JAO, НЕК «Укренерго», hydroinfo.hu</span><span id="upd-all"></span></div></footer>`;
@@ -194,16 +195,12 @@ const G = (() => {
     const values=series.flatMap(s=>s.vals).concat(band?.lo||[],band?.hi||[]).filter(Number.isFinite)
     if(!n||!values.length){svg.priceAxis=null;svg.innerHTML=svgText(w/2,H/2,'Немає значень за цей період');return}
     if(kind==='stack')values.push(...labels.map((_,i)=>sum(series.map(s=>s.vals[i]))))
-    const compact=svg.id==='canvas'&&matchMedia('(max-width:700px)').matches
+    const compact=o.hours&&n>=23&&n<=25&&labels.every(t=>/^Година \d{1,2}[AB]?$/.test(t))
     const [low,high,step]=priceAxis(svg,o,Math.min(...values),Math.max(...values))||scaleTicks(Math.min(...values),Math.max(...values),bar)
-    let left=54
-    if(compact){
-      const ctx=svg.metrics68??=document.createElement('canvas').getContext('2d')
-      ctx.font='500 '+em+'px '+getComputedStyle(svg).fontFamily
-      left=0
-      for(let k=low;k<=high+step*.001;k+=step)left=Math.max(left,Math.ceil(ctx.measureText(num(Math.abs(k)<.0001?0:k)).width)+6)
-    }
-    const i=Math.max(0,Math.min(n-1,o.sel??0)),L=left,R=w-(compact?3:16),B=H-(withDiff?85:27),T=compact?10:29,dx=(R-L)/n
+    const small=matchMedia('(max-width:700px)').matches
+    const ctx=svg.metrics68??=document.createElement('canvas').getContext('2d')
+    ctx.font='500 '+em+'px '+getComputedStyle(svg).fontFamily
+    const i=Math.max(0,Math.min(n-1,o.sel??0)),L=small?46:54,R=w-(small?3:10),B=H-(withDiff?85:27),T=compact?10:29,dx=(R-L)/n
     svg.plotBox={L,R,dx}
     const X=j=>L+dx*(j+.5),Y=v=>B-(v-low)/(high-low)*(B-T)
     const point=x=>Math.round(x*10)/10
@@ -219,22 +216,25 @@ const G = (() => {
     for(let j=low;j<=high+step*.001;j+=step){
       let y=Y(j)
       g+=line(L,y,R,y,Math.abs(j)<.0001?'var(--axis)':'var(--grid)',1,'')
-      g+=svgText(L-(compact?5:8),y+4,num(Math.abs(j)<.0001?0:j),'end')
+      const label=num(Math.abs(j)<.0001?0:j),x=L-(small?5:8)
+      const tickText=svgText(x,y+4,label,'end')
+      g+=ctx.measureText(label).width>x-1?tickText.replace('<text ','<text textLength="'+(x-1)+'" lengthAdjust="spacingAndGlyphs" '):tickText
     }
     let end=-100
     const times=o.hours&&n>=23&&n<=25
+    const selected=String(labels[i]).replace(/^Година /,'')
+    const sw=Math.max(22,9+selected.length*8),sx=Math.min(w-sw/2-1,Math.max(sw/2+1,X(i)))
     for(let j=0;j<n;j++){
       const t=String(labels[j]||'').replace(/^Година /,'')
-      if(!t||times&&j&&j!==n-1&&((j+1)%(w<460?6:w<680?4:w<1150?3:w<1530?2:1)!==0||(n-1-j)*dx<39))continue
+      if(!t||times&&j&&j!==n-1&&((j+1)%(w<460?6:w<680?4:w<830?2:1)!==0||(n-1-j)*dx<31))continue
       const half=Math.max(12,String(t).length*em*.315)
-      const x=Math.max(L,Math.min(w-half-2,X(j)))
-      if(compact&&Math.abs(X(i)-x)<27)continue
+      const x=Math.max(L,half+2,Math.min(w-half-2,X(j)))
+      if(compact&&Math.abs(sx-x)<sw/2+half+3)continue
       if(x-half<end+(times?7:13))continue
       g+=svgText(x,H-7,t);end=x+half
     }
     if(compact){
-      const text=String(labels[i]).replace(/^Година /,''),sw=Math.max(22,9+text.length*8),sx=Math.min(w-sw/2-1,Math.max(sw/2+1,X(i)))
-      g+='<rect x="'+(sx-sw/2)+'" y="'+(H-22)+'" width="'+sw+'" height="21" rx="4" fill="'+mint+'"/>'+svgText(sx,H-7,text,'middle','var(--on-acc)')
+      g+='<rect x="'+(sx-sw/2)+'" y="'+(H-22)+'" width="'+sw+'" height="21" rx="4" fill="'+mint+'"/>'+svgText(sx,H-7,selected,'middle','var(--on-acc)')
     }
     const path=(arr,stairs=false)=>{
       let p=''
@@ -439,6 +439,64 @@ const G = (() => {
   function panel(el, t, items, hint) {
     el.innerHTML = `<span class="t num">${esc(t)}</span>` + items.map(([l, v, c]) => `<span class="it">${esc(l)} <b class="num" style="${c ? 'color:' + c : ''}">${esc(v)}</b></span>`).join('') + (hint ? `<span class="hint">${esc(hint)}</span>` : '');
   }
+  function marketList(plot, source, title, caption, describe, selected) {
+    const el=document.getElementById(plot), controls=document.getElementById(source)
+    if(!el||!controls)return
+    if(!el.rail){
+      const chart=el.closest('.chart'),stage=document.createElement('div'),aside=document.createElement('aside')
+      stage.className='chart-stage'
+      stage.dataset.source=source
+      aside.className='market-list'
+      aside.setAttribute('aria-label',title)
+      chart.before(stage)
+      stage.append(chart,aside)
+      const media=matchMedia('(min-width:981px)')
+      const update=()=>{
+        if(!media.matches)return
+        const {caption,describe,selected}=el.rail
+        const buttons=[...controls.querySelectorAll('button[data-k]')]
+        const multi=source==='ser', dense=buttons.length>7
+        const html='<h3>'+esc(title)+'</h3><p>'+esc(caption)+'</p>'+buttons.map(b=>{
+          const k=b.dataset.k
+          const active=selected==null?b.classList.contains('on'):String(selected)===k
+          const {label,value,note,series,color}=describe(k)
+          const name=label||b.textContent
+          const icon=multi?'<i style="--key:'+esc(color)+'"></i>':''
+          return '<button type="button" aria-pressed="'+active+'" data-choice="'+esc(k)+'">'+icon+
+            '<span>'+esc(name)+(note?'<small>'+esc(note)+'</small>':'')+'</span>'+
+            (series&&!dense?profile(series):'')+'<b>'+esc(value??'—')+'</b></button>'
+        }).join('')
+        if(aside.content===html)return
+        const key=aside.contains(document.activeElement)?document.activeElement.dataset.choice:null
+        aside.content=html
+        aside.classList.toggle('dense',dense)
+        aside.innerHTML=html
+        if(key!=null)[...aside.querySelectorAll('button')].find(b=>b.dataset.choice===key)?.focus({preventScroll:true})
+      }
+      aside.onclick=e=>{
+        const button=e.target.closest('button[data-choice]')
+        if(!button)return
+        const key=button.dataset.choice
+        const original=[...controls.querySelectorAll('button[data-k]')].find(b=>b.dataset.k===key)
+        original?.click()
+      }
+      el.rail={update}
+      media.addEventListener('change',update)
+    }
+    Object.assign(el.rail,{caption,describe,selected})
+    el.rail.update()
+  }
+  function profile(values){
+    const valid=values.filter(Number.isFinite)
+    if(valid.length<2||values.length>480)return ''
+    const min=Math.min(...valid),span=Math.max(...valid)-min
+    const line=values.map((v,i)=>{
+      if(!Number.isFinite(v))return ''
+      const cmd=Number.isFinite(values[i-1])?'L':'M'
+      return cmd+(i*80/(values.length-1)).toFixed(1)+' '+(span?25-22*(v-min)/span:14).toFixed(1)
+    }).join('')
+    return '<svg viewBox="0 0 80 28" width="70" height="28" aria-hidden="true" preserveAspectRatio="none"><path d="'+line+'" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>'
+  }
   function seg(el, opts, cur, on) {
     el.innerHTML = opts.map(([k, n]) => `<button data-k="${esc(k)}" class="${k === cur ? 'on' : ''}" role="tab" aria-selected="${k === cur}">${esc(n)}</button>`).join('');
         if(['zs','tabs','mode','rz'].includes(el.id)){
@@ -456,6 +514,12 @@ const G = (() => {
   function dateCtl(el, dates, cur, on, tmLabel) {
     const last = dates[dates.length - 1];
     el.innerHTML = `<button class="btn" data-a="p" aria-label="Попередня доба">‹</button><input type="date" aria-label="Дата" min="${dates[0]}" max="${last}" value="${cur}"><button class="btn" data-a="n" aria-label="Наступна доба">›</button><button class="btn ghost" data-a="t">${esc(tmLabel || 'Остання дата')}</button>`;
+    if(el.closest('.view-strip')){
+      const day=document.createElement('span')
+      day.className='day-name'
+      day.textContent=dWd(cur)
+      el.prepend(day)
+    }
     const i = dates.indexOf(cur), go = d => {
       if(!dates.includes(d))return
       const focus=el.contains(document.activeElement)?document.activeElement:null
@@ -485,7 +549,7 @@ const G = (() => {
   function err(el, e) { el.innerHTML = `<div class="stub">Дані тимчасово недоступні. Спробуйте оновити сторінку пізніше.</div>`; console.error(e); }
   const SRC = { UA: 'АТ «Оператор ринку»', HU: 'HUPX', RO: 'OPCOM', RS: 'SEEPEX', PL: 'TGE', SK: 'OKTE', DE: 'EPEX SPOT' };
   const src = zs => 'Фактичні ціни — ' + zs.filter(z => SRC[z]).map(z => SRC[z] + ' (' + NAME[z] + ')').join(', ') + '.';
-  return { memo,status,failed,graph,tick,hourNumber,hourLabel,priceChart,priceModes,src, stack, updown, band, lastI, WX, weekAxis, wkName, NAME, COL, esc, fmt, pct, sgn, dLong, dWd, dShort, addDays, sameHour, todayKyiv, kyivH, sum, imax, imin, shell, load, bars, panel, seg, dateCtl, err, niceMax };
+  return { marketList,memo,status,failed,graph,tick,hourNumber,hourLabel,priceChart,priceModes,src, stack, updown, band, lastI, WX, weekAxis, wkName, NAME, COL, esc, fmt, pct, sgn, dLong, dWd, dShort, addDays, sameHour, todayKyiv, kyivH, sum, imax, imin, shell, load, bars, panel, seg, dateCtl, err, niceMax };
 })();
 (() => {
   const CODE = 'gridcast';

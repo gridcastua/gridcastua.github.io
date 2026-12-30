@@ -91,7 +91,11 @@ G.load('forecast').then(D=>{
     try{localStorage.setItem('gc-stars',JSON.stringify(fav))}catch{}
     render()
   })
-  $('markets').querySelectorAll('[data-z]').forEach(btn=>btn.onclick=()=>{select(btn.dataset.z);$('price').scrollIntoView({block:'start'})})
+  $('markets').querySelectorAll('[data-z]').forEach(btn=>btn.onclick=()=>{
+   const keyboard=btn.matches(':focus-visible')
+   select(btn.dataset.z)
+   if(keyboard)$('markets').querySelector('[data-z="'+z+'"]').focus({preventScroll:true})
+  })
   const poland=z==='PL'
   $('cur').hidden=poland?!plRate(day):z!=='UA'||!rate()
   G.seg($('cur'),[['loc',poland?'zł':'грн'],['eur','€']],poland?plCur:cur,k=>{
@@ -133,6 +137,19 @@ G.load('forecast').then(D=>{
   $('peaks').parentElement.hidden=!!other
   $('dateName').textContent=G.dWd(day)
   $('axisZone').textContent=tz
+  const extremes=$('extremes')
+  extremes.replaceChildren()
+  if(!other){
+   for(const [title,index] of [['Мінімум',im],['Максимум',ip]]){
+    if(!Number.isFinite(a[index]))continue
+    const btn=document.createElement('button')
+    btn.type='button'
+    btn.innerHTML='<span>'+title+'</span><b>'+fmt(a[index])+'</b><small>'+hr(index)+'</small>'
+    btn.setAttribute('aria-label',title+' '+fmt(a[index])+' '+unit+' за МВт·год, перейти до '+hr(index).toLowerCase().replace('година','години'))
+    btn.onclick=()=>pick(index)
+    extremes.append(btn)
+   }
+  }
   $('timeTicks').innerHTML=a.map((x,i)=>'<i class="'+(i%3===0?'full':'')+'"></i>').join('')
   window.fitCompact?.()
   saveView({lead,market:z,day,mode,unit:z==='PL'?plCur:cur})

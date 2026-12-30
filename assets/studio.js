@@ -36,17 +36,28 @@
  const q=x=>document.querySelector(x), media=matchMedia('(max-width:700px)')
  if(!q('main.home')||!q('#zone68'))return
  const country=q('.country'),updated=q('#hdr .upd'),zone=q('#zone68'),place=q('#price .place'),tools=q('#price .tools'),header=q('#hdr .top>.wrap')
+ const wide=matchMedia('(min-width:971px)')
  function arrange(){
+   q('#price').prepend(place)
+   const info=q('main.home .source')
+   if(wide.matches)q('#price').append(info)
+   else q('main.home .layout').after(info)
    if(media.matches){
      header.querySelector('.menu-toggle').before(country);country.append(zone);place.append(tools);q('#issued').after(updated)
    }else{
      place.prepend(country);place.after(tools);q('#mobile-mode').before(zone);header.querySelector('nav').after(updated)
+     if(wide.matches){
+       q('#horizons').before(country)
+       q('main.home aside').prepend(place)
+     }
    }
+   window.fitCompact?.()
  }
+ wide.addEventListener('change',arrange)
  media.addEventListener('change',arrange);arrange()
 })()
 ;(()=>{
- const q=s=>document.querySelector(s),mode=q('#mobile-mode'),place=q('#price .place')
+ const q=s=>document.querySelector(s),mode=q('#mobile-mode'),place=q('main.home .place')
  if(!place||!mode||!q('#zone68'))return
  const icons=['M2 16l5-9 6 5 6-10','M2 8l5-5 6 9 6-4 M2 16l5-3 6 4 6-2','M2 16h5V6h6v5h6V3','M3 17v-6 M8 17V4 M13 17V9 M18 17V2']
  const fit=()=>{
@@ -64,4 +75,32 @@
  document.fonts.ready.then(fit);window.addEventListener('resize',fit)
  new MutationObserver(fit).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
  fit()
+})()
+
+;(()=>{
+ const q=s=>document.querySelector(s),page=document.body.dataset.screen
+ const phone=matchMedia('(max-width:970px)'),desk=matchMedia('(min-width:971px)')
+ const header=q('#hdr .top>.wrap'),updated=q('#hdr .upd')
+ if(!header)return
+ if(page==='index')return
+ const heading=q('.section-nav')||q('main h1')
+ if(!heading||!updated)return
+ const origin=heading.parentElement
+ const row=q('.primary-controls,.weather-controls')||q('#oh')?.closest('.row')
+ if(row)row.classList.add('view-strip')
+ const pair=q('.pair-row'),net=q('#net'),legend=q('.spread-head')
+ const stamp=q('main .chart:not(.filterbox .chart) .panel')||q('.model-intro .lead')
+ const position=()=>{
+   if(pair&&net&&legend)(desk.matches?legend:pair).append(net)
+   if(phone.matches&&stamp){
+     header.querySelector('.menu-toggle').before(heading)
+     stamp.after(updated)
+   }else{
+     header.querySelector('nav').after(updated)
+     if(desk.matches&&row)row.prepend(heading)
+     else origin.prepend(heading)
+   }
+   origin.classList.toggle('vacant',origin.matches('section')&&!origin.children.length)
+ }
+ phone.addEventListener('change',position);desk.addEventListener('change',position);position()
 })()

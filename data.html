@@ -7,16 +7,16 @@
 <meta name="description" content="Історія цін на електроенергію в Україні та сусідніх країнах. Порівняйте погодинні ціни РДН за період, завантажте прогнози та похибки у CSV.">
 <link rel="canonical" href="https://gridcast.com.ua/data">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r70"><link rel="stylesheet" href="assets/font.css?v=r70"><link rel="stylesheet" href="assets/app.css?v=r70"><link rel="stylesheet" href="assets/atlas.css?v=r70">
-<link rel="icon" href="assets/signal.svg?v=r70">
-<link rel="stylesheet" href="assets/edition.css?v=r70"><link rel="stylesheet" href="assets/charts.css?v=r70"><link rel="stylesheet" href="assets/studio.css?v=r70"></head>
+<link rel="stylesheet" href="assets/theme.css?v=r75"><link rel="stylesheet" href="assets/font.css?v=r75"><link rel="stylesheet" href="assets/app.css?v=r75"><link rel="stylesheet" href="assets/atlas.css?v=r75">
+<link rel="icon" href="assets/signal.svg?v=r75">
+<link rel="stylesheet" href="assets/edition.css?v=r75"><link rel="stylesheet" href="assets/charts.css?v=r75"><link rel="stylesheet" href="assets/studio.css?v=r75"></head>
 <body data-screen="data">
 <div id="hdr"></div>
 <main class="wrap">
 <section style="display:flex;flex-direction:column;gap:14px">
 <h1>Ринкові дані</h1>
 <details class="explain"><summary>Про розділ</summary><p class="lead">Виберіть «Ціни РДН — факт», щоб порівняти ціни електроенергії в Україні та інших країнах. Для України суми переведено в євро за курсом НБУ. Натисніть назву ряду, щоб приховати його. У CSV можна завантажити <a href="./">прогнози РДН</a> та <a href="accuracy">похибки прогнозів</a>. Експорт фактичних біржових цін недоступний.</p></details>
-<details class="explain filterbox"><summary>Набір даних, період і ринки</summary><div class="chart" style="display:flex;flex-direction:column;gap:12px">
+<details class="explain filterbox"><summary>Набір даних, період і ринки<span id="view-period"></span></summary><div class="chart" style="display:flex;flex-direction:column;gap:12px">
 <div class="row"><label class="ctl" style="font-size:13px;color:var(--mut)">Набір <select id="ds"></select></label>
 <div class="ctl"><label class="ctl" style="font-size:13px;color:var(--mut)">з <input type="date" id="from"></label><label class="ctl" style="font-size:13px;color:var(--mut)">по <input type="date" id="to"></label>
 <div class="seg" id="step" role="group" aria-label="Крок"></div></div></div>
@@ -31,7 +31,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r70"></script>
+<script src="assets/app.js?v=r75"></script>
 <script>
 {
   G.shell('data.html');
@@ -77,6 +77,7 @@
     return { ds, X, ser, daily };
   }
   function draw() {
+    $('view-period').textContent=[S.from,S.to].map(d=>d.split('-').reverse().join('.')).join(' – ')
     saveView({set:S.ds,series:DS[S.ds].keys.filter(k=>S.on[k]).join(','),step:S.step,from:S.from,to:S.to});
     const ds = DS[S.ds];
     $('ds').innerHTML = Object.entries(DS).map(([k, v]) => `<option value="${k}"${k === S.ds ? ' selected' : ''}>${G.esc(v.name)}</option>`).join('');
@@ -95,6 +96,11 @@
     G.status({dam:'forecast',fc:'forecast',err:'forecast',wind:'market',sun:'market',fuel:'market',cross:'cross',ex:'supply'}[S.ds])
     const full=X.map(x=>G.dShort(x.d)+(x.h?', '+G.tick(x.h-1):''))
     const labels=X.map((x,i)=>daily?G.dShort(x.d):n<=24?G.tick(x.h-1):x.h===1?G.dShort(x.d):'')
+    G.marketList('dataset','ser','Ряди даних',full[hv]||'Немає даних',key=>{
+      const item=ser.find(s=>s.k===key)
+      const digits=['dam','fc','err'].includes(S.ds)?2:S.ds==='fuel'||daily?1:0
+      return {label:label(key),value:S.on[key]?G.fmt(item?.vals[hv],digits):'Приховано',color:color(key)}
+    })
     G.graph($('dataset'),{digits:['dam','fc','err'].includes(S.ds)?2:undefined,fixedPrice:['dam','fc'].includes(S.ds),title:ds.name,kind:'line',labels,full,sel:hv,onSel:i=>{S.h=i;draw()},series:ser.map(s=>({name:label(s.k),color:color(s.k),dashed:s.k.endsWith('·ф'),vals:s.vals}))})
     const x = X[hv] || {};
     G.panel($('panel'), x.d ? G.dShort(x.d) + (x.h ? ', ' + G.tick(x.h-1)+' CET' : '') : '—', ser.map(s => [label(s.k), G.fmt(s.vals[hv], ['dam','fc','err'].includes(S.ds) ? 2 : S.ds === 'fuel' || daily ? 1 : 0), color(s.k)]), 'Наведіть на графік');
@@ -129,5 +135,5 @@
   }).catch(e => G.err($('tab'), e));
 }
 </script>
-<script src="assets/explore.js?v=r70"></script><script src="assets/studio.js?v=r70"></script></body>
+<script src="assets/explore.js?v=r75"></script><script src="assets/studio.js?v=r75"></script></body>
 </html>

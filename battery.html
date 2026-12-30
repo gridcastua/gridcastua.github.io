@@ -7,8 +7,8 @@
 <meta name="description" content="Коли заряджати та розряджати батарею потужністю 1 МВт? Перевірте погодинний розклад за прогнозом РДН і результат за фактичними цінами після витрат.">
 <link rel="canonical" href="https://gridcast.com.ua/battery">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r70"><link rel="stylesheet" href="assets/font.css?v=r70"><link rel="stylesheet" href="assets/app.css?v=r70"><link rel="stylesheet" href="assets/atlas.css?v=r70">
-<link rel="icon" href="assets/signal.svg?v=r70">
+<link rel="stylesheet" href="assets/theme.css?v=r75"><link rel="stylesheet" href="assets/font.css?v=r75"><link rel="stylesheet" href="assets/app.css?v=r75"><link rel="stylesheet" href="assets/atlas.css?v=r75">
+<link rel="icon" href="assets/signal.svg?v=r75">
 <style>
 #sch .two{height:130px}#sch .c{position:relative}#sch .u,#sch .d{position:relative}
 #sch i.id{position:absolute;left:0;right:0;margin:0 1px;background:none!important;border:1.5px solid var(--ink);pointer-events:none}
@@ -16,7 +16,7 @@
 .t tr[data-z]{cursor:pointer}.t tr.on{background:var(--line)}.t td{white-space:nowrap}.mut{color:var(--mut)}.inp{display:flex;flex-wrap:wrap;gap:12px}.inp label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}.inp input,.inp select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:44px;width:220px}.inp select{width:300px;max-width:100%}
 .pos{color:var(--ok)}.neg{color:var(--risk)}.ch{color:var(--cool)}.ds{color:var(--acc)}
 </style>
-<link rel="stylesheet" href="assets/edition.css?v=r70"><link rel="stylesheet" href="assets/charts.css?v=r70"><link rel="stylesheet" href="assets/studio.css?v=r70"></head>
+<link rel="stylesheet" href="assets/edition.css?v=r75"><link rel="stylesheet" href="assets/charts.css?v=r75"><link rel="stylesheet" href="assets/studio.css?v=r75"></head>
 <body data-screen="battery">
 <div id="hdr"></div>
 <main class="wrap">
@@ -59,7 +59,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r70"></script>
+<script src="assets/app.js?v=r75"></script>
 <script>
 {
   G.shell('battery.html');
@@ -90,8 +90,12 @@
   function day() {
     const z = S.z, d = S.d, r = rec(z, d);
     G.seg($('zs'), Z.map(k => [k, G.NAME[k]]), z, k => { S.z = k; G.memo.set('bess', k); S.h = S.i = S.m = null; draw(); });
+    G.marketList('pr','zs','Результат за добу','За прогнозом для батареї 1 МВт',key=>{
+      const item=rec(key,d)
+      return item?{value:eur(item.exp,key),note:item.real==null?'Факту ще немає':'Факт '+eur(item.real,key),series:item.q}:{note:'Немає плану'}
+    })
     G.seg($('cfg'), Object.keys(CFGN).filter(k => B.cfg[k]).map(k => [k, CFGN[k]]), S.cfg, k => { S.cfg = k; G.memo.set('cfg', k); S.h = S.i = null; draw(); });
-    G.dateCtl($('dates'), days, d, x => { S.d = x; S.h = null; day(); }, 'Остання');
+    G.dateCtl($('dates'), days, d, x => { S.d = x; S.h = null; day(); });
     $('ct').textContent = `${G.NAME[z]}, ${G.dLong(d)}`; $('srcl').textContent = G.src([z]) + ' Прогноз і розклад — наші.';
     table(); ukr();
     if (!r) { $('plan-name').parentElement.hidden=true; $('k').innerHTML = $('panel').innerHTML = $('sch').innerHTML = $('leg').innerHTML = $('leg2').innerHTML = ''; $('idle').hidden=true; $('pr').innerHTML = '<div class="stub">Для цієї доби немає прогнозу.</div>'; return; }
@@ -178,5 +182,5 @@
   }).catch(e => G.err($('pr'), e));
 }
 </script>
-<script src="assets/explore.js?v=r70"></script><script src="assets/studio.js?v=r70"></script></body>
+<script src="assets/explore.js?v=r75"></script><script src="assets/studio.js?v=r75"></script></body>
 </html>

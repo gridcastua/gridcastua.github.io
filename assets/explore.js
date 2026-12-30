@@ -25,7 +25,10 @@
   axis.append(choice)
   axis.hidden=msg.hidden=true
   btn.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 16 14" width="14" height="12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 1h14v12H1zM1 5h14M1 9h14M6 5v8"/></svg>')
-  d.append(btn,holder);dock.append(unit,axis,d,msg)
+  holder.id='table-'+svg.id
+  btn.setAttribute('aria-controls',holder.id)
+  d.append(btn);dock.append(unit,axis,d,msg)
+  dock.after(holder);dock.holder=holder
   const release=node('button','release-hour','Зняти фіксацію ×')
   release.hidden=true;release.type='button';release.onclick=()=>svg.releasePoint()
   svg.releaseButton=release
@@ -193,7 +196,7 @@ const full=node('span','full-name',b.textContent),code=node('span','iso-code',b.
  if(page==='index.html'){
   const t=$('stats').previousElementSibling
   t.hidden=true;t.style.display="none"
-  fold($('stats'),'Мінімум, максимум і пікові години',document.querySelector('.peaklist'))
+  fold($('stats'),'Підсумки за добу',document.querySelector('.peaklist'))
  }
  const jumps={
   'market.html':[['rh','Вітер і сонце'],['load','Попит і газ'],['gh','Запаси газу'],['xh','Імпорт і експорт']],
@@ -240,8 +243,12 @@ if(stats&&matchMedia('(min-width:1150px) and (min-height:870px)').matches)stats.
   if(!dock)return
   const table=dock.querySelector('details')
   dock.classList.toggle('side-table',wide.matches)
-  if(wide.matches)document.querySelector('.layout').append(dock)
-  else document.querySelector('.inspection').after(dock)
+  if(wide.matches){
+   document.querySelector('.layout').append(dock)
+   table.append(dock.holder)
+  }else{
+   document.querySelector('.inspection').after(dock,dock.holder)
+  }
   table.open=wide.matches
  }
  canvas.addEventListener('dockready',position);window.addEventListener('load',position)

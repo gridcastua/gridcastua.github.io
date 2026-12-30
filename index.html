@@ -11,9 +11,9 @@
 if(location.search)document.documentElement.dataset.hasQuery="1";
 (()=>{const p=document.createElement("link");p.rel="preload";p.as="fetch";p.crossOrigin="anonymous";p.href="data/forecast.json?v="+Math.floor(Date.now()/300000);document.head.append(p)})()
 </script>
-<link rel="stylesheet" href="assets/theme.css?v=r70"><link rel="stylesheet" href="assets/font.css?v=r70"><link rel="stylesheet" href="assets/app.css?v=r70"><link rel="stylesheet" href="assets/atlas.css?v=r70">
-<link rel="icon" href="assets/signal.svg?v=r70">
-<link rel="stylesheet" href="assets/edition.css?v=r70"><link rel="stylesheet" href="assets/charts.css?v=r70"><link rel="stylesheet" href="assets/studio.css?v=r70">
+<link rel="stylesheet" href="assets/theme.css?v=r75"><link rel="stylesheet" href="assets/font.css?v=r75"><link rel="stylesheet" href="assets/app.css?v=r75"><link rel="stylesheet" href="assets/atlas.css?v=r75">
+<link rel="icon" href="assets/signal.svg?v=r75">
+<link rel="stylesheet" href="assets/edition.css?v=r75"><link rel="stylesheet" href="assets/charts.css?v=r75"><link rel="stylesheet" href="assets/studio.css?v=r75">
 <link rel="preload" href="assets/golos-2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/golos-4.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Gridcast","url":"https://gridcast.com.ua/","inLanguage":"uk"}</script>
@@ -26,7 +26,7 @@ html[data-has-query] #price:not([data-lead]) #issued{visibility:hidden}
 @media(max-width:700px){
 #hdr:empty{min-height:41px}
 body[data-screen=index] main.home #price>.tools{display:none}
-.home #price:not(:has(.chart-dock)) #issued{min-height:92px;padding-top:73px}
+.home #price:not(:has(.chart-dock)) #issued{min-height:56px;padding-top:37px}
 }
 .home .source details{min-width:0}
 .forecast-info{max-width:72ch;font-size:14px;line-height:1.5;color:var(--ink)}
@@ -35,6 +35,21 @@ body[data-screen=index] main.home #price>.tools{display:none}
 .forecast-info :is(th,td){text-align:right;padding:4px 2px;border-bottom:1px solid var(--line)}
 .forecast-info th:first-child{text-align:left}
 .forecast-info summary{color:var(--acc)}
+@media(min-width:971px){
+ body main.home .edition-head:has(#dates:empty){min-height:44px}
+ body main.home #price>.place{display:none}
+ body main.home aside:not(:has(.place)):before{content:"";display:block;height:66px}
+ body main.home .layout:has(#markets:empty) aside .place{min-height:56px}
+ body main.home .layout:has(#markets:empty) aside #extremes:empty{display:block!important;height:107px}
+ body main.home #price:not(:has(.chart-dock)) #issued{min-height:19px;padding-top:0}
+ body main.home #horizons:empty{display:block;visibility:hidden;width:220px}
+ body main.home #dates:empty{width:330px}
+ body main.home .edition-head:has(#dates:empty) .country{min-width:206px}
+}
+@media(max-width:700px){
+ body main.home #price:not([data-lead]) .place,body[data-screen=index] #hdr .country:has(#region:empty){visibility:hidden}
+ body main.home #price #panel:empty{min-height:35px}
+}
 </style>
 <noscript><style>
 body[data-screen=index] #hdr,main.home .layout,.home .edition-head>:not(h1){display:none}
@@ -68,6 +83,7 @@ body[data-screen=index] main.home .edition-head h1{display:block}
 </div>
 <div id="issued">Поставка 31.12, D+1 від 30.12</div></section>
 <aside>
+<div id="extremes"></div>
 <h2>Ринки <small>за МВт·год</small></h2>
 <div id="markets"></div>
 <h2>За добу <small id="axisZone"></small></h2>
@@ -87,4 +103,4 @@ body[data-screen=index] main.home .edition-head h1{display:block}
 <span id="srcl"></span></div></details><a href="accuracy">Точність прогнозу</a></div>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r70"></script><script src="assets/atlas.js?v=r70"></script><script src="assets/explore.js?v=r70"></script><script src="assets/studio.js?v=r70"></script></body></html>
+<script src="assets/app.js?v=r75"></script><script src="assets/atlas.js?v=r75"></script><script src="assets/explore.js?v=r75"></script><script src="assets/studio.js?v=r75"></script></body></html>
