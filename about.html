@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gridcast — про модель</title>
-<meta name="description" content="Як працює прогноз цін РДН Gridcast: дані, модель, оновлення, обмеження.">
+<title>Як Gridcast прогнозує ціни на ринку «на добу наперед»</title>
+<meta name="description" content="Звідки Gridcast бере дані для прогнозу РДН, коли виходять D+1 і D+2, як порівнювати випуски та чому фактична ціна може відрізнятися від прогнозу.">
 <link rel="canonical" href="https://gridcast.com.ua/about">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r67"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
-<link rel="icon" href="assets/signal.svg?v=r63">
+<link rel="stylesheet" href="assets/theme.css?v=r70"><link rel="stylesheet" href="assets/font.css?v=r70"><link rel="stylesheet" href="assets/app.css?v=r70"><link rel="stylesheet" href="assets/atlas.css?v=r70">
+<link rel="icon" href="assets/signal.svg?v=r70">
 <style>.prose{max-width:760px;display:flex;flex-direction:column;gap:12px;line-height:1.6}.prose h2{margin-top:14px}.prose li{margin:4px 0}</style>
-<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"><link rel="stylesheet" href="assets/studio.css?v=r67"></head>
+<link rel="stylesheet" href="assets/edition.css?v=r70"><link rel="stylesheet" href="assets/charts.css?v=r70"><link rel="stylesheet" href="assets/studio.css?v=r70"></head>
 <body data-screen="about">
 <div id="hdr"></div>
 <main class="wrap">
@@ -19,8 +19,8 @@
 <p class="lead">Погодинні ціни РДН для України, Польщі, Угорщини, Румунії та Сербії.</p><dl class="guide"><dt>D+1</dt><dd>Прогноз на завтра.</dd><dt>D+2</dt><dd>Прогноз на післязавтра.</dd><dt>Порівняти</dt><dd>Як змінилася оцінка для однієї дати постачання. Додатне значення означає, що прогноз D+1 вищий за D+2.</dd><dt>Година 1</dt><dd>Інтервал від 00:00 до 01:00 у часовому поясі графіка. У звичайну добу година 24 починається о 23:00.</dd></dl>
 <details class="topic" open><summary>Графік публікацій і часові пояси</summary>
 <ul>
-<li>Прогноз на завтра виходить щоранку близько 09:30 за Києвом, до закриття аукціонів.</li>
-<li>Фактичні ціни й точність додаємо вдень, коли біржі публікують результати.</li>
+<li><a href="./">Прогноз на завтра</a> виходить щоранку близько 09:30 за Києвом, до закриття аукціонів.</li>
+<li>Фактичні ціни й <a href="accuracy">точність</a> додаємо вдень, коли біржі публікують результати.</li>
 <li>Часовий пояс вказано біля графіка. Для України на головній і в розкладі батареї використано час Києва. У порівняннях між країнами діє центральноєвропейський час (CET).</li>
 </ul>
 <div id="pub"></div>
@@ -46,7 +46,7 @@
 </details></article>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r67"></script>
+<script src="assets/app.js?v=r70"></script>
 <script>
 G.shell('about.html');
 G.load('supply').then(x => {
@@ -55,5 +55,5 @@ G.load('supply').then(x => {
   document.getElementById('pub').innerHTML = '<h2>Час появи даних у Gridcast</h2><p>За останні три тижні. Першу перевірку виконано о 06:00 CET. На біржі дані могли з’явитися раніше.</p><div class="scroll"><table class="t"><thead><tr><th scope="col">Дані</th><th scope="col">Найраніше</th><th scope="col">Зазвичай</th><th scope="col">Найпізніше</th></tr></thead><tbody>' + P.map(([w, a, m, b]) => `<tr><th scope="row">${G.esc(N(w))}</th><td>${a}</td><td><b>${m}</b></td><td>${b}</td></tr>`).join('') + '</tbody></table></div>';
 }).catch(() => { });
 </script>
-<script src="assets/explore.js?v=r67"></script><script src="assets/studio.js?v=r67"></script></body>
+<script src="assets/explore.js?v=r70"></script><script src="assets/studio.js?v=r70"></script></body>
 </html>
