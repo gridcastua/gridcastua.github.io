@@ -3,13 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gridcast — прогноз цін РДН на завтра та дві доби наперед</title>
-<meta name="description" content="Погодинний прогноз цін ринку на добу наперед (РДН) для України, Угорщини, Румунії, Сербії та Польщі: прогноз на завтра, факт, точність.">
+<title>Прогноз РДН на завтра — погодинні ціни в Україні | Gridcast</title>
+<meta name="description" content="Погодинний прогноз цін на електроенергію в Україні на завтра й післязавтра, грн/МВт·год. Після аукціону порівняйте прогноз із фактичними цінами РДН.">
 <link rel="canonical" href="https://gridcast.com.ua/">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r67"><link rel="stylesheet" href="assets/font.css?v=r64"><link rel="stylesheet" href="assets/app.css?v=r64"><link rel="stylesheet" href="assets/atlas.css?v=r64">
-<link rel="icon" href="assets/signal.svg?v=r64">
-<link rel="stylesheet" href="assets/edition.css?v=r64"><link rel="stylesheet" href="assets/charts.css?v=r64"><link rel="stylesheet" href="assets/studio.css?v=r69"></head>
+<script>
+if(location.search)document.documentElement.dataset.hasQuery="1";
+(()=>{const p=document.createElement("link");p.rel="preload";p.as="fetch";p.crossOrigin="anonymous";p.href="data/forecast.json?v="+Math.floor(Date.now()/300000);document.head.append(p)})()
+</script>
+<link rel="stylesheet" href="assets/theme.css?v=r70"><link rel="stylesheet" href="assets/font.css?v=r70"><link rel="stylesheet" href="assets/app.css?v=r70"><link rel="stylesheet" href="assets/atlas.css?v=r70">
+<link rel="icon" href="assets/signal.svg?v=r70">
+<link rel="stylesheet" href="assets/edition.css?v=r70"><link rel="stylesheet" href="assets/charts.css?v=r70"><link rel="stylesheet" href="assets/studio.css?v=r70">
+<link rel="preload" href="assets/golos-2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/golos-4.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Gridcast","url":"https://gridcast.com.ua/","inLanguage":"uk"}</script>
+<style>
+#hdr:empty{min-height:54px}
+.home #markets:empty{min-height:295px}
+@media(min-width:1100px){.home .edition-head:has(#dates:empty){min-height:41px}}
+.home #price:not(:has(.chart-dock)) #issued{min-height:65px;padding-top:46px}
+html[data-has-query] #price:not([data-lead]) #issued{visibility:hidden}
+@media(max-width:700px){
+#hdr:empty{min-height:41px}
+body[data-screen=index] main.home #price>.tools{display:none}
+.home #price:not(:has(.chart-dock)) #issued{min-height:92px;padding-top:73px}
+}
+.home .source details{min-width:0}
+.forecast-info{max-width:72ch;font-size:14px;line-height:1.5;color:var(--ink)}
+.forecast-info a{white-space:normal;text-decoration:underline;text-underline-offset:3px}
+.forecast-info table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.forecast-info :is(th,td){text-align:right;padding:4px 2px;border-bottom:1px solid var(--line)}
+.forecast-info th:first-child{text-align:left}
+.forecast-info summary{color:var(--acc)}
+</style>
+<noscript><style>
+body[data-screen=index] #hdr,main.home .layout,.home .edition-head>:not(h1){display:none}
+body[data-screen=index] main.home .edition-head h1{display:block}
+</style></noscript>
+</head>
 <body data-screen="index">
 <div id="hdr"></div>
 <main class="wrap home">
@@ -22,10 +53,10 @@
 <div class="place">
 <div class="country"><select id="region" aria-label="Ринок"></select><span id="zone"></span></div>
 <div class="forecast-mean"><div class="caption">Середня <span>ціна </span>за прогнозом</div><span class="short68"></span><strong id="average"></strong> <span id="ct"></span><select id="currency68" aria-label="Валюта за МВт·год" hidden></select></div>
-<div class="seg" id="cur" aria-label="Валюта"></div>
+<div class="seg" id="cur" role="tablist" aria-label="Валюта"></div>
 </div>
 <div class="tools"><div class="legend"><span id="forecastLabel"><i></i>Прогноз</span><span id="second" hidden>D+2</span><button type="button" id="actual" class="series-toggle" style="--c:var(--fact)" aria-pressed="false"></button></div>
-<span id="zone68"></span><select id="mobile-mode" aria-label="Тип графіка"><option value="3">Бари</option><option value="0">Лінія</option><option value="1">Різниця</option><option value="2">Сходинки</option></select><div id="modes" class="seg" aria-label="Тип графіка"></div></div>
+<span id="zone68"></span><select id="mobile-mode" aria-label="Тип графіка"><option value="3">Бари</option><option value="0">Лінія</option><option value="1">Різниця</option><option value="2">Сходинки</option></select><div id="modes" class="seg" role="tablist" aria-label="Тип графіка"></div></div>
 <svg class="price-svg" id="canvas" role="img" aria-label="Погодинна ціна РДН"></svg>
 <div class="inspection">
 <div id="panel"></div>
@@ -35,7 +66,7 @@
 <button id="after" aria-label="Наступна година">›</button>
 </div>
 </div>
-<div id="issued"></div></section>
+<div id="issued">Поставка 31.12, D+1 від 30.12</div></section>
 <aside>
 <h2>Ринки <small>за МВт·год</small></h2>
 <div id="markets"></div>
@@ -45,7 +76,15 @@
 </aside>
 </div>
 
-<div class="source"><details><summary>Джерело цін і похибки</summary><span id="srcl"></span></details><a href="accuracy">Точність прогнозу</a></div>
+<div class="source"><details><summary>Про прогноз і ціни</summary>
+<div class="forecast-info">
+<p>Gridcast прогнозує погодинні ціни на електроенергію на ринку «на добу наперед» (РДН). Для України графік показує київський час. Ціну за МВт·год можна переглянути у гривнях або євро.</p>
+<p>Прогноз РДН на завтра (D+1) зазвичай виходить близько 09:30 за Києвом, до аукціону. D+2 — прогноз на післязавтра. Щоб оцінити зміну прогнозу, порівняйте обидва випуски для однієї дати постачання.</p>
+<p>Після аукціону порівняйте прогноз із фактичними цінами. Для інших дат відкрийте <a href="data">архів цін РДН</a>.</p>
+<details><summary>Погодинні ціни РДН України на 31.12.2026</summary><table><caption>Ціни в грн/МВт·год. Номер години від початку доби за Києвом. Прогноз від 30.12.2026.</caption><thead><tr><th scope="col">Година</th><th scope="col">D+1</th></tr></thead><tbody><tr><th scope="row">1</th><td>5 976,5</td></tr><tr><th scope="row">2</th><td>5 997,2</td></tr><tr><th scope="row">3</th><td>5 976,8</td></tr><tr><th scope="row">4</th><td>5 975,0</td></tr><tr><th scope="row">5</th><td>5 981,5</td></tr><tr><th scope="row">6</th><td>5 975,2</td></tr><tr><th scope="row">7</th><td>5 716,2</td></tr><tr><th scope="row">8</th><td>5 670,0</td></tr><tr><th scope="row">9</th><td>5 952,7</td></tr><tr><th scope="row">10</th><td>6 149,0</td></tr><tr><th scope="row">11</th><td>5 312,8</td></tr><tr><th scope="row">12</th><td>4 509,6</td></tr><tr><th scope="row">13</th><td>4 105,5</td></tr><tr><th scope="row">14</th><td>5 727,2</td></tr><tr><th scope="row">15</th><td>5 961,5</td></tr><tr><th scope="row">16</th><td>5 977,8</td></tr><tr><th scope="row">17</th><td>5 914,6</td></tr><tr><th scope="row">18</th><td>6 705,1</td></tr><tr><th scope="row">19</th><td>5 948,2</td></tr><tr><th scope="row">20</th><td>5 981,7</td></tr><tr><th scope="row">21</th><td>5 155,2</td></tr><tr><th scope="row">22</th><td>5 974,0</td></tr><tr><th scope="row">23</th><td>5 972,5</td></tr><tr><th scope="row">24</th><td>5 978,5</td></tr></tbody></table></details>
+<p>На графіку також доступні Польща, Угорщина, Румунія та Сербія. Щоб порівняти дві країни за одну годину, перегляньте <a href="spreads">різницю цін РДН між ринками</a>.</p>
+<p>Дізнайтеся, як <a href="about">модель прогнозу</a> враховує <a href="market">попит, вітер і сонце</a> та <a href="supply">ремонти електростанцій</a>. Для накопичувачів є <a href="battery">розклад заряду й розряду батареї</a>.</p>
+<span id="srcl"></span></div></details><a href="accuracy">Точність прогнозу</a></div>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r69"></script><script src="assets/atlas.js?v=r69"></script><script src="assets/explore.js?v=r67"></script><script src="assets/studio.js?v=r69"></script></body></html>
+<script src="assets/app.js?v=r70"></script><script src="assets/atlas.js?v=r70"></script><script src="assets/explore.js?v=r70"></script><script src="assets/studio.js?v=r70"></script></body></html>
