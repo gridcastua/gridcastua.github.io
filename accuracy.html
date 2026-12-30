@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gridcast — точність прогнозу</title>
-<meta name="description" content="Прогноз цін РДН поруч із фактом по годинах: чи вгадані найдорожчі й найдешевші години, де дорожче і де прогноз помиляється.">
+<title>Точність прогнозу цін РДН за годинами | Gridcast</title>
+<meta name="description" content="Перевірте, де прогноз відрізнявся від фактичних цін РДН і чи збіглися чотири найдорожчі та чотири найдешевші години доби.">
 <link rel="canonical" href="https://gridcast.com.ua/accuracy">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r67"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
-<link rel="icon" href="assets/signal.svg?v=r63">
+<link rel="stylesheet" href="assets/theme.css?v=r70"><link rel="stylesheet" href="assets/font.css?v=r70"><link rel="stylesheet" href="assets/app.css?v=r70"><link rel="stylesheet" href="assets/atlas.css?v=r70">
+<link rel="icon" href="assets/signal.svg?v=r70">
 <style>
 .hm{display:grid;grid-template-columns:44px repeat(var(--n,24),1fr);gap:2px;min-width:560px}
 .hm span{font:500 11px 'Golos Text',sans-serif;color:var(--mut);display:flex;align-items:center;justify-content:center}.hm span.d{justify-content:flex-start}
@@ -16,13 +16,13 @@
 .bar{display:block;height:6px;border-radius:3px;background:var(--line);min-width:120px}.bar i{display:block;height:100%;border-radius:3px}
 #mk tr[data-z]{cursor:pointer}#mk tr.on{background:var(--line)}
 </style>
-<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"><link rel="stylesheet" href="assets/studio.css?v=r67"></head>
+<link rel="stylesheet" href="assets/edition.css?v=r70"><link rel="stylesheet" href="assets/charts.css?v=r70"><link rel="stylesheet" href="assets/studio.css?v=r70"></head>
 <body data-screen="accuracy">
 <div id="hdr"></div>
 <main class="wrap">
 <section style="display:flex;flex-direction:column;gap:14px">
 <h1>Точність прогнозу</h1>
-<details class="explain"><summary>Як читати графік</summary><p class="lead">Порівняйте прогноз із цінами РДН за кожну годину. Додатна похибка означає завищений прогноз, від’ємна — занижений. Ціни в €/МВт·год, час CET.</p></details>
+<details class="explain"><summary>Як читати графік</summary><p class="lead">Порівняйте <a href="./">прогноз РДН</a> з фактичними цінами за кожну годину обраної доби. Додатна похибка означає, що прогноз був вищий за результат торгів, від’ємна — нижчий. Ціни в €/МВт·год, час CET.</p></details>
 <div class="row primary-controls"><div class="seg" id="tabs" role="tablist" aria-label="Ринок"></div><div class="ctl" id="dc"></div></div>
 <div class="chart price-view">
 <div class="row"><h2 id="ct"></h2><div class="legend" id="leg"></div></div>
@@ -48,7 +48,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r67"></script>
+<script src="assets/app.js?v=r70"></script>
 <script>
 {
   G.shell('accuracy.html');
@@ -128,5 +128,5 @@
   G.load('forecast').then(j => { D = j; days = Object.keys(j.days).sort().filter(d => Z.some(z => day(z, d))); S.d = days[days.length - 1]; draw(); }).catch(e => G.err($('plot'), e));
 }
 </script>
-<script src="assets/explore.js?v=r67"></script><script src="assets/studio.js?v=r67"></script></body>
+<script src="assets/explore.js?v=r70"></script><script src="assets/studio.js?v=r70"></script></body>
 </html>
