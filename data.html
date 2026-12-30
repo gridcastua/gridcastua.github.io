@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gridcast — дані</title>
-<meta name="description" content="Історія цін РДН, наших прогнозів, оцінки вітру й сонця та палива: перегляд, порівняння ринків і вивантаження в CSV.">
+<title>Архів цін РДН — погодинні дані та прогнози | Gridcast</title>
+<meta name="description" content="Історія цін на електроенергію в Україні та сусідніх країнах. Порівняйте погодинні ціни РДН за період, завантажте прогнози та похибки у CSV.">
 <link rel="canonical" href="https://gridcast.com.ua/data">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r67"><link rel="stylesheet" href="assets/font.css?v=r63"><link rel="stylesheet" href="assets/app.css?v=r63"><link rel="stylesheet" href="assets/atlas.css?v=r63">
-<link rel="icon" href="assets/signal.svg?v=r63">
-<link rel="stylesheet" href="assets/edition.css?v=r63"><link rel="stylesheet" href="assets/charts.css?v=r63"><link rel="stylesheet" href="assets/studio.css?v=r67"></head>
+<link rel="stylesheet" href="assets/theme.css?v=r70"><link rel="stylesheet" href="assets/font.css?v=r70"><link rel="stylesheet" href="assets/app.css?v=r70"><link rel="stylesheet" href="assets/atlas.css?v=r70">
+<link rel="icon" href="assets/signal.svg?v=r70">
+<link rel="stylesheet" href="assets/edition.css?v=r70"><link rel="stylesheet" href="assets/charts.css?v=r70"><link rel="stylesheet" href="assets/studio.css?v=r70"></head>
 <body data-screen="data">
 <div id="hdr"></div>
 <main class="wrap">
 <section style="display:flex;flex-direction:column;gap:14px">
 <h1>Ринкові дані</h1>
-<details class="explain"><summary>Про розділ</summary><p class="lead">Порівняйте ринки за вибраний період. Натисніть назву ряду над графіком, щоб приховати його. Кнопка CSV доступна лише для наборів із дозволеним експортом.</p></details>
+<details class="explain"><summary>Про розділ</summary><p class="lead">Виберіть «Ціни РДН — факт», щоб порівняти ціни електроенергії в Україні та інших країнах. Для України суми переведено в євро за курсом НБУ. Натисніть назву ряду, щоб приховати його. У CSV можна завантажити <a href="./">прогнози РДН</a> та <a href="accuracy">похибки прогнозів</a>. Експорт фактичних біржових цін недоступний.</p></details>
 <details class="explain filterbox"><summary>Набір даних, період і ринки</summary><div class="chart" style="display:flex;flex-direction:column;gap:12px">
 <div class="row"><label class="ctl" style="font-size:13px;color:var(--mut)">Набір <select id="ds"></select></label>
 <div class="ctl"><label class="ctl" style="font-size:13px;color:var(--mut)">з <input type="date" id="from"></label><label class="ctl" style="font-size:13px;color:var(--mut)">по <input type="date" id="to"></label>
@@ -31,7 +31,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r67"></script>
+<script src="assets/app.js?v=r70"></script>
 <script>
 {
   G.shell('data.html');
@@ -129,5 +129,5 @@
   }).catch(e => G.err($('tab'), e));
 }
 </script>
-<script src="assets/explore.js?v=r67"></script><script src="assets/studio.js?v=r67"></script></body>
+<script src="assets/explore.js?v=r70"></script><script src="assets/studio.js?v=r70"></script></body>
 </html>
