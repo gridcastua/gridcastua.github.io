@@ -7,8 +7,8 @@
 <meta name="description" content="Коли заряджати та розряджати батарею потужністю 1 МВт? Перевірте погодинний розклад за прогнозом РДН і результат за фактичними цінами після витрат.">
 <link rel="canonical" href="https://gridcast.com.ua/battery">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r75"><link rel="stylesheet" href="assets/font.css?v=r75"><link rel="stylesheet" href="assets/app.css?v=r75"><link rel="stylesheet" href="assets/atlas.css?v=r75">
-<link rel="icon" href="assets/signal.svg?v=r75">
+<link rel="stylesheet" href="assets/theme.css?v=r76"><link rel="stylesheet" href="assets/font.css?v=r76"><link rel="stylesheet" href="assets/app.css?v=r76"><link rel="stylesheet" href="assets/atlas.css?v=r76">
+<link rel="icon" href="assets/signal.svg?v=r76">
 <style>
 #sch .two{height:130px}#sch .c{position:relative}#sch .u,#sch .d{position:relative}
 #sch i.id{position:absolute;left:0;right:0;margin:0 1px;background:none!important;border:1.5px solid var(--ink);pointer-events:none}
@@ -16,7 +16,7 @@
 .t tr[data-z]{cursor:pointer}.t tr.on{background:var(--line)}.t td{white-space:nowrap}.mut{color:var(--mut)}.inp{display:flex;flex-wrap:wrap;gap:12px}.inp label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}.inp input,.inp select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:44px;width:220px}.inp select{width:300px;max-width:100%}
 .pos{color:var(--ok)}.neg{color:var(--risk)}.ch{color:var(--cool)}.ds{color:var(--acc)}
 </style>
-<link rel="stylesheet" href="assets/edition.css?v=r75"><link rel="stylesheet" href="assets/charts.css?v=r75"><link rel="stylesheet" href="assets/studio.css?v=r75"></head>
+<link rel="stylesheet" href="assets/edition.css?v=r76"><link rel="stylesheet" href="assets/charts.css?v=r76"><link rel="stylesheet" href="assets/studio.css?v=r76"></head>
 <body data-screen="battery">
 <div id="hdr"></div>
 <main class="wrap">
@@ -28,7 +28,7 @@
 
 <div class="chart price-view">
 <div class="row"><h2 id="ct"></h2><div class="legend" id="leg"></div></div>
-<div id="pr"></div><div class="panel" id="panel"></div>
+<div id="pr"></div><div class="panel" id="panel"></div><div id="sumBattery"></div>
 <div class="row" style="margin-top:14px"><h3 id="plan-name" style="font-size:15px">Розклад батареї, МВт·год</h3><div class="legend" id="leg2"></div></div>
 <p class="note" id="idle" hidden>Простій. Різниця прогнозних цін не покриває витрат.</p><div id="sch" style="margin-top:8px"></div>
 <div class="cards" id="k"></div><p class="note" id="srcl" style="margin:8px 0 0"></p>
@@ -59,7 +59,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r75"></script>
+<script src="assets/app.js?v=r76"></script>
 <script>
 {
   G.shell('battery.html');
@@ -87,6 +87,11 @@
   function hrs(q, s) { const r = []; q.forEach((v, i) => { if (v * s <= 0.005) return; const l = r[r.length - 1]; if (l && l[1] === i) l[1] = i + 1; else r.push([i + 1, i + 1]); }); return r.length ? r.map(([a, b]) => a === b ? a : a + '–' + b).join(', ') : '—'; }
   const act = v => v > 0.005 ? ['розряд ' + G.fmt(v, 2) + ' МВт·год', DS] : v < -0.005 ? ['заряд ' + G.fmt(-v, 2) + ' МВт·год', CH] : ['без дії', null];
   const pick = (el, z) => el.querySelectorAll('tr[data-z]').forEach(t => t.onclick = () => { S.z = t.dataset.z; G.memo.set('bess', S.z); S.h = S.i = S.m = null; draw(); });
+  let hindsight=false
+  const toggle=document.createElement('button')
+  toggle.id='hindsight';toggle.type='button';toggle.className='fr-link'
+  toggle.onclick=()=>{hindsight=!hindsight;day()}
+  $('panel').after(toggle)
   function day() {
     const z = S.z, d = S.d, r = rec(z, d);
     G.seg($('zs'), Z.map(k => [k, G.NAME[k]]), z, k => { S.z = k; G.memo.set('bess', k); S.h = S.i = S.m = null; draw(); });
@@ -97,28 +102,29 @@
     G.seg($('cfg'), Object.keys(CFGN).filter(k => B.cfg[k]).map(k => [k, CFGN[k]]), S.cfg, k => { S.cfg = k; G.memo.set('cfg', k); S.h = S.i = null; draw(); });
     G.dateCtl($('dates'), days, d, x => { S.d = x; S.h = null; day(); });
     $('ct').textContent = `${G.NAME[z]}, ${G.dLong(d)}`; $('srcl').textContent = G.src([z]) + ' Прогноз і розклад — наші.';
-    table(); ukr();
-    if (!r) { $('plan-name').parentElement.hidden=true; $('k').innerHTML = $('panel').innerHTML = $('sch').innerHTML = $('leg').innerHTML = $('leg2').innerHTML = ''; $('idle').hidden=true; $('pr').innerHTML = '<div class="stub">Для цієї доби немає прогнозу.</div>'; return; }
+    table(); ukr(); const score=document.getElementById('sumBattery'); if(score)score.textContent=r?'Очікувано '+eur(r.exp,z)+' · '+(r.real==null?'факту ще немає':'факт '+eur(r.real,z)):'';
+    toggle.hidden=!r?.qi?.some(v=>v);toggle.setAttribute('aria-pressed',hindsight);toggle.textContent=hindsight?'Сховати розклад за відомими цінами':'Порівняти з розкладом за відомими цінами';if (!r) { $('plan-name').parentElement.hidden=true; $('k').innerHTML = $('panel').innerHTML = $('sch').innerHTML = $('leg').innerHTML = $('leg2').innerHTML = ''; $('idle').hidden=true; $('pr').innerHTML = '<div class="stub">Для цієї доби немає прогнозу.</div>'; return; }
     const ua = z === 'UA', fa = price(z, d, 'fa'), sf = fa && fa.some(v => v != null), has = r.real != null, zero = !r.q.some(v => v), sign = v => v >= 0 ? OK : BAD;
     $('k').innerHTML = card('Очікувано', eur(r.exp, z), ua ? 'за прогнозом цін, після витрат' : 'за прогнозом цін', DS) + card('Фактично', eur(r.real, z), has ? 'той самий розклад за фактичними цінами' : 'ціни ще не відомі', has ? sign(r.real) : null)
       + (has ? card('Теоретичний максимум', eur(r.ideal, z), 'якби ціни знали наперед' + (r.ideal > 0 ? '; ми взяли ' + pc(r.real, r.ideal) : '')) + card('«Як учора»', eur(r.yday, z), 'розклад за цінами попередньої доби') : card('Заряд, години', hrs(r.q, -1), 'найдешевші за прогнозом', CH) + card('Розряд, години', hrs(r.q, 1), 'найдорожчі за прогнозом', DS));
     const fc = price(z, d, 'fc') || [], h = S.h == null ? Math.max(0, G.imax(r.q)) : S.h, sel = i => { S.h = i; day(); }, lab = r.q.map((_, i) => String(i + 1)), C = 'var(--acc)';
-    $('leg').innerHTML = sw(C, 'Прогноз ціни') + (sf ? sw('var(--fact)', 'Факт ціни') : ''); $('leg2').innerHTML = sw(DS, 'Розряд') + sw(CH, 'Заряд') + (r.qi ? sw('var(--ink)', 'Найкращий за фактом', 1) : '');
+    $('leg').innerHTML = sw(C, 'Прогноз ціни') + (sf ? sw('var(--fact)', 'Факт ціни') : ''); $('leg2').innerHTML = sw(DS, 'Розряд') + sw(CH, 'Заряд') + (hindsight&&r.qi ? sw('var(--ink)', 'Найкращий за фактом', 1) : '');
     const [t, c] = act(r.q[h]), it = [['Прогноз', fc[h] == null ? '—' : eur(fc[h], z), C], ...(sf ? [['Факт', fa[h] == null ? '—' : eur(fa[h], z)]] : []), ['Батарея', t, c]];
-    if (r.qi) { const [u, w] = act(r.qi[h]); it.push(['Найкраще було б', u, w]); }
+    if (hindsight&&r.qi) { const [u, w] = act(r.qi[h]); it.push(['Найкраще було б', u, w]); }
     G.panel($('panel'), G.tick(h,r.q.length)+(ua?', час Києва':' CET'), it, 'Наведіть на годину');
     G.band($('pr'), { q: { cur: fc, prev: sf ? fa : null }, prevColor: 'var(--fact)', color: C, zero: false, x: lab, sel: h, onSel: sel });
     $('idle').hidden=!zero
-    const none=zero&&!(r.qi||[]).some(v=>v)
+    const none=zero&&(!hindsight||!(r.qi||[]).some(v=>v))
     $('sch').hidden=none;$('plan-name').parentElement.hidden=none
     $('plan-name').textContent=zero?'Оптимальний розклад за фактом, МВт·год':'Розклад батареї, МВт·год'
     if(zero)$('leg2').innerHTML=none?'':sw('var(--ink)','За фактичними цінами',1)
-    $('idle').textContent=none?'Простій. Різниця цін не покриває витрат.':'План моделі — простій. Контур показує, коли варто було б заряджати й розряджати батарею, якби ціни були відомі наперед.'
-    G.updown($('sch'),{vals:r.q,ref:r.qi,sel:h,onSel:sel,hours:true,up:DS,down:CH,title:'Розряд (+) і заряд (−), МВт·год',labels:r.q.map((_,i)=>G.tick(i,r.q.length))})
+    $('idle').textContent=none?'План на добу — простій. За прогнозом різниця цін не покриває витрат.':'План моделі — простій. Контур показує, коли варто було б заряджати й розряджати батарею, якби ціни були відомі наперед.'
+    G.updown($('sch'),{vals:r.q,ref:hindsight?r.qi:null,sel:h,onSel:sel,hours:true,up:DS,down:CH,title:'Розряд (+) і заряд (−), МВт·год',labels:r.q.map((_,i)=>G.tick(i,r.q.length))})
 
   }
   function ukr() {
-    const z = S.z, r = z === 'UA' ? rec(z, S.d) : null; $('ub').style.display = r ? 'flex' : 'none'; if (!r) return;
+    const z = S.z, r = z === 'UA' ? rec(z, S.d) : null;
+   const msg=$('noSettings'); if(msg){msg.hidden=!!r;msg.textContent=z!=='UA'?'Налаштування витрат доступні для України. Для інших ринків враховано знос батареї без плати за мережу.':'Немає плану за вибрану дату.'} $('ub').style.display = r ? 'flex' : 'none'; if (!r) return;
     const all = days.map(d => rec('UA', d)).filter(full), P = S.per ? all.slice(-S.per) : all, a = r.parts.real || r.parts.exp, g = k => G.sum(P.map(x => x.parts.real[k])), row = (n, k, s, h) => `<tr><th scope="row">${n}</th><td class="${s > 0 ? '' : 'neg'}">${eur(s * a[k], 'UA')}</td><td class="${s > 0 ? '' : 'neg'}">${eur(s * g(k), 'UA')}</td><td class="mut" style="white-space:normal;min-width:260px">${h}</td></tr>`;
     $('un').textContent = `Грн на 1 МВт без ПДВ. Доба: ${G.dLong(S.d)}, ${r.parts.real ? 'за фактичними цінами' : 'за прогнозом'}. Період: ${S.per ? 'останні ' + P.length + ' діб' : 'усі ' + P.length + ' діб'}.`;
     $('ut').innerHTML = '<thead><tr><th scope="col">Складова</th><th scope="col">Доба</th><th scope="col">Період</th><th scope="col">Звідки</th></tr></thead><tbody>'
@@ -145,12 +151,12 @@
     G.seg($('per'), [['7', '7 діб'], ['30', '30 діб'], ['0', 'Усе']], String(S.per), k => { S.per = +k; S.i = null; period(); ukr(); });
     const all = days.filter(d => Z.some(z => full(rec(z, d)))), P = S.per ? all.slice(-S.per) : all;
     if (!P.length) { $('pt').innerHTML = $('p2').innerHTML = $('dd').innerHTML = ''; $('pn').textContent = 'Ще немає діб із фактичними цінами.'; return; }
-    $('pn').textContent = `${G.dShort(P[0])} – ${G.dShort(P[P.length - 1])}, сума на 1 МВт (Україна — грн після витрат); відсоток — частка від найбільшого можливого.`;
+    $('pn').textContent = G.dShort(P[0])+' – '+G.dShort(P.at(-1))+' · '+(S.z==='UA'?'Після витрат':'Без плати за мережу');
     $('pt').innerHTML = HEAD + '<tbody>' + Z.map(z => { const R = P.map(d => rec(z, d)).filter(full); return R.length ? line(z, { n: R.length, fc: G.sum(R.map(r => r.real)), yday: G.sum(R.map(r => r.yday)), ideal: G.sum(R.map(r => r.ideal)), fc_loss: R.filter(r => r.real < 0).length }) : ''; }).join('') + '</tbody>'; pick($('pt'));
     const D = P.filter(d => full(rec(S.z, d))); $('dt').textContent = G.NAME[S.z] + ' по добах, ' + (S.z === 'UA' ? 'грн' : '€') + ' на 1 МВт'; if (!D.length) { $('p2').innerHTML = $('dd').innerHTML = ''; return; }
     const i = S.i == null || S.i >= D.length ? D.length - 1 : S.i, r = rec(S.z, D[i]);
-    G.panel($('p2'), G.dShort(D[i]), [['За прогнозом', eur(r.real, S.z), r.real >= 0 ? OK : BAD], ['«Як учора»', eur(r.yday, S.z)], ['Теоретичний максимум', eur(r.ideal, S.z)]], 'Наведіть на добу');
-    G.updown($('dd'), { vals: D.map(d => rec(S.z, d).real), labels:D.map(G.dShort),title:'Результат за добу', up: OK, down: BAD, sel: i, onSel: k => { S.i = k; period(); } });
+    G.panel($('p2'), G.dShort(D[i]), [['За планом', eur(r.real, S.z), r.real >= 0 ? OK : BAD], ['«Як учора»', eur(r.yday, S.z)], ['Теоретичний максимум', eur(r.ideal, S.z)]], 'Наведіть на добу');
+    G.updown($('dd'), {markEmpty:true, vals: D.map(d => rec(S.z, d).real), labels:D.map(G.dShort),title:'Результат за добу', up: OK, down: BAD, sel: i, onSel: k => { S.i = k; period(); } });
   }
   function hist() {
     const T = B.bt; if (!T || !T.tab) return; $('hist').style.display = 'flex';
@@ -182,5 +188,5 @@
   }).catch(e => G.err($('pr'), e));
 }
 </script>
-<script src="assets/explore.js?v=r75"></script><script src="assets/studio.js?v=r75"></script></body>
+<script src="assets/explore.js?v=r76"></script><script src="assets/studio.js?v=r76"></script></body>
 </html>

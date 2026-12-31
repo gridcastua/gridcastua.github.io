@@ -686,7 +686,7 @@ body main .day-name,body main #view-period{display:none}
  body[data-screen] main.wrap{
   --strip:44px;--toolbar:34px;--heading:18px;--inset:20px;--mode-gap:20px;--mode-side:2px
  }
- body main.home .edition-head,body main.wrap section .row.view-strip{
+ body main.home .edition-head,body main.wrap :is(section .row.view-strip,.row.view-strip){
   width:100%;min-height:var(--strip);padding:1px 0;align-items:center;gap:var(--inset);
   margin:0;border-bottom:1px solid var(--line);justify-content:flex-start
  }
@@ -695,22 +695,22 @@ body main .day-name,body main #view-period{display:none}
   font-size:var(--heading)!important;font-weight:540;letter-spacing:-.04em;line-height:1.15
  }
  body main.wrap section:has(>.view-strip, #rh, #oh),body[data-screen=data] main.wrap>section:first-child{row-gap:0!important}
- body main.wrap section .row.view-strip :is(#dates,#dc){
+ body main.wrap :is(section .row.view-strip,.row.view-strip) :is(#dates,#dc){
   margin-left:auto;gap:2px;flex-wrap:nowrap;width:max-content;align-items:center
  }
- body main.wrap section .row.view-strip .day-name{
+ body main.wrap :is(section .row.view-strip,.row.view-strip) .day-name{
   display:block;color:var(--mut);font-size:13px;white-space:nowrap;margin-right:16px
  }
- body main.wrap section .row.view-strip :is(#dates,#dc) input[type=date]{
+ body main.wrap :is(section .row.view-strip,.row.view-strip) :is(#dates,#dc) input[type=date]{
   width:153px;height:36px;padding:0 10px;font-size:15px;font-weight:400;color:var(--ink)
  }
- body main.wrap section .row.view-strip :is(#dates,#dc) .btn{
+ body main.wrap :is(section .row.view-strip,.row.view-strip) :is(#dates,#dc) .btn{
   font-size:22px;min-width:34px;padding:0 9px;color:var(--ink)
  }
- body main.wrap section .row.view-strip :is(#dates,#dc) .btn.ghost{
+ body main.wrap :is(section .row.view-strip,.row.view-strip) :is(#dates,#dc) .btn.ghost{
   font-size:12px;margin-left:8px;padding-left:15px;border-left:1px solid var(--line);border-radius:0;color:var(--mut)
  }
- body main.wrap section .row.view-strip :is(#dates,#dc) .btn:enabled:hover{color:var(--acc)}
+ body main.wrap :is(section .row.view-strip,.row.view-strip) :is(#dates,#dc) .btn:enabled:hover{color:var(--acc)}
  body main.wrap .view-strip :is(#cfg,#mode),body main.wrap.home .edition-head #horizons{
   width:auto;flex:none;gap:1px;padding:2px;border:0;background:var(--sel);border-radius:4px
  }
@@ -767,9 +767,9 @@ body main .day-name,body main #view-period{display:none}
 }
 @media(min-width:971px) and (max-width:1240px){
  body[data-screen] main.wrap{--inset:12px;--mode-gap:3px;--mode-side:5px}
- body main.wrap section .row.view-strip .day-name{display:none}
+ body main.wrap :is(section .row.view-strip,.row.view-strip) .day-name{display:none}
  body main.wrap .view-strip :is(#cfg,#mode) button{padding-inline:10px}
- body main.wrap section .row.view-strip :is(#dates,#dc) .btn.ghost:enabled{max-width:80px;white-space:normal;line-height:1.1}
+ body main.wrap :is(section .row.view-strip,.row.view-strip) :is(#dates,#dc) .btn.ghost:enabled{max-width:80px;white-space:normal;line-height:1.1}
 }
 @media(min-width:971px) and (max-width:1130px){
  body[data-screen] main.wrap{--heading:16px}
@@ -804,3 +804,290 @@ body main .day-name,body main #view-period{display:none}
  body[data-screen] main.wrap .view-strip :is(#dc,#dates) .btn[data-a]{min-width:26px;width:26px}
  body[data-screen] main.wrap .view-strip :is(#dc,#dates) input[type=date]{width:104px;font-size:12px}
 }
+
+ @media(min-width:981px){
+ body main .market-list .rail-score,#quality #marketsList .rail-score{padding:0 0 12px;margin:0 0 12px;border-bottom:1px solid var(--line);color:var(--mut);font-size:13px;line-height:1.4;letter-spacing:normal;text-align:left}
+ body main .market-list .rail-score .figure,#quality #marketsList .rail-score .figure{font-size:12px;line-height:1.4;white-space:nowrap;margin:0}
+ body main .market-list .rail-score strong,#quality #marketsList .rail-score strong{font-size:clamp(26px,2.2vw,33px);letter-spacing:-.045em;font-weight:620;color:var(--ink);margin-right:3px;font-variant-numeric:tabular-nums}
+ body main .market-list .rail-score small{font-size:12px;display:block}
+ body main [data-source=ser] .rail-score strong{font-size:clamp(18px,1.6vw,24px);letter-spacing:-.03em}
+ body main .market-list h3{margin-bottom:8px}
+ body main .market-list h3:has(+p){margin-bottom:4px}
+ body main:has([data-source=gz] .rail-score) #gh .in-rail,body main:has([data-source=xz] .rail-score) #xh .in-rail,body main:has([data-source=oz] .rail-score) #oh .total-mw,body main:has([data-source=ser] .rail-score) #unit{display:none}
+ }
+
+html{overflow-anchor:none;scroll-behavior:auto!important;}
+body main.fr-site [hidden],body main.fr-site [hidden].fr-pane{display:none!important}
+body main.fr-site.wrap{display:block!important;padding-top:0!important;min-width:0;min-height:calc(100svh - 64px)}
+body main.fr-site section{margin:0!important;padding-top:0!important;min-width:0}
+body main.fr-site .fr-pane{margin:0;min-width:0;animation:none!important}
+main.fr-site .fr-top,main.fr-site .fr-date,.fr-data{display:flex;align-items:center;justify-content:space-between;gap:8px 22px;min-height:46px;border-bottom:1px solid var(--line)}
+main.fr-site .fr-top{justify-content:flex-start}
+body[data-screen] main.fr-site .fr-top h1{display:block!important;font-size:18px!important;letter-spacing:-.035em;line-height:1.3;font-weight:560;margin:0!important;padding:4px 22px 4px 0;border-right:1px solid var(--line);white-space:nowrap;position:static;width:auto;height:auto;clip-path:none}
+main.fr-site .fr-tabs,.fr-range,#dayBtns{display:flex;align-items:center;gap:18px}
+main.fr-site :is(.fr-tabs,.fr-range) button,.fr-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;font:inherit;line-height:1.25;font-size:14px;font-weight:480;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:3px 6px;color:var(--mut);cursor:pointer}
+main.fr-site :is(.fr-tabs,.fr-range) button:is([aria-selected=true],[aria-pressed=true],[aria-expanded=true]){color:var(--acc);border-color:currentColor;font-weight:600}
+main.fr-site :is(.fr-tabs,.fr-range,#demandMarkets) button:hover{background:var(--hover);color:var(--ink)}
+main.fr-site button:disabled{opacity:.45;cursor:default}
+main.fr-site :focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+main.fr-site .fr-tabs.secondary{border-bottom:1px solid var(--line);gap:9px}
+main.fr-site .fr-tabs.secondary button{font-size:13px}
+main.fr-site .fr-tabs.secondary button[aria-selected=true]{background:var(--sel);border-color:transparent}
+body main.fr-site .view-strip{border-top:none!important;margin:0!important;min-width:0}
+main.fr-site .fr-sr{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip-path:inset(50%)}
+.fr-top select{max-width:min(43vw,440px);font-size:14px;color:var(--acc);font-weight:530;border:none;background-color:var(--bg)}
+.fr-about article,.fr-layout{display:grid;grid-template-columns:minmax(0,1fr) var(--rail-width,310px);gap:var(--rail-gap,30px)}
+.fr-about article{grid-template-columns:1fr 1fr;padding:44px 0;gap:7vw;text-align:left}
+.fr-about .about-intro{max-width:60ch}
+body main.fr-about .about-intro h2{font-size:clamp(26px,2.35vw,40px);letter-spacing:-.045em;line-height:1.1;margin:16px 0 18px}
+.fr-about p,.demand p{line-height:1.6;color:var(--mut);margin:14px 0;font-size:15px}
+.fr-kicker,.fr-muted{font-size:13px;color:var(--mut)}
+.fr-issue,.account{padding:14px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px}
+.fr-issue strong{font-size:18px;color:var(--acc)}
+.fr-faq h2{letter-spacing:-.025em;margin-bottom:18px}
+main.fr-site .fr-faq details,main.fr-site .balance details{border-bottom:1px solid var(--line)}
+main.fr-site :is(.fr-faq,.balance)>details>summary{cursor:pointer;padding:17px 0;font-size:15px;font-weight:510;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px}
+main.fr-site :is(.fr-faq,.balance)>details>summary:after{content:'+';color:var(--acc);font-size:20px;font-weight:420}
+main.fr-site :is(.fr-faq,.balance)>details[open]>summary:after{content:'−'}
+main.fr-site :is(.fr-faq,.balance) details p{margin:0 0 16px;font-size:14px}
+main.fr-site a.go-accuracy{display:inline-flex;align-items:center;gap:18px;font-size:15px;margin-top:10px;text-decoration:none;color:var(--on-acc);background:var(--acc);padding:12px 18px;border-radius:4px;font-weight:550}
+.fr-layout .balance{min-width:0}
+.fr-rail{border-left:1px solid var(--line);padding:14px 0 0 22px}
+.fr-rail h3{margin:0 0 4px;font-size:16px}
+#balanceBody{padding:25px 0 0;font-variant-numeric:tabular-nums}
+.total-demand{font-size:15px;color:var(--mut);margin:22px 0}
+.total-demand strong{font-size:clamp(36px,4vw,62px);font-weight:610;letter-spacing:-.05em;line-height:1.15;color:var(--ink)}
+#demandMarkets{margin-top:14px}
+body main.fr-site #demandMarkets button{width:100%;display:flex;justify-content:space-between;color:var(--ink);padding:10px;min-height:52px;border-left:3px solid transparent;border-bottom:1px solid var(--line)}
+body main.fr-site #demandMarkets button[aria-pressed=true]{border-left-color:var(--acc);background:var(--sel);color:var(--acc)}
+.share{height:24px;display:flex;gap:2px;overflow:hidden;border-radius:2px;margin-bottom:12px}
+.remainder{background:var(--acc)}
+.wind{background:var(--cool)}
+.sun{background:var(--fact)}
+.account{justify-content:space-between;font-size:15px;min-height:51px}
+.account b{font-size:18px;font-weight:570}
+.account i:not(.total){display:inline-block;width:10px;height:10px;margin-right:10px}
+.account small{font-size:12px;color:var(--mut);display:block;text-align:right}
+.account>div{text-align:right}
+.fr-summary{border-left:3px solid var(--acc);padding:2px 12px}
+.fr-summary b{color:var(--ink)}
+.samplehead,.fr-key{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:14px}
+.samplehead strong{color:var(--fact)}
+.fr-key{justify-content:flex-start;font-size:13px;gap:18px}
+.fr-key span:before{content:'';display:inline-block;width:17px;border-top:2px dashed currentColor;margin-right:7px;vertical-align:middle}
+.fr-key span+span:before{border-top-style:solid;color:var(--acc)}
+#samplePlot svg.atlas-graph{height:290px!important}
+body main.fr-site .fr-link{font-size:13px;color:var(--acc);text-align:left;justify-content:flex-start;padding-left:0}
+body[data-screen=battery] main.fr-site #sch svg.atlas-graph{height:132px!important;min-height:0!important}
+body[data-screen=battery] main.fr-site #pr-price{height:clamp(238px,calc(100svh - 478px),440px)!important}
+body[data-screen=battery] main.fr-site .primary-controls{display:flex!important;justify-content:space-between}
+body[data-screen=battery] main.fr-site:not([data-view="0"]) :is(#zs,#select-zs){display:none!important}
+body[data-screen=battery] main.fr-site:not([data-view="0"]) .primary-controls #zs{display:flex!important}
+body[data-screen=battery] main[data-view="1"] #dates{display:none}
+body[data-screen=battery] main.fr-site .fr-body>section{padding-block:14px}
+#ub>.inp{margin-block:6px}
+main.fr-site .fr-body #ub{margin-top:16px}
+.fr-data{min-height:38px;font-size:13px}
+.fr-data #view-period{display:block!important;font-weight:480}
+.fr-calendar{display:flex;padding:9px 0;border-bottom:1px solid var(--line)}
+.fr-calendar>.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+main.fr-site .fr-top .fr-range{margin-left:auto;gap:8px}
+body main.fr-site .fr-top .fr-range button{font-size:13px}
+body[data-screen=market] main.fr-site .fr-body #rh{display:none}
+body[data-screen=market] main.fr-site .fr-body .weather-controls{display:flex;justify-content:space-between}
+body[data-screen=market] main.fr-site .fr-body .weather-controls>.ctl{flex:1;justify-content:space-between}
+body[data-screen=market] main.fr-site [id=view-2] section:first-child{padding-block:15px!important}
+body[data-screen=market] main.fr-site #fuel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+body main.fr-site #gplot svg.atlas-graph{height:clamp(224px,38vh,390px)!important}
+main.fr-site .fr-pane section:not(.water)>.row:not(.view-strip){margin-top:8px}
+body[data-screen=supply] main.fr-site .water{margin-top:14px!important}
+body[data-screen=supply] main.fr-site .water .wv-chart{height:clamp(224px,40vh,430px)}
+body[data-screen=spreads] main.fr-site>section{gap:6px!important}
+body[data-screen=spreads] main.fr-site .fr-date h2{font-size:16px}
+body[data-screen=spreads] main.fr-site>section+section{margin-top:0}
+body main .table-scroll .t{overflow:visible}
+body main .table-scroll .t thead{position:sticky;top:0;z-index:3;background:var(--bg)}
+body main .table-scroll .t tbody th:first-child{position:sticky;left:0;background:var(--bg)}
+body main .table-scroll .t tbody tr.selected th:first-child{background:var(--sel)}
+@media(max-width:980px){
+.fr-layout,.fr-about article{display:flex;flex-direction:column;gap:12px}
+.fr-layout .fr-rail{order:-1;padding:0;border:0}
+.fr-rail h3,.fr-rail .fr-muted{display:none}
+#demandMarkets{display:flex;margin:0;gap:4px}
+body main.fr-site #demandMarkets button{justify-content:center;min-height:36px;font-size:13px;padding-inline:4px;border-left:0}
+#demandMarkets b{display:none}
+.fr-about article{padding:20px 0}
+.fr-about .fr-faq{margin-top:12px}
+body main.fr-site .fr-top{gap:10px}
+main.fr-site .fr-tabs{gap:8px}
+main.fr-site .fr-top select{max-width:28vw}
+body[data-screen=battery] main.fr-site .primary-controls{flex-wrap:wrap}
+body[data-screen=battery] main.fr-site:not([data-view="0"]) .primary-controls #zs{flex-wrap:wrap}
+}
+@media(max-width:740px){
+body[data-screen] #hdr .top h1{margin:0;font-size:clamp(12px,3.7vw,15px)!important;white-space:nowrap;letter-spacing:-.035em}
+ body[data-screen] main.fr-site>.upd{display:flex;align-items:center;font-size:12px;color:var(--mut);margin-top:12px}
+body main.fr-site .fr-top{display:flex;flex-wrap:wrap;gap:0;min-height:39px}
+body main.fr-site .fr-tabs{display:flex;justify-content:space-between;width:100%;gap:1px}
+body main.fr-site .fr-tabs button,body main.fr-site .fr-range button{font-size:13px;min-height:39px;padding:3px 4px;white-space:nowrap}
+body main.fr-site .fr-tabs button{flex:1 1 auto}
+body[data-screen=market] main.fr-site .fr-tabs button{font-size:12.5px}
+body main.fr-site .fr-top select{max-width:100%;width:100%;font-size:14px}
+body main.fr-site .fr-top label{display:flex;width:100%;min-width:0}
+body main.fr-site .fr-top .fr-range{display:flex;width:100%;justify-content:space-between;gap:1px}
+body main.fr-site .fr-top .fr-range button{font-size:12px;min-height:34px}
+.fr-data #view-period{font-size:12px}
+.fr-data #step button{font-size:12px;padding-inline:5px}
+main.fr-site .fr-date{gap:4px;min-height:39px}
+.fr-kicker,.fr-muted{font-size:12px}
+#dayBtns{gap:5px}#dayBtns button{font-size:12px}
+#balanceBody{padding-top:4px}
+.total-demand{margin:12px 0;font-size:14px}
+.account{min-height:39px;padding:8px 0;font-size:14px}
+.account b{font-size:15px}
+.fr-about p,.demand p{font-size:14px}
+body main.fr-site :is(.fr-faq,.balance)>details>summary{font-size:14px;padding:11px 0}
+body main.fr-site .fr-issue{font-size:14px;padding:10px 0}
+body[data-screen=battery] main.fr-site #pr-price{height:clamp(218px,calc(100svh - 484px),397px)!important}
+body[data-screen=battery] main.fr-site #sch svg.atlas-graph{height:107px!important}
+body[data-screen=market] main.fr-site #fuel{grid-template-columns:1fr 1fr}
+body[data-screen=spreads] main.fr-site .fr-date h2{font-size:14px}
+body[data-screen=spreads] main.fr-site .fr-date input{max-width:128px}
+body main.fr-site .chart-stage,body main.fr-site .chart{min-width:0}
+}
+@media(max-width:364px){
+body[data-screen=market] main.fr-site .fr-top .fr-tabs{display:grid;grid-template-columns:1fr 1fr}
+body main.fr-site .fr-tabs button{font-size:12px;min-height:34px}
+.fr-date .fr-kicker{max-width:94px}
+}
+body main.fr-site :is(.fr-tabs,.fr-range) button[aria-selected=true],body main.fr-site .fr-range button:is([aria-pressed=true],[aria-expanded=true]){color:var(--acc);border-bottom:2px solid var(--acc);background:var(--sel);font-weight:570}
+body main.fr-site .fr-tabs button{padding-inline:12px}
+body main.fr-site #dayBtns button{font-size:13px}
+.fr-about .fr-top h1{border-right:none!important}
+main.fr-site .fr-date input{font-size:14px;padding-inline:6px;border:none;background:var(--bg);width:141px}
+body main.fr-site #demandMarkets b{font-weight:570;font-variant-numeric:tabular-nums}
+body main.fr-site #sumBattery{display:none}
+body main.fr-site .fr-date #xh{margin:0}
+body[data-screen=supply] main.fr-site #view-1 .row h2{font-size:16px;letter-spacing:-.03em}
+body[data-screen=data] main.fr-site>section{gap:3px!important}
+body[data-screen=data] main.fr-site .chart-stage>.chart:has(#dataset)>.row{margin:0!important;min-height:0!important}
+body[data-screen=data] main.fr-site #unit{font-size:12px}
+body[data-screen=battery] main.fr-site #view-1 #pn{font-size:12px}
+body[data-screen=spreads] main.fr-site #view-0>.pair-row:has(~.chart-stage){margin:0}
+body[data-screen=spreads] main.fr-site #view-0 .primary-controls{justify-content:space-between}
+body[data-screen=supply] main.fr-site #view-1 .row{margin-top:0}
+@media(min-width:981px){
+ body[data-screen=spreads] main.fr-site #view-0>.pair-row:has(~.chart-stage){display:none}
+ body[data-screen=battery] main.fr-site .primary-controls #cfg{margin-inline:auto}
+ body[data-screen=battery] main.fr-site .primary-controls #select-zs{margin-right:auto}
+ body[data-screen=battery] main.fr-site .primary-controls #dates{margin-left:auto;margin-right:0}
+ body[data-screen=battery] main.fr-site[data-view="0"] .primary-controls{height:44px;min-height:44px}
+ body main.fr-site .water .wv-row{padding-block:4px}
+ body main.fr-site .fr-water .water{display:grid;grid-template-columns:minmax(0,1fr) var(--rail-width);gap:10px var(--rail-gap);align-items:start}
+ body main.fr-site .fr-water .water>div:not(.nums),body main.fr-site .fr-water .water>p,body main.fr-site .fr-water .water>svg,body main.fr-site .fr-water .water>details{grid-column:1}
+ body main.fr-site .fr-water .water .nums{grid-column:2;grid-row:1/8;display:block;border-left:1px solid var(--line);padding-left:20px;margin:0}
+ body main.fr-site .fr-water .water .nums>div{padding:14px 0;border:0;border-bottom:1px solid var(--line)}
+ body main.fr-site .fr-water .water .nums>div:first-child b{color:var(--acc);font-size:30px}
+ body main.fr-site .fr-water .water .nums>div b{font-size:20px}
+ body main.fr-site .fr-water .water>p{margin:0}
+ body main.fr-site .fr-water .water .wv-chart{height:clamp(270px,calc(100svh - 350px),505px)}
+}
+@media(max-width:980px){
+ body main.fr-site #sumBattery{display:block;padding-top:4px;font-size:13px;font-weight:550;color:var(--acc)}
+ body[data-screen=battery] main.fr-site .primary-controls{display:grid!important;grid-template-columns:1fr auto;gap:1px}
+ body[data-screen=battery] main.fr-site .primary-controls #cfg{grid-column:1/-1;grid-row:2;justify-content:space-between}
+ body[data-screen=battery] main.fr-site .primary-controls #dates{grid-column:2;grid-row:1}
+ body[data-screen=battery] main.fr-site:not([data-view="0"]) .primary-controls #zs{display:none!important}
+ body[data-screen=battery] main.fr-site:not([data-view="0"]) .primary-controls #select-zs{display:block!important}
+ body[data-screen=battery] main.fr-site #select-zs{max-width:110px}
+ body[data-screen=supply] main.fr-site #view-1 .row>div:first-child{display:none}
+ body[data-screen=supply] main.fr-site #view-1 .row{margin-top:0}
+ body[data-screen=battery] main.fr-site #view-1 #pn{margin:0!important}
+ body[data-screen=battery] main.fr-site #view-1 section>.row h2{display:none}
+ body[data-screen=battery] main.fr-site #view-1 section>.row{gap:4px}
+}
+@media(max-width:740px){
+ body main.fr-site .fr-tabs button{padding-inline:3px;font-size:12.5px}
+ body main.fr-site #dayBtns button{font-size:12px}
+ body main.fr-site .fr-tabs,.fr-top .fr-range{width:100%}
+ body[data-screen=data] main.fr-site .fr-data #step{display:flex!important}
+ body main.fr-site .fr-data #step button{min-height:32px}
+ body main.fr-site .fr-top select{padding:2px 0;min-height:35px}
+ body[data-screen=supply] main.fr-site .water .nums{display:grid;grid-template-columns:1fr 1fr;margin:8px 0;gap:8px}
+ body[data-screen=supply] main.fr-site .water .nums b{font-size:17px}
+}
+
+body main.fr-site #demandMarkets button{border-top:none;border-right:none;background:none;font-family:inherit;font-size:14px;cursor:pointer;border-radius:0;align-items:center}
+body main.fr-site #demandMarkets button:hover{background:var(--hover)}
+body main.fr-site #demandMarkets button[aria-pressed=true]{background:var(--sel)}
+.fr-site #rangeResult{margin-top:13px}
+.fr-site #rangeResult strong{font-size:28px;font-weight:590;line-height:1.3;letter-spacing:-.04em;color:var(--ink)}
+.fr-site .fr-flow #xd input,body main.fr-site #xd button{font-size:14px;min-height:32px;border:0;background:transparent;padding:2px 7px}
+body main.fr-site .fr-flow #xd{gap:3px;justify-content:flex-end;flex-wrap:nowrap}
+body main.fr-site .fr-flow #xd .ghost{font-size:12px}
+body main.fr-site .fr-date input{max-width:143px}
+body main.fr-site #select-gz,body main.fr-site #select-xz{display:none}
+body[data-screen=market] main.fr-site #fuel .card{min-width:0}
+body main.fr-site :is(.fr-flow,.fr-gas) h2{font-size:16px}
+body main.fr-site .fr-flow p{margin-top:2px!important;font-size:12px}
+body[data-screen=battery] main.fr-site #view-1>section>.row h2{display:none}
+body main.fr-site #view-1 #pn{margin:0!important}
+body[data-screen=battery] main.fr-site #view-1 #dt{font-size:16px!important}
+body[data-screen=battery] main.fr-site #view-1 #dt+.legend{margin-left:0}
+@media(min-width:981px){
+ body[data-screen=battery] main.fr-site #view-1{display:grid;grid-template-columns:minmax(0,1fr) var(--rail-width);gap:0 var(--rail-gap)}
+ body[data-screen=battery] main.fr-site #rangeResult{grid-column:2;grid-row:1;padding:12px 0 0 20px;border-left:1px solid var(--line);margin-top:0}
+ body[data-screen=battery] main.fr-site #view-1>section{grid-column:1;grid-row:1;padding-top:0}
+ body[data-screen=battery] main.fr-site #view-1 #chart-dd{height:clamp(235px,calc(100svh - 365px),495px)!important}
+ body[data-screen=battery] main.fr-site #view-1>.fr-more{grid-column:1}
+}
+@media(max-width:980px){
+ body main.fr-site :is(#gz,#xz){display:none!important}
+ body main.fr-site :is(#select-gz,#select-xz){display:block!important;border:0;min-height:35px;background-color:var(--bg);font-size:13px;padding:3px 20px 3px 0;max-width:122px;color:var(--acc)}
+ body main.fr-site .fr-flow #xd .ghost{display:none}
+ body main.fr-site .fr-flow #xd input{font-size:13px;padding:2px;max-width:120px}
+ body main.fr-site .flow-tools{width:100%;justify-content:space-between;gap:2px;flex-wrap:nowrap}
+ body main.fr-site .fr-flow{gap:1px}
+ body main.fr-site .fr-flow>div:first-child{width:100%}
+ body main.fr-site .fr-flow #xd button{padding-inline:5px;min-width:20px}
+ body main.fr-site #demandMarkets button{font-size:13px}
+ body main.fr-site #demandMarkets button[aria-pressed=true]{border-bottom:2px solid var(--acc)}
+ body main.fr-site .fr-flow h2,body main.fr-site .fr-gas h2{font-size:14px}
+ body main.fr-site .fr-flow p{font-size:12px}
+ body[data-screen=market] main.fr-site #fuel .card{padding:7px 5px;gap:2px}
+ body[data-screen=market] main.fr-site #fuel .card .lab{font-size:12px}
+ body[data-screen=market] main.fr-site #view-2>section:first-child{padding:4px 0!important}
+ body main.fr-site #rangeResult{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+ body main.fr-site #rangeResult strong{font-size:20px}
+ body[data-screen=battery] main.fr-site #view-1>section>.row{justify-content:space-between}
+ body[data-screen=battery] main.fr-site #view-1 #pn{font-size:12px}
+ body[data-screen=battery] main.fr-site #view-1>section{padding-top:0}
+ body[data-screen=battery] main.fr-site #per{gap:5px;min-width:0;max-width:100%}
+ body[data-screen=battery] main.fr-site #per button{font-size:12px}
+ body[data-screen=battery] main.fr-site #per button.on{padding-inline:4px}
+}
+
+.fr-totals{margin-top:12px;border-top:1px solid var(--line)}
+.fr-totals h3{font-size:16px;letter-spacing:-.03em;margin:12px 0}
+.fr-totals button{border:none;border-bottom:1px solid var(--line);border-left:3px solid transparent;background:none;min-height:50px;display:flex;align-items:center;justify-content:space-between;width:100%;font:inherit;font-size:14px;color:var(--ink);padding:8px 10px;cursor:pointer}
+.fr-totals button b{font-weight:560;font-variant-numeric:tabular-nums}
+.fr-totals button[aria-pressed=true]{border-left-color:var(--acc);background:var(--sel);color:var(--acc)}
+.fr-totals button:hover{background:var(--hover)}
+@media(max-width:980px){.fr-totals{display:none}}
+@media(min-width:981px){
+ body[data-screen=battery] main.fr-site[data-view="1"] .primary-controls #zs{display:none!important}
+ body[data-screen=battery] main.fr-site[data-view="1"] .primary-controls #select-zs{display:block!important}
+}
+@media(max-width:360px){
+ body[data-screen=battery] main.fr-site #per{gap:3px;min-width:124px}
+ body[data-screen=battery] main.fr-site #view-1 #pn{max-width:135px}
+ body[data-screen=battery] main.fr-site #rangeResult strong{font-size:18px}
+}
+
+body main.fr-site #samplePanel{background:none;padding:10px 0;font-size:14px;border-top:1px solid var(--line)}
+body main.fr-site #hindsight{min-height:30px}
+body main.fr-site #hindsight+.row{margin-top:3px!important}
+body main.fr-site #samplePlot .chart-dock summary{font-size:13px}
+
+/* Між результатом і довідкою лишаємо тільки межу графіка. */
+body[data-screen=battery] main .price-view > details.topic:has(#k){border-bottom:0;padding-bottom:0}

@@ -63,7 +63,7 @@ const G = (() => {
       document.addEventListener('pointerdown',e=>{if(nav.classList.contains('expanded')&&!h.contains(e.target))setOpen(false)})
       toggle.onclick = () => setOpen(!nav.classList.contains('expanded'));
       matchMedia('(max-width:970px)').addEventListener('change',()=>setOpen(false))
-      document.addEventListener('keydown', e => { if(e.key === 'Escape' && nav.classList.contains('expanded')){setOpen(false); toggle.focus()} });
+      document.addEventListener('keydown', e => { if(e.key === 'Escape' && nav.classList.contains('expanded')){setOpen(false); toggle.focus({preventScroll:true})} });
     }
     if (f) f.innerHTML = `<footer><div class="wrap"><span>Прогноз має інформаційний характер і не є торговою чи інвестиційною порадою.</span><span>Дані: ENTSO-E, HUPX, OPCOM, SEEPEX, TGE, OKTE, ОР України, Open-Meteo, AGSI, JAO, НЕК «Укренерго», hydroinfo.hu</span><span id="upd-all"></span></div></footer>`;
   }
@@ -186,7 +186,7 @@ const G = (() => {
   }
   function paint(svg,o){
     svg.refreshDelta=()=>paint(svg,svg.config)
-    const withDiff=svg.showDelta===true||(o.price&&o.series.length>1&&['line','hourbars'].includes(o.kind))||(svg.id==='chart-dataset'&&o.series.length>1)||svg.id==='chart-two'
+    const withDiff=svg.id!=='pr-price'&&svg.id!=='chart-dataset'&&svg.showDelta===true||(svg.id!=='pr-price'&&o.price&&o.series.length>1&&['line','hourbars'].includes(o.kind))
     svg.style.minHeight=withDiff?'220px':''
     const w=svg.clientWidth,H=svg.clientHeight
     if(!w||!H)return
@@ -255,6 +255,10 @@ const G = (() => {
         }
       }
     }
+    if(o.markEmpty)total.forEach((v,j)=>{
+      if(!Number.isFinite(v))g+=svgText(X(j),Y(0)-6,'×','middle','var(--mut)')
+      else if(!v)g+=line(X(j)-Math.min(7,dx*.3),Y(0),X(j)+Math.min(7,dx*.3),Y(0),'var(--acc)',2)
+    })
     const guide=X(i)
     if(withDiff){
      const zero=B+44,amp=Math.max(.001,...delta.filter(Number.isFinite).map(Math.abs))
@@ -439,7 +443,7 @@ const G = (() => {
   function panel(el, t, items, hint) {
     el.innerHTML = `<span class="t num">${esc(t)}</span>` + items.map(([l, v, c]) => `<span class="it">${esc(l)} <b class="num" style="${c ? 'color:' + c : ''}">${esc(v)}</b></span>`).join('') + (hint ? `<span class="hint">${esc(hint)}</span>` : '');
   }
-  function marketList(plot, source, title, caption, describe, selected) {
+  function marketList(plot, source, title, caption, describe, selected, override) {
     const el=document.getElementById(plot), controls=document.getElementById(source)
     if(!el||!controls)return
     if(!el.rail){
@@ -456,16 +460,34 @@ const G = (() => {
         const {caption,describe,selected}=el.rail
         const buttons=[...controls.querySelectorAll('button[data-k]')]
         const multi=source==='ser', dense=buttons.length>7
-        const html='<h3>'+esc(title)+'</h3><p>'+esc(caption)+'</p>'+buttons.map(b=>{
+        let focusRow={}
+        const rows=buttons.map(b=>{
           const k=b.dataset.k
           const active=selected==null?b.classList.contains('on'):String(selected)===k
           const {label,value,note,series,color}=describe(k)
-          const name=label||b.textContent
+          if(active)focusRow={value,note}; const name=label||b.textContent
           const icon=multi?'<i style="--key:'+esc(color)+'"></i>':''
           return '<button type="button" aria-pressed="'+active+'" data-choice="'+esc(k)+'">'+icon+
             '<span>'+esc(name)+(note?'<small>'+esc(note)+'</small>':'')+'</span>'+
             (series&&!dense?profile(series):'')+'<b>'+esc(value??'—')+'</b></button>'
         }).join('')
+        const props={
+          zs:['Очікуваний результат за добу','', (focusRow.note||'')+' · 1 МВт'],
+          rz:['Вітер і сонце · оцінка за добу','ГВт·год',''],
+          gz:['Остання заповненість сховищ','%',''],
+          xz:['Сальдо за добу','ГВт·год','Експорт (+) та імпорт (−)'],
+          oz:['Недоступна потужність','МВт',caption],
+          nz:['Виробіток АЕС','ГВт·год',caption.split(' · ')[0]+(focusRow.note?' · '+focusRow.note:'')],
+          ser:['Вибрано на графіку','',document.getElementById('unit')?.textContent||''],
+          pairs:['Піковий спред','€/МВт·год','']
+        }[source]
+        if(!props)return
+        let [heading,unit,detail]=props
+        let number=multi?caption:focusRow.value??'—'
+        if(source==='zs'){const m=number.match(/ (грн|€)$/);if(m){unit=m[1];number=number.slice(0,-m[0].length)}}
+        if(el.rail.override){const info=el.rail.override;number=info.value;heading=info.title;detail=info.detail}
+        const group=multi?title:source==='pairs'?title:'Ринки'
+        const html='<div class="rail-score"><div>'+esc(heading)+'</div><div class="figure"><strong>'+esc(number)+'</strong> '+esc(unit)+'</div>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</div><h3>'+esc(group)+'</h3>'+(source==='pairs'?'<p>'+esc(caption)+'</p>':'')+rows
         if(aside.content===html)return
         const key=aside.contains(document.activeElement)?document.activeElement.dataset.choice:null
         aside.content=html
@@ -483,7 +505,7 @@ const G = (() => {
       el.rail={update}
       media.addEventListener('change',update)
     }
-    Object.assign(el.rail,{caption,describe,selected})
+    Object.assign(el.rail,{caption,describe,selected,override})
     el.rail.update()
   }
   function profile(values){
@@ -499,7 +521,7 @@ const G = (() => {
   }
   function seg(el, opts, cur, on) {
     el.innerHTML = opts.map(([k, n]) => `<button data-k="${esc(k)}" class="${k === cur ? 'on' : ''}" role="tab" aria-selected="${k === cur}">${esc(n)}</button>`).join('');
-        if(['zs','tabs','mode','rz'].includes(el.id)){
+        if(['zs','tabs','mode','rz','gz','xz'].includes(el.id)){
       const select=el.mirror??=document.createElement('select')
       if(!select.isConnected){select.className='narrow-select';select.id='select-'+el.id;select.setAttribute('aria-label',el.getAttribute('aria-label'));el.before(select)}
       if(select.source!==JSON.stringify(opts)){select.replaceChildren(...opts.map(([k,n])=>new Option(n,k)));select.source=JSON.stringify(opts)}

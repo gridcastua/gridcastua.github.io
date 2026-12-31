@@ -7,9 +7,9 @@
 <meta name="description" content="Графік зупинок енергоблоків і недоступної потужності за країнами. Перегляньте добовий виробіток АЕС, запаси енергії ГЕС і рівень Дунаю.">
 <link rel="canonical" href="https://gridcast.com.ua/supply">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r75"><link rel="stylesheet" href="assets/font.css?v=r75"><link rel="stylesheet" href="assets/app.css?v=r75"><link rel="stylesheet" href="assets/atlas.css?v=r75">
-<link rel="icon" href="assets/signal.svg?v=r75">
-<link rel="stylesheet" href="assets/edition.css?v=r75"><link rel="stylesheet" href="assets/charts.css?v=r75"><style>
+<link rel="stylesheet" href="assets/theme.css?v=r76"><link rel="stylesheet" href="assets/font.css?v=r76"><link rel="stylesheet" href="assets/app.css?v=r76"><link rel="stylesheet" href="assets/atlas.css?v=r76">
+<link rel="icon" href="assets/signal.svg?v=r76">
+<link rel="stylesheet" href="assets/edition.css?v=r76"><link rel="stylesheet" href="assets/charts.css?v=r76"><style>
 .water{--a:var(--acc);--dim:var(--mut);--rule:var(--line);--past:#536ea0;--fill:#edf2f6;--range:#d6e3ed;--gold:#a55314;min-width:0}
 [data-theme=dark] .water{--past:#93baf2;--fill:#1b353c;--range:#1b353c;--gold:#ffc184}
 .water .wv-row,.water .wv-nav,.water .keys,.water summary{display:flex;align-items:center;gap:14px}
@@ -52,7 +52,7 @@
 .water .keys{gap:6px 12px;font-size:11px}
 .water .wv-chart{height:182px}
 .water .pick,.water small{font-size:11px}}
-</style><link rel="stylesheet" href="assets/studio.css?v=r75"></head>
+</style><link rel="stylesheet" href="assets/studio.css?v=r76"></head>
 <body data-screen="supply">
 <div id="hdr"></div>
 <main class="wrap">
@@ -79,7 +79,7 @@
 <section class="water" id="level"><h2 id="dh">Рівень води в Дунаї</h2><p></p></section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r75"></script>
+<script src="assets/app.js?v=r76"></script>
 <script>
 {
   G.shell('supply.html');
@@ -213,5 +213,5 @@ blocks.forEach((block,t)=>{
   Promise.all([G.load('market'), G.load('supply')]).then(([m, x]) => { M = m; X = x; out(); npp(); water(X); }).catch(e => G.err($('oplot'), e));
 }
 </script>
-<script src="assets/explore.js?v=r75"></script><script src="assets/studio.js?v=r75"></script></body>
+<script src="assets/explore.js?v=r76"></script><script src="assets/studio.js?v=r76"></script></body>
 </html>

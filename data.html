@@ -7,9 +7,9 @@
 <meta name="description" content="Історія цін на електроенергію в Україні та сусідніх країнах. Порівняйте погодинні ціни РДН за період, завантажте прогнози та похибки у CSV.">
 <link rel="canonical" href="https://gridcast.com.ua/data">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r75"><link rel="stylesheet" href="assets/font.css?v=r75"><link rel="stylesheet" href="assets/app.css?v=r75"><link rel="stylesheet" href="assets/atlas.css?v=r75">
-<link rel="icon" href="assets/signal.svg?v=r75">
-<link rel="stylesheet" href="assets/edition.css?v=r75"><link rel="stylesheet" href="assets/charts.css?v=r75"><link rel="stylesheet" href="assets/studio.css?v=r75"></head>
+<link rel="stylesheet" href="assets/theme.css?v=r76"><link rel="stylesheet" href="assets/font.css?v=r76"><link rel="stylesheet" href="assets/app.css?v=r76"><link rel="stylesheet" href="assets/atlas.css?v=r76">
+<link rel="icon" href="assets/signal.svg?v=r76">
+<link rel="stylesheet" href="assets/edition.css?v=r76"><link rel="stylesheet" href="assets/charts.css?v=r76"><link rel="stylesheet" href="assets/studio.css?v=r76"></head>
 <body data-screen="data">
 <div id="hdr"></div>
 <main class="wrap">
@@ -31,7 +31,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r75"></script>
+<script src="assets/app.js?v=r76"></script>
 <script>
 {
   G.shell('data.html');
@@ -76,10 +76,31 @@
       if (x.h) return v[x.h - 1] ?? null; const q = v.filter(y => y != null); return q.length ? (S.ds === 'wind' || S.ds === 'sun' || S.ds === 'ex' ? q.reduce((a, b) => a + b, 0) / 1000 : q.reduce((a, b) => a + b, 0) / q.length) : null; }) }));
     return { ds, X, ser, daily };
   }
+  function datesAvailable(){
+   const keys=DS[S.ds].keys.filter(k=>S.on[k])
+   return allDays().filter(d=>keys.some(k=>{const v=get(S.ds,k,d);return Array.isArray(v)?v.some(Number.isFinite):Number.isFinite(v)}))
+  }
+  function preset(count){
+   const days=datesAvailable()
+   if(!days.length)return
+   S.to=$('to').value=days.at(-1)
+   S.from=$('from').value=[days[0],G.addDays(S.to,1-count)].sort().at(-1)
+   S.h=null;draw()
+  }
+  document.addEventListener('click',e=>{if(e.target.matches('[data-length]'))preset(+e.target.dataset.length)})
   function draw() {
     $('view-period').textContent=[S.from,S.to].map(d=>d.split('-').reverse().join('.')).join(' – ')
     saveView({set:S.ds,series:DS[S.ds].keys.filter(k=>S.on[k]).join(','),step:S.step,from:S.from,to:S.to});
     const ds = DS[S.ds];
+    const bar=document.getElementById('rangeBar')
+    if(bar){
+     const days=datesAvailable()
+     for(const btn of bar.querySelectorAll('[data-length]')){
+      const start=days.length&&G.addDays(days.at(-1),1-Number(btn.dataset.length))
+      btn.disabled=!days.length||days[0]>start
+      btn.setAttribute('aria-pressed',!btn.disabled&&S.to===days.at(-1)&&S.from===start)
+     }
+    }
     $('ds').innerHTML = Object.entries(DS).map(([k, v]) => `<option value="${k}"${k === S.ds ? ' selected' : ''}>${G.esc(v.name)}</option>`).join('');
     G.seg($('step'), ds.daily ? [['d', 'Доба']] : [['h', 'Година'], ['d', 'Доба']], ds.daily ? 'd' : S.step, k => { S.step = k; S.h = null; draw(); });
     $('ser').innerHTML = ds.keys.map(k => `<button data-k="${k}" class="${S.on[k] ? 'on' : ''}" aria-pressed="${!!S.on[k]}" style="${S.on[k] ? 'border-color:' + color(k) : ''}"><i class="sw" style="${k.endsWith('·ф') ? 'border:2px solid ' + color(k) + ';box-sizing:border-box' : 'background:' + color(k)}"></i>${G.esc(label(k))}</button>`).join('');
@@ -118,11 +139,12 @@
     };
   }
   Promise.all([G.load('forecast'), G.load('market'), G.load('cross').catch(() => ({})), G.load('supply').catch(() => ({}))]).then(([f, m, c, x]) => {
+    document.addEventListener('rangesready',draw,{once:true});
     F = f; M = m; C = c.days || {}; X = x; const d = allDays(); S.to = d[d.length - 1]; S.from = d[Math.max(0, d.length - 7)];
     $('from').min = $('to').min = d[0]; $('from').max = $('to').max = S.to; $('from').value = S.from; $('to').value = S.to;
     $('from').onchange = e => { S.from = e.target.value; if (S.from > S.to) S.to = S.from, $('to').value = S.to; S.h = null; draw(); };
     $('to').onchange = e => { S.to = e.target.value; if (S.to < S.from) S.from = S.to, $('from').value = S.from; S.h = null; draw(); };
-    $('ds').onchange = e => { S.ds = e.target.value; const k = DS[S.ds].keys; S.on = {}; k.slice(0, 3).forEach(x => S.on[x] = true); if (S.ds === 'wind' || S.ds === 'sun') S.on = { DE: true, 'DE·ф': true }; S.h = null; draw(); };
+    $('ds').onchange = e => { S.ds = e.target.value; const k = DS[S.ds].keys; S.on = {}; k.slice(0, 3).forEach(x => S.on[x] = true); if (S.ds === 'wind' || S.ds === 'sun') S.on = { DE: true, 'DE·ф': true }; S.h = null; if(datesAvailable().length)preset(7);else draw(); };
     const q=new URLSearchParams(location.search);
     if(Object.hasOwn(DS,q.get('set'))){
       S.ds=q.get('set'); $('ds').value=S.ds;
@@ -131,9 +153,9 @@
       if(q.get('step')==='d')S.step='d';
       if(d.includes(q.get('from'))&&d.includes(q.get('to'))&&q.get('from')<=q.get('to')){S.from=$('from').value=q.get('from');S.to=$('to').value=q.get('to')}
     }
-    draw();
+    if(!q.has('from')&&datesAvailable().length)preset(7);else draw();
   }).catch(e => G.err($('tab'), e));
 }
 </script>
-<script src="assets/explore.js?v=r75"></script><script src="assets/studio.js?v=r75"></script></body>
+<script src="assets/explore.js?v=r76"></script><script src="assets/studio.js?v=r76"></script></body>
 </html>

@@ -64,22 +64,22 @@
     msg.textContent=notes.join(' ');msg.hidden=!notes.length
    }else{axisKey='';msg.hidden=true}
    if(!d.open)return
-   const rows=[...o.series]
+   const rows=[...(o.tableRows||o.series)]
    if(o.band?.lo)rows.push({name:'Нижня межа',vals:o.band.lo},{name:'Верхня межа',vals:o.band.hi})
    if(o.price&&rows.length>=2)rows.push({name:o.diffName||'Прогноз − факт',vals:rows[0].vals.map((v,i)=>v==null||rows[1].vals[i]==null?null:v-rows[1].vals[i])})
-   const labels=o.full||o.labels,signature=JSON.stringify([labels,rows.map(r=>[r.vals,r.name])])
+   const labels=o.tableRows?o.labels.map(l=>l.replace(/^Година /,'')):o.full||o.labels,signature=JSON.stringify([labels,rows.map(r=>[r.vals,r.name])])
    if(previous!==signature){
     previous=signature
     const table=node('table','t'),head=node('thead',''),body=node('tbody','')
     const first=node('tr','')
-    first.append(node('th','',o.hours?'Час':'Період'))
+    first.append(node('th','',o.tableRows?'Година':o.hours?'Час':'Період'))
     rows.forEach((r,k)=>first.append(node('th','',r.name||r.nm||('Ряд '+(k+1)))))
     head.append(first)
     labels.forEach((l,i)=>{
      const tr=node('tr',''),cell=node('th',''),choice=node('button','value-link',String(l||i+1))
-     choice.type='button';choice.onclick=()=>{svg.config.onSel(i);if(!dock.classList.contains('side-table'))d.open=false;svg.focus({preventScroll:true});svg.scrollIntoView({block:'center'})}
+     choice.type='button';choice.onclick=()=>{svg.config.onSel(i);choice.focus({preventScroll:true})}
      tr.onclick=e=>{if(!choice.contains(e.target)&&!getSelection().toString())choice.click()};cell.append(choice);tr.append(cell)
-     rows.forEach(r=>tr.append(node('td','',o.digits&&Number.isFinite(r.vals[i])?G.fmt(r.vals[i],o.digits).replace('-','−'):num(r.vals[i]))))
+     rows.forEach(r=>tr.append(node('td','',o.digits&&Number.isFinite(r.vals[i])?G.fmt(r.vals[i],r.precision??o.digits).replace('-','−'):num(r.vals[i]))))
      body.append(tr)
     })
     table.append(head,body);holder.replaceChildren(table)
@@ -138,7 +138,7 @@ const full=node('span','full-name',b.textContent),code=node('span','iso-code',b.
     choose.onchange=()=>rows[+choose.value].click()
    }
    new MutationObserver(routes).observe(by('xtab'),{childList:true});routes()
-   wrapText(tab,'Потужність і ціни за напрямками')
+   wrapText(tab,'Усі напрямки перетину')
  }
  const listener=new MutationObserver(changes=>{
   if(changes.some(c=>(c.target.matches?.('svg.atlas-graph')&&!c.target.dock)||[...c.addedNodes].some(v=>v.nodeName==='svg'||v.querySelector?.('svg.atlas-graph'))))scan()
@@ -169,6 +169,10 @@ const full=node('span','full-name',b.textContent),code=node('span','iso-code',b.
   summary.textContent='Як читати графік'
   help.append(summary,content)
   first.after(help)
+  if(page==='spreads.html'){
+    summary.textContent='Розрахунок і джерела'
+    help.append($('srcl'))
+  }
   if(['battery.html','accuracy.html','data.html'].includes(page)){
    summary.textContent='Про графік і джерела даних'
    help.append($('srcl'))
@@ -197,21 +201,6 @@ const full=node('span','full-name',b.textContent),code=node('span','iso-code',b.
   const t=$('stats').previousElementSibling
   t.hidden=true;t.style.display="none"
   fold($('stats'),'Підсумки за добу',document.querySelector('.peaklist'))
- }
- const jumps={
-  'market.html':[['rh','Вітер і сонце'],['load','Попит і газ'],['gh','Запаси газу'],['xh','Імпорт і експорт']],
-  'supply.html':[['oh','Недоступна потужність'],['nplot','Атомна генерація'],['rh2','Витрата води'],['wh','Запаси енергії ГЕС'],['dh','Рівень Дунаю']],
-  'accuracy.html':[['plot','За добу'],['sum','За період'],['plot2','Пікові години'],['ht','Карта похибок']],
-  'battery.html':[['pr','Розклад'],['pn','За період'],['hist','Історія']],
-  'spreads.html':[['two','Різниця цін'],['xh','Ціни перетинів']]
- }[page]
- if(jumps){
-  const top=main.querySelector('h1'),row=document.createElement('div'),sel=document.createElement('select')
-  row.className='section-nav';top.before(row);row.append(top,sel)
-  sel.setAttribute('aria-label','Перейти до розділу на сторінці')
-  sel.add(new Option('Перейти до',''))
-  for(const [id,label] of jumps)if($(id))sel.add(new Option(label,id))
-  sel.onchange=()=>{if(sel.value){let target=$(sel.value).closest('section');target.scrollIntoView({block:'start'});sel.selectedIndex=0}}
  }
 })()
 
@@ -260,20 +249,4 @@ if(stats&&matchMedia('(min-width:1150px) and (min-height:870px)').matches)stats.
  document.addEventListener('change',releaseAll,true)
  document.addEventListener('click',e=>{if(e.target.closest('button:not(.release-hour),nav a'))releaseAll()},true)
  document.addEventListener('keydown',e=>{if(e.key==='Escape')releaseAll()})
-})()
-
-;(()=>{
- const article=document.querySelector('article.prose')
- if(!article)return
- const intro=document.createElement('div'),nav=document.createElement('nav'),topics=document.createElement('div')
- intro.className='model-intro';topics.className='model-topics'
- nav.setAttribute('aria-label','Зміст сторінки')
- intro.append(article.querySelector('h1'),article.querySelector('.lead'),nav)
- article.querySelectorAll('details.topic').forEach(d=>{
-   const summary=d.querySelector('summary'),btn=document.createElement('button')
-   btn.type='button';btn.textContent=summary.textContent
-   btn.onclick=()=>{d.open=true;summary.focus({preventScroll:true});d.scrollIntoView({block:'start'})}
-   nav.append(btn);topics.append(d)
- })
- topics.prepend(article.querySelector('.guide'));article.append(intro,topics)
 })()

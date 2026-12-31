@@ -78,29 +78,173 @@
 })()
 
 ;(()=>{
- const q=s=>document.querySelector(s),page=document.body.dataset.screen
- const phone=matchMedia('(max-width:970px)'),desk=matchMedia('(min-width:971px)')
- const header=q('#hdr .top>.wrap'),updated=q('#hdr .upd')
- if(!header)return
- if(page==='index')return
- const heading=q('.section-nav')||q('main h1')
- if(!heading||!updated)return
- const origin=heading.parentElement
- const row=q('.primary-controls,.weather-controls')||q('#oh')?.closest('.row')
- if(row)row.classList.add('view-strip')
- const pair=q('.pair-row'),net=q('#net'),legend=q('.spread-head')
- const stamp=q('main .chart:not(.filterbox .chart) .panel')||q('.model-intro .lead')
- const position=()=>{
-   if(pair&&net&&legend)(desk.matches?legend:pair).append(net)
-   if(phone.matches&&stamp){
-     header.querySelector('.menu-toggle').before(heading)
-     stamp.after(updated)
-   }else{
-     header.querySelector('nav').after(updated)
-     if(desk.matches&&row)row.prepend(heading)
-     else origin.prepend(heading)
-   }
-   origin.classList.toggle('vacant',origin.matches('section')&&!origin.children.length)
+const page=document.body.dataset.screen,main=document.querySelector('main')
+const $=id=>document.getElementById(id),q=(s,r=document)=>r.querySelector(s),node=(tag,cn='',txt='')=>{const el=document.createElement(tag);el.className=cn;el.textContent=txt;return el}
+if(!main||!['data','market','supply','spreads','battery'].includes(page))return
+const sections=[...main.querySelectorAll(':scope>section')]
+const top=node('div','fr-top'),title=q('h1',main)
+main.classList.add('fr-site')
+main.prepend(top);top.append(title)
+function fold(text,...items){
+ const d=node('details','topic fr-more')
+ d.append(node('summary','',text),...items.filter(Boolean));return d
+}
+function tabs(parent,items,name,sub=false){
+ const bar=node('div',sub?'fr-tabs secondary':'fr-tabs')
+ bar.setAttribute('role','tablist');bar.setAttribute('aria-label',name)
+ bar.style.setProperty('--count',items.length);parent.append(bar)
+ const tabs=[]
+
+
+ function set(i,focus=false){
+   items.forEach(([label,pane],j)=>{
+    const active=i===j
+    pane.hidden=!active;tabs[j].tabIndex=active?0:-1;tabs[j].setAttribute('aria-selected',active)
+   })
+   if(focus)tabs[i].focus({preventScroll:true})
+   main.dataset[sub?'subview':'view']=String(i)
+   if(!sub)G.status(({market:i===3?'supply':'market',supply:i===1?'market':'supply',battery:'bess',spreads:i?'cross':'forecast'})[page])
  }
- phone.addEventListener('change',position);desk.addEventListener('change',position);position()
+ items.forEach(([label,pane],i)=>{
+  const id=(sub?'sub-':'view-')+i,b=node('button','',label)
+  b.type='button';b.id=id+'-btn';b.setAttribute('role','tab');b.setAttribute('aria-controls',id)
+  pane.id=id;pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby',b.id);pane.classList.add('fr-pane')
+  bar.append(b);tabs.push(b);b.onclick=()=>set(i)
+  b.onkeydown=e=>{let n=items.length,k={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];if(k!==undefined){e.preventDefault();set(k,true)}}
+ })
+ set(0)
+}
+function panel(cls=''){const div=node('div','fr-body '+cls);main.append(div);return div}
+function move(parent,...items){parent.append(...items.filter(Boolean))}
+if(page==='market'){
+ const [intro,renew,gas,stats,stores,exchange]=sections
+ const wind=panel(),demand=panel('demand'),fuel=panel(),trade=panel()
+ const head=q('.weather-controls')||$('rh').closest('.row')
+ head.classList.add('view-strip')
+ move(wind,renew)
+ move(fuel,gas,stores,fold('Запаси газу за країнами',$('gst')))
+ move(trade,exchange)
+ const gasHelp=q('#gh').parentElement.querySelector('p')
+ if(gasHelp)fuel.append(fold('Як читати графік запасів',gasHelp))
+ $('xh').closest('.row').classList.add('fr-flow')
+ $('gh').closest('.row').classList.add('fr-gas')
+ trade.append(fold('Обміни за напрямками',$('xnote')))
+ const costs=$('fuel').parentElement
+ const costTitle=q('h2',costs);costTitle.classList.add('fr-sr')
+ const meth=q('details',costs);fuel.append(meth)
+ $('xz').parentElement.classList.add('flow-tools')
+ if(q('#xh').parentElement.querySelector('p'))q('#xh').parentElement.querySelector('p').textContent='Планові обміни · плюс означає експорт, мінус — імпорт'
+ intro.hidden=stats.hidden=true
+ tabs(top,[['Вітер і сонце',wind],['Попит',demand],['Газ',fuel],['Імпорт і експорт',trade]],'Стан ринку')
+}
+if(page==='supply'){
+ const [intro,out,nuclear,river,store,level]=sections
+ const repairs=panel(),atom=panel(),hydro=panel()
+ intro.hidden=true
+ $('oh').closest('.row').classList.add('view-strip')
+ move(repairs,out);move(atom,nuclear)
+ const nplan=$('nplan'),events=$('nev').closest('.scroll')
+ nuclear.append($('ncards').closest('details'),fold('Зупинки блоків АЕС',nplan,events))
+ const np=q('#npanel + p'); if(np)np.textContent='Контур — оцінка повної доби за вчорашнім виробітком.'
+ const tip=q('p.note',nuclear)
+ if(tip)tip.textContent='Добовий виробіток · ENTSO-E'
+ const water=[river,store,level].map(el=>{const v=node('div','fr-water');v.append(el);return v})
+ tabs(hydro,[['Витрата води',water[0]],['Водосховища',water[1]],['Рівень Дунаю',water[2]]],'Гідроенергетика',true)
+ hydro.append(...water)
+ tabs(top,[['Ремонти',repairs],['АЕС',atom],['Гідроенергетика',hydro]],'Генерація')
+}
+if(page==='spreads'){
+ const [a,b]=sections
+ q('.primary-controls').classList.add('view-strip')
+ const row=node('div','fr-date'),mirror=node('input')
+ mirror.type='date';mirror.setAttribute('aria-label','Дата аукціону за добою постачання')
+ const sync=()=>{const input=q('#dates input');if(!input)return;for(const key of ['min','max','value'])mirror[key]=input[key]}
+ new MutationObserver(sync).observe($('dates'),{childList:true});sync()
+ mirror.onchange=()=>{const src=q('#dates input');if(src&&mirror.value){src.value=mirror.value;src.dispatchEvent(new Event('change'))}sync()}
+ $('xh').textContent='Ціни перетинів';row.append($('xh'),mirror);b.prepend(row)
+ const net=$('net'),pair=q('.pair-row'),legend=q('.spread-head'),desk=matchMedia('(min-width:981px)')
+ const resize=()=>{(desk.matches?legend:pair).append(net)}
+ resize();desk.addEventListener('change',resize)
+ tabs(top,[['Спреди',a],['Перетин',b]],'Між ринками')
+}
+if(page==='battery'){
+ const [plan,period,hist,info]=sections
+ const results=panel(),settings=panel()
+ const controls=q('.primary-controls')
+ controls.classList.add('view-strip')
+ top.after(controls)
+ const notice=node('p','note');notice.id='noSettings'
+
+ const ub=$('ub');move(settings,notice,ub)
+ const desc=$('how').closest('details')||info
+ move(settings,desc)
+ const costs=q('.inp',ub)
+ if(costs)q('.scroll',ub).before(costs)
+ move(results,period,fold('Історичні результати за місяцями',hist))
+ const pt=$('pt').closest('.scroll')
+ period.append(fold('Результати за країнами',pt))
+ const btn=$('hindsight')
+ if(btn){btn.classList.add('fr-link');$('plan-name').parentElement.before(btn)}
+ tabs(top,[['Розклад',plan],['Результати',results],['Налаштування',settings]],'Батареї')
+}
+if(page==='data'){
+ const filter=q('.filterbox'),sel=$('ds'),field=node('div','fr-data')
+ const label=sel.closest('label')
+ label.firstChild.textContent=''
+ sel.setAttribute('aria-label','Набір даних')
+ top.append(label)
+ const quick=node('div','fr-range')
+ quick.id='rangeBar'
+ for(const n of [7,30,90]){const b=node('button','',n+' днів');b.dataset.length=n;b.type='button';quick.append(b)}
+ const custom=node('button','','Свій період');custom.type='button'
+ custom.setAttribute('aria-expanded','false');custom.setAttribute('aria-controls','calendar')
+ const datebox=node('div','fr-calendar');datebox.id='calendar';datebox.hidden=true
+ const fields=$('from').closest('label').parentNode
+ const unitStep=$('step');datebox.append(fields)
+ custom.onclick=()=>{datebox.hidden=!datebox.hidden;custom.setAttribute('aria-expanded',!datebox.hidden)}
+ quick.append(custom);top.append(quick)
+ field.append($('view-period'),unitStep);filter.before(datebox,field)
+ filter.hidden=true;main.append($('ser'));$('ser').hidden=true
+ if(sel.options.length)document.dispatchEvent(new Event('rangesready'))
+ const heading=$('ct');heading.classList.add('fr-sr')
+}
+if(page==='battery'){
+   const controls=q('.primary-controls'),result=$('view-1')
+   const extra=document.createElement('div');extra.id='rangeResult'
+   result.prepend(extra)
+   const sync=()=>{
+    const row=q('#pt tr.on')
+    if(!row){extra.replaceChildren();return}
+    const readTotal=r=>r.cells[2]?.firstChild?.textContent.trim()||'—'
+    const total=readTotal(row)
+    const focused=extra.contains(document.activeElement)?document.activeElement.value:null
+    extra.textContent=''
+    const headline=node('div','fr-muted','Результат за період · 1 МВт')
+    const amount=node('strong','',total.trim())
+    const rail=node('div','fr-totals')
+    rail.append(node('h3','','Ринки'))
+    for(const tr of $('pt').querySelectorAll('tr[data-z]')){
+     const btn=node('button');btn.type='button';btn.value=tr.dataset.z
+     btn.setAttribute('aria-pressed',tr===row)
+     btn.append(node('span','',tr.cells[0].textContent),node('b','',readTotal(tr)))
+     btn.onclick=()=>$('zs').querySelector('[data-k="'+btn.value+'"]').click()
+     rail.append(btn)
+    }
+    extra.append(headline,amount,rail)
+    if(focused)rail.querySelector('button[value="'+focused+'"]')?.focus({preventScroll:true})
+   }
+   new MutationObserver(sync).observe($('pt'),{childList:true});sync()
+}
+const phone=matchMedia('(max-width:740px)'),stamp=q('#hdr .upd')
+function mobileHeader(){
+ if(phone.matches){
+   q('#hdr .menu-toggle').before(title)
+   main.append(stamp)
+ }else{
+   top.prepend(title)
+   q('#hdr nav').after(stamp)
+ }
+}
+phone.addEventListener('change',mobileHeader)
+mobileHeader()
 })()

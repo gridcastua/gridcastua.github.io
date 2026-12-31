@@ -7,9 +7,9 @@
 <meta name="description" content="Порівняйте прогноз генерації ВЕС і СЕС, попит на електроенергію, ціни на газ TTF та квоти CO₂, запаси газу й обміни між країнами.">
 <link rel="canonical" href="https://gridcast.com.ua/market">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r75"><link rel="stylesheet" href="assets/font.css?v=r75"><link rel="stylesheet" href="assets/app.css?v=r75"><link rel="stylesheet" href="assets/atlas.css?v=r75">
-<link rel="icon" href="assets/signal.svg?v=r75">
-<link rel="stylesheet" href="assets/edition.css?v=r75"><link rel="stylesheet" href="assets/charts.css?v=r75"><link rel="stylesheet" href="assets/studio.css?v=r75"></head>
+<link rel="stylesheet" href="assets/theme.css?v=r76"><link rel="stylesheet" href="assets/font.css?v=r76"><link rel="stylesheet" href="assets/app.css?v=r76"><link rel="stylesheet" href="assets/atlas.css?v=r76">
+<link rel="icon" href="assets/signal.svg?v=r76">
+<link rel="stylesheet" href="assets/edition.css?v=r76"><link rel="stylesheet" href="assets/charts.css?v=r76"><link rel="stylesheet" href="assets/studio.css?v=r76"></head>
 <body data-screen="market">
 <div id="hdr"></div>
 <main class="wrap">
@@ -43,7 +43,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r75"></script>
+<script src="assets/app.js?v=r76"></script>
 <script>
 {
   G.shell('market.html');
@@ -52,6 +52,67 @@
   const NOTE = { DE: 'Сильний вітер у Німеччині тисне на ціни вдень; коли він слабшає ввечері, ціни в регіоні ростуть.', HU: 'В Угорщині взимку майже немає вітрової генерації; сонце — лише в середині дня.', RO: 'Вітер у Румунії часто посилюється ввечері — саме в години піку.', PL: 'Польща — великий вітровий ринок поруч; її вітер впливає на перетоки в регіоні.' };
   let F, M, X = {}, rdays;
   const card = (l, v, s, c) => `<div class="card"><span class="lab">${G.esc(l)}</span><span class="big num" style="${c ? 'color:' + c : ''}">${G.esc(v)}</span><span class="sub">${G.esc(s)}</span></div>`;
+function showDemand(M){
+const out=document.querySelector('.demand')
+if(!out||!M)return
+const dates=Object.keys(M.load||{}).sort()
+const days=dates.filter(d=>Object.values(M.load[d]).some(Number.isFinite))
+const sum=series=>series.reduce((a,v)=>a+v,0)/1000
+function get(day){
+ return Object.entries(M.load[day]||{}).filter(([,v])=>Number.isFinite(v)).map(([key,demand])=>{
+ const res=M.res[day]?.[key]
+ const civil=stamp=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit'}).format(stamp)
+ const hours=Array.from({length:28},(_,i)=>Date.parse(day+'T00:00Z')+(i-3)*3600000).filter(ms=>civil(ms)===day).length
+ const valid=arr=>Array.isArray(arr)&&arr.length===hours&&arr.every(Number.isFinite)
+ const complete=valid(res?.s)&&valid(res?.w)
+ const wind=complete?sum(res.w):null,solar=complete?sum(res.s):null
+ return {key,demand,wind,solar,net:complete?(Math.round(demand*1000)-Math.round(wind*1000)-Math.round(solar*1000))/1000:null}
+ }).sort((a,b)=>Number(b.net!==null)-Number(a.net!==null))
+}
+if(!days.length){out.textContent='Немає добових прогнозів попиту.';return}
+let d=days.at(-1),z=get(d)[0].key
+const v=n=>n==null?'—':G.fmt(n,1)
+out.innerHTML=`<div class="fr-date"><div class="fr-kicker">Прогноз на добу · ГВт·год</div><div id="dayBtns" class="fr-range"></div></div>
+<div class="fr-layout"><div class="balance"><div id="balanceBody"></div>
+<details id="sample"><summary>Погодинний приклад · демо</summary>
+<div class="samplehead"><strong>Демо · умовні дані</strong><span>МВт · CET</span></div>
+<p>Це вигаданий приклад для пояснення графіка. Він не стосується вибраної країни чи дати.</p>
+<div class="fr-key"><span>Увесь попит</span><span>Залишковий попит</span></div><div id="samplePlot"></div><div class="panel" id="samplePanel"></div></details>
+<details><summary>Як рахуємо</summary><p>Від прогнозу попиту ENTSO-E віднімаємо оцінку виробітку вітрових і сонячних станцій Gridcast за ту саму добу. Якщо бракує даних, залишок не показуємо. Через округлення суми можуть відрізнятися на 0,1 ГВт·год.</p></details>
+</div><aside class="fr-rail"><h3>Ринки</h3><div class="fr-muted">Залишковий попит, ГВт·год</div><div id="demandMarkets"></div></aside></div>`
+const $=id=>document.getElementById(id)
+function render(){
+ const rows=get(d)
+ const r=rows.find(o=>o.key===z)||rows[0]
+ z=r.key
+ const prev=M.load[G.addDays(d,-1)]?.[z]
+ const delta=Number.isFinite(prev)&&prev>0?100*(r.demand-prev)/prev:null
+ const diff=delta==null?'':'<small>Проти '+G.dShort(G.addDays(d,-1))+' · '+G.sgn(delta,1)+' %</small>'
+ const total=r.demand
+ const segment=(type,x)=>'<div class="'+type+'" style="width:'+Math.max(0,x/Math.max(1,total)*100)+'%"></div>'
+ const row=(name,amt,type,sub='')=>'<div class="account"><span><i class="'+type+'"></i>'+name+'</span><div><b>'+v(amt)+'</b>'+sub+'</div></div>'
+ const ready=r.net!=null
+ $('balanceBody').innerHTML='<div class="fr-muted">'+G.NAME[z]+' · '+G.dLong(d)+' · CET</div><div class="total-demand"><div>Залишковий попит</div><strong>'+v(r.net)+'</strong> <span>ГВт·год</span></div>'+
+ (ready?'<div class="share">'+segment('remainder',r.net)+segment('wind',r.wind)+segment('sun',r.solar)+'</div>':'<p>Немає повної оцінки вітрової та сонячної генерації за добу.</p>')+
+ row('Загальний попит',total,'total',diff)+row('Вітер',r.wind,'wind')+row('Сонце',r.solar,'sun')+
+ (ready?'<p class="fr-summary">Вітер і сонце разом покривають <b>'+v(100*(r.wind+r.solar)/total)+' %</b> прогнозованого попиту.</p>':'')
+ const group=(id,values,prefix,active,label,action)=>{
+ const holder=$(id),focus=document.activeElement?.parentElement===holder?document.activeElement.value:null
+ holder.replaceChildren(...values.map(val=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',active===val);b.value=val;b.innerHTML=label(val);b.onclick=()=>action(val);return b}))
+ if(focus)Array.from(holder.children).find(b=>b.value===focus)?.focus({preventScroll:true})
+ }
+ group('dayBtns',days,'date',d,G.dLong,val=>{d=val;render()})
+ group('demandMarkets',rows.map(o=>o.key),'zone',z,key=>'<span>'+G.NAME[key]+'</span><b>'+v(rows.find(r=>r.key===key).net)+'</b>',val=>{z=val;render()})
+}
+render()
+const demand=[4260,4100,3990,3940,3980,4260,4780,5210,5420,5530,5540,5510,5460,5390,5380,5440,5790,6070,6120,5930,5670,5280,4860,4490]
+const remaining=demand.map((v,i)=>v-Math.round(540+220*Math.sin(i*.4)+1450*Math.exp(-((i-12)**2)/8)))
+function demo(i){
+ G.graph($('samplePlot'),{kind:'line',title:'Демонстраційні дані у МВт',labels:demand.map((v,k)=>G.tick(k)),hours:true,sel:i,onSel:demo,series:[{name:'Загальний попит',vals:demand,color:'var(--mut)',dashed:true},{name:'Залишковий попит',vals:remaining,color:'var(--acc)'}]})
+ G.panel($('samplePanel'),G.tick(i),[['Попит',G.fmt(demand[i])+' МВт'],['Залишок',G.fmt(remaining[i])+' МВт']])
+}
+$('sample').ontoggle=()=>{if($('sample').open)demo(12)}
+}
   function fuel() {
     const fu = (M.fuel || []).slice();
     const ttf = [...fu].reverse().find(r => r[1] != null), co2 = [...fu].reverse().find(r => r[2] != null);
@@ -119,7 +180,7 @@
     G.seg($('gz'), zs.map(z => [z, z === 'eu' ? 'ЄС' : G.NAME[z]]), S.gz, k => { S.gz = k; S.gi = null; gas(); });
     G.marketList('gplot','gz','Газосховища','Остання заповненість, %',key=>({value:G.fmt(D[key].last,1)}))
     const q = D[S.gz], yr = q.year || Number(X.made.slice(0,4)), li = Math.max(0,G.lastI(q.cur)), i = S.gi == null ? li : S.gi, n7 = q.net7;
-    $('gh').textContent = 'Запаси газу, ' + G.NAME[S.gz] + ' ' + G.fmt(q.last, 1) + ' %';
+    {const header=$('gh'),title='Запаси газу, '+G.NAME[S.gz],desc=document.createElement('span');desc.className='in-rail';desc.textContent=('Запаси газу, ' + G.NAME[S.gz] + ' ' + G.fmt(q.last, 1) + ' %').slice(title.length);header.replaceChildren(title,desc)}
     G.panel($('gpanel'), 'тиждень з ' + G.wkName(i,yr), [[String(yr), q.cur[i] == null ? '—' : G.fmt(q.cur[i], 1) + ' %', 'var(--acc)'], [String(yr-1), G.fmt(q.prev[i], 1) + ' %'], ...(q.lo[i] != null ? [['Межі ' + q.yrs.join('–'), G.fmt(q.lo[i], 1) + '–' + G.fmt(q.hi[i], 1) + ' %']] : []), ...(n7 != null ? [['За 7 діб', (n7 < 0 ? 'відібрано ' : 'закачано ') + G.fmt(Math.abs(n7) / 1000, 1) + ' ТВт·год']] : [])]);
     G.band($('gplot'), { q,title:'Заповненість, %', x: G.weekAxis(yr), full:q.cur.map((_,j)=>G.wkName(j,yr)),name:String(yr),previous:String(yr-1), sel: i, onSel: k => { S.gi = k; gas(); } });
   }
@@ -134,16 +195,17 @@
     })
     G.dateCtl($('xd'), ds, S.xd, d => { S.xd = d; S.xi = null; exch(); }, 'Остання');
     const e = D[S.xz][S.xd], v = e.net, i = S.xi == null ? G.imax(v.map(x => x == null ? null : Math.abs(x))) : S.xi, t = G.sum(v) / 1000;
-    $('xh').textContent = `${G.NAME[S.xz]}, ${G.dLong(S.xd)}: ${t < 0 ? 'імпорт' : 'експорт'} ${G.fmt(Math.abs(t), 1)} ГВт·год`;
+    {const header=$('xh'),title=G.NAME[S.xz]+', '+G.dLong(S.xd),desc=document.createElement('span');desc.className='in-rail';desc.textContent=(`${G.NAME[S.xz]}, ${G.dLong(S.xd)}: ${t < 0 ? 'імпорт' : 'експорт'} ${G.fmt(Math.abs(t), 1)} ГВт·год`).slice(title.length);header.replaceChildren(title,desc)}
     G.panel($('xpanel'), G.tick(i,v.length)+' CET', [[v[i] < 0 ? 'Купує' : 'Продає', G.fmt(Math.abs(v[i])) + ' МВт', v[i] < 0 ? 'var(--neg)' : 'var(--acc)']], 'Наведіть на годину');
     G.updown($('xplot'), { vals: v, hours:true,title:'Експорт (+) та імпорт (−), МВт, CET',labels:v.map((_,k)=>G.tick(k,v.length)), sel: i, up: 'var(--acc)', down: 'var(--neg)', onSel: k => { S.xi = k; exch(); } });
     $('xnote').textContent = 'За добу по сусідах, ГВт·год (плюс — експорт): ' + Object.entries(e.nb).sort((a, b) => b[1] - a[1]).map(([k, x]) => G.NAME[k] + ' ' + G.sgn(x, 1)).join(', ') + '.' + (S.xz === 'UA' ? ' Години — CET; за Києвом +1.' : '');
   }
   Promise.all([G.load('forecast'), G.load('market'), G.load('supply').catch(() => ({}))]).then(([f, m, x]) => {
     F = f; M = m; X = x; rdays = Object.keys(M.res || {}).sort(); S.d = rdays[rdays.length - 1];
+    const demandReady=()=>showDemand(M); if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demandReady,{once:true});else demandReady();
     fuel(); if (S.d) res(); load(); gst(); gas(); exch();
   }).catch(e => G.err($('fuel'), e));
 }
 </script>
-<script src="assets/explore.js?v=r75"></script><script src="assets/studio.js?v=r75"></script></body>
+<script src="assets/explore.js?v=r76"></script><script src="assets/studio.js?v=r76"></script></body>
 </html>
