@@ -40,8 +40,8 @@
   let F, M, C = {}, X = {};
   const DS = {
     dam: { name: 'Ціни РДН — факт', unit: '€/МВт·год (UA — за курсом НБУ)', keys: ['UA', 'HU', 'RO', 'RS', 'PL', 'SK'], dl: false, src: 'біржі (ОР України, HUPX, OPCOM, SEEPEX, TGE, OKTE)' },
-    fc: { name: 'Прогноз РДН на наступну добу', unit: '€/МВт·год', keys: ['UA', 'HU', 'RO', 'RS'], dl: true },
-    err: { name: 'Похибка прогнозу (прогноз − факт)', unit: '€/МВт·год', keys: ['UA', 'HU', 'RO', 'RS'], dl: true },
+    fc: { name: 'Прогноз РДН на наступну добу', unit: '€/МВт·год', keys: ['UA', 'HU', 'RO', 'RS', 'PL'], dl: true },
+    err: { name: 'Похибка прогнозу (прогноз − факт)', unit: '€/МВт·год', keys: ['UA', 'HU', 'RO', 'RS', 'PL'], dl: true },
     wind: { name: 'Вітер: наша оцінка і факт', unit: 'МВт', keys: ['DE', 'DE·ф', 'HU', 'HU·ф', 'RO', 'RO·ф', 'PL', 'PL·ф'], dl: true },
     sun: { name: 'Сонце: наша оцінка і факт', unit: 'МВт', keys: ['DE', 'DE·ф', 'HU', 'HU·ф', 'RO', 'RO·ф', 'PL', 'PL·ф'], dl: true },
     cross: { name: 'Ціни перетинів (добові аукціони)', unit: '€/МВт·год', keys: ['HU-UA', 'SK-UA', 'PL-UA', 'RO-UA', 'MD-UA', 'UA-HU', 'UA-SK', 'UA-PL', 'UA-RO', 'UA-MD', 'HU-RS', 'RS-HU'], dl: false, src: 'JAO, НЕК «Укренерго»' },
