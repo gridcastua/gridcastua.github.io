@@ -139,7 +139,7 @@ $('sample').ontoggle=()=>{if($('sample').open)demo(12)}
     $('cmp').classList.toggle('on', S.cmp); $('cmp').setAttribute('aria-pressed', S.cmp); $('cmp').onclick = () => { S.cmp = !S.cmp; res(); };
     const tm = rdays[rdays.length - 1];
     $('rh').textContent = 'Вітер і сонце';
-    const s = d.s.map(v => v || 0), w = d.w.map(v => v || 0), sum = a => G.sum(a) / 1000;
+    const s = d.s.map(v => v || 0), w = d.w.map(v => v || 0), sum = a => G.sum(a) / 1000, fsum = a => a && a.length && a.every(Number.isFinite) ? sum(a) : null;
     const pe = (e, a) => a ? G.pct((e - a) / a * 100) : '—';
     const ae = (e, a) => { let se = 0, sa = 0; e.forEach((v, i) => { if (a[i] != null) { se += Math.abs(v - a[i]); sa += a[i]; } }); return sa ? (se / sa * 100).toFixed(1).replace('.', ',') + ' %' : '—'; };
     const he = (e, a) => a == null ? '—' : a > 0 ? G.pct((e - a) / a * 100) : G.sgn(e - a) + ' МВт';
@@ -150,8 +150,8 @@ $('sample').ontoggle=()=>{if($('sample').open)demo(12)}
         note:peak<0?'Немає даних':'Пік, година '+G.hourNumber(peak,series.length)}
     })
     const iw = G.imax(w), is = G.imax(s);
-    $('rcards').innerHTML = card('Вітер за добу, оцінка', G.fmt(sum(w), 1) + ' ГВт·год', cmp ? 'факт ' + G.fmt(sum(d.wa), 1) + ' ГВт·год, похибка по годинах ' + ae(w, d.wa) + ' (за добу ' + pe(sum(w), sum(d.wa)) + ')' : 'максимум ' + G.fmt(w[iw]) + ' МВт о ' + (iw + 1) + ' год', 'var(--cool)')
-      + card('Сонце за добу, оцінка', G.fmt(sum(s), 1) + ' ГВт·год', cmp ? 'факт ' + G.fmt(sum(d.sa), 1) + ' ГВт·год, похибка по годинах ' + ae(s, d.sa) + ' (за добу ' + pe(sum(s), sum(d.sa)) + ')' : 'максимум ' + G.fmt(s[is]) + ' МВт о ' + (is + 1) + ' год', 'var(--fact)');
+    $('rcards').innerHTML = card('Вітер за добу, оцінка', G.fmt(sum(w), 1) + ' ГВт·год', cmp ? 'факт ' + G.fmt(fsum(d.wa), 1) + ' ГВт·год, похибка по годинах ' + ae(w, d.wa) + ' (за добу ' + pe(sum(w), fsum(d.wa)) + ')' : 'максимум ' + G.fmt(w[iw]) + ' МВт о ' + (iw + 1) + ' год', 'var(--cool)')
+      + card('Сонце за добу, оцінка', G.fmt(sum(s), 1) + ' ГВт·год', cmp ? 'факт ' + G.fmt(fsum(d.sa), 1) + ' ГВт·год, похибка по годинах ' + ae(s, d.sa) + ' (за добу ' + pe(sum(s), fsum(d.sa)) + ')' : 'максимум ' + G.fmt(s[is]) + ' МВт о ' + (is + 1) + ' год', 'var(--fact)');
     const kinds=[['w','Вітер','var(--cool)',w,d.wa],['s','Сонце','var(--fact)',s,d.sa]],seen=kinds.filter(k=>k[0]!==S.hide)
     $('leg').innerHTML=kinds.map(([k,n,c])=>`<button type="button" class="series-toggle" data-k="${k}" aria-pressed="${k!==S.hide}" style="--c:${c}"><i></i>${n}</button>`).join('')+(cmp?'<span>Пунктир, факт</span>':'')
     $('leg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.h=hv;S.hide=S.hide===b.dataset.k?null:b.dataset.k;res();$('leg').querySelector('[data-k="'+b.dataset.k+'"]').focus({preventScroll:true})})
@@ -195,11 +195,11 @@ $('sample').ontoggle=()=>{if($('sample').open)demo(12)}
       return {series,value:series.length>=23&&series.every(Number.isFinite)?G.sgn(G.sum(series)/1000,1):'—'}
     })
     G.dateCtl($('xd'), ds, S.xd, d => { S.xd = d; S.xi = null; exch(); }, 'Остання');
-    const e = D[S.xz][S.xd], v = e.net, i = S.xi == null ? G.imax(v.map(x => x == null ? null : Math.abs(x))) : S.xi, t = G.sum(v) / 1000;
-    {const header=$('xh'),title=G.NAME[S.xz]+', '+G.dLong(S.xd),desc=document.createElement('span');desc.className='in-rail';desc.textContent=(`${G.NAME[S.xz]}, ${G.dLong(S.xd)}: ${t < 0 ? 'імпорт' : 'експорт'} ${G.fmt(Math.abs(t), 1)} ГВт·год`).slice(title.length);header.replaceChildren(title,desc)}
-    G.panel($('xpanel'), G.tick(i,v.length)+' CET', [[v[i] < 0 ? 'Купує' : 'Продає', G.fmt(Math.abs(v[i])) + ' МВт', v[i] < 0 ? 'var(--neg)' : 'var(--acc)']], 'Наведіть на годину');
+    const e = D[S.xz][S.xd], v = e.net, i = S.xi == null ? G.imax(v.map(x => x == null ? null : Math.abs(x))) : S.xi, t = v.length >= 23 && v.every(Number.isFinite) ? G.sum(v) / 1000 : null;
+    {const header=$('xh'),title=G.NAME[S.xz]+', '+G.dLong(S.xd),desc=document.createElement('span');desc.className='in-rail';desc.textContent=(`${G.NAME[S.xz]}, ${G.dLong(S.xd)}: ${t == null ? 'неповні дані' : (t < 0 ? 'імпорт' : 'експорт') + ' ' + G.fmt(Math.abs(t), 1) + ' ГВт·год'}`).slice(title.length);header.replaceChildren(title,desc)}
+    G.panel($('xpanel'), G.tick(i,v.length)+' CET', [v[i] == null ? ['Немає даних', '—'] : [v[i] < 0 ? 'Купує' : 'Продає', G.fmt(Math.abs(v[i])) + ' МВт', v[i] < 0 ? 'var(--neg)' : 'var(--acc)']], 'Наведіть на годину');
     G.updown($('xplot'), { vals: v, hours:true,title:'Експорт (+) та імпорт (−), МВт, CET',labels:v.map((_,k)=>G.tick(k,v.length)), sel: i, up: 'var(--acc)', down: 'var(--neg)', onSel: k => { S.xi = k; exch(); } });
-    $('xnote').textContent = 'За добу по сусідах, ГВт·год (плюс — експорт): ' + Object.entries(e.nb).sort((a, b) => b[1] - a[1]).map(([k, x]) => G.NAME[k] + ' ' + G.sgn(x, 1)).join(', ') + '.' + (S.xz === 'UA' ? ' Години — CET; за Києвом +1.' : '');
+    $('xnote').textContent = 'За добу по сусідах, ГВт·год (плюс — експорт): ' + Object.entries(e.nb).sort((a, b) => b[1] - a[1]).map(([k, x]) => G.NAME[k] + ' ' + (x == null ? 'неповні дані' : G.sgn(x, 1))).join(', ') + '.' + (S.xz === 'UA' ? ' Години — CET; за Києвом +1.' : '');
   }
   Promise.all([G.load('forecast'), G.load('market'), G.load('supply').catch(() => ({}))]).then(([f, m, x]) => {
     F = f; M = m; X = x; rdays = Object.keys(M.res || {}).sort(); S.d = rdays[rdays.length - 1];
