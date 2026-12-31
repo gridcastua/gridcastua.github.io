@@ -70,9 +70,42 @@
   let B, F, days;
   const U = { op: '', cl: 2, own: 0, wr: null }, dist = d => U.op === '*' ? U.own : U.op ? B.ua.dist[U.op][d >= B.ua.net[1][0] ? 1 : 0][U.cl - 1] : 0;
   const cost = (g, c, x, t, n = 0) => { const net = t * (c - x), mk = B.ua.mkt * (c + x + n), wr = U.wr * x; return { g, net, mk, wr, sum: g - net - mk - wr, c, x }; };
+  // (31.12) Максимум за відомими цінами — з тими самими витратами, що й факт: після зміни зносу чи розподілу розклад рахуємо заново
+  // (динамічне програмування за запасом і циклами; ККД і батареї як на сервері), і максимум не нижчий за жоден відомий розклад.
+  const CFV = { '1h': [1, 1, 1], '2h': [1, 2, 1], '4h': [1, 4, 1], '2h×2': [1, 2, 2] }, RO = new Map();
+  function plan(p, t, [P, E, cy]) {
+    const ETA = Math.sqrt(B.rte || 0.88), N = 20, dl = E / N, M = N * cy, W = M + 1, mk = B.ua.mkt, wr = U.wr, up = Math.floor(ETA * P / dl + 1e-9), dn = Math.floor(P / ETA / dl + 1e-9), n = p.length, arg = [];
+    let V = new Float64Array((N + 1) * W).fill(-Infinity); V[0] = 0;
+    for (let h = 0; h < n; h++) {
+      const X = new Float64Array((N + 1) * W).fill(-Infinity), A = new Int16Array((N + 1) * W), buy = (p[h] + t + mk) * dl / ETA, sell = (p[h] + t - mk - wr) * dl * ETA;
+      for (let s = 0; s <= N; s++) for (let u = 0; u <= M; u++) { const v = V[s * W + u]; if (v === -Infinity) continue;
+        for (let k = -Math.min(s, dn); k <= Math.min(N - s, up); k++) { const nu = u + (k < 0 ? -k : 0); if (nu > M) continue;
+          const x = v + (k > 0 ? -buy * k : -sell * k), j = (s + k) * W + nu; if (x > X[j]) { X[j] = x; A[j] = k; } } }
+      arg.push(A); V = X;
+    }
+    let u = 0; for (let j = 1; j <= M; j++) if (V[j] > V[u]) u = j;
+    if (V[u] === -Infinity) return null;
+    const q = new Array(n); let s = 0;
+    for (let h = n - 1; h >= 0; h--) { const k = arg[h][s * W + u]; q[h] = Math.round((k > 0 ? -k * dl / ETA : -k * dl * ETA) * 1000) / 1000; s -= k; if (k < 0) u += k; }
+    return q;
+  }
+  function best(d, r, t) {
+    const key = d + '|' + S.cfg + '|' + t + '|' + U.wr; if (RO.has(key)) return RO.get(key);
+    let o = { ideal: r.ideal, qi: r.qi }; const a = price('UA', d, 'fa');
+    if (r.ideal && r.qi && a && a.length === r.qi.length && a.every(Number.isFinite)) {
+      const three = q => q.reduce((m, v, i) => [m[0] + a[i] * v, m[1] + Math.max(0, -v), m[2] + Math.max(0, v)], [0, 0, 0]), net = g => cost(...g, t).sum;
+      if (Math.abs(three(r.qi)[0] - r.ideal[0]) <= Math.max(2, 0.03 * Math.abs(r.ideal[0]))) {      // ціни сторінки ті самі, що й у розрахунку (до округлення)
+        let top = { g: r.ideal, q: r.qi };
+        for (const q of [r.q, plan(a, t, CFV[S.cfg] || [1, 2, 1])]) if (q && q.length === a.length) { const g = three(q); if (net(g) > net(top.g) + 1e-6) top = { g, q }; }
+        if (r.yday && net(r.yday) > net(top.g) + 1e-6) top = { g: r.yday, q: top.q };
+        o = { ideal: top.g, qi: top.q };
+      }
+    }
+    RO.set(key, o); return o;
+  }
   function rec(z, d) {
-    const w = (B.days[d] || {})[z], r = (w || {})[S.cfg]; if (!r || z !== 'UA') return r;
-    const ds = dist(d), t = w.t + ds, o = { q: r.q, qi: r.qi, t: w.t, ds, parts: {} }; for (const k of ['exp', 'real', 'ideal', 'yday']) if (r[k]) { o.parts[k] = cost(...r[k], t); o[k] = o.parts[k].sum; }
+    const w = (B.days[d] || {})[z], r0 = (w || {})[S.cfg]; if (!r0 || z !== 'UA') return r0;
+    const ds = dist(d), t = w.t + ds, r = { ...r0, ...best(d, r0, t) }, o = { q: r.q, qi: r.qi, t: w.t, ds, parts: {} }; for (const k of ['exp', 'real', 'ideal', 'yday']) if (r[k]) { o.parts[k] = cost(...r[k], t); o[k] = o.parts[k].sum; }
     if (r.v) o.v = r.v;
     if (r.vk && r.real) { if (r.v && r.v.g != null) { const [g, c, x] = r.real, [, ci, xi] = r.ideal, a = cost(0, ci, xi, t), sum = g + r.v.g - a.net - B.ua.mkt * (c + x + r.v.n) - a.wr; o.vdr = sum; o.n = r.v.n; } else { o.vdr = o.real; o.n = 0; } }
     return o;
