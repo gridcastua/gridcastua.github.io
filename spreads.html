@@ -95,7 +95,7 @@ body[data-screen=spreads] #netnote:not([hidden]),body[data-screen=spreads] #noti
   const $ = id => document.getElementById(id);
   let D, C = {}, days;
   const X24 = (from, to) => { const e = (C[S.d] || {})[from + '-' + to]; return e && e.p.map((v, i) => e.q[i] > 0 && Number.isFinite(v) ? v : null); };
-  const after = (a, b, s) => { const ab = X24(b, a), ba = X24(a, b); return (ab && ba) ? s.map((v, i) => v == null || (v > 0 ? ab : ba)[i] == null ? null : r2(v > 0 ? Math.max(0, v - ab[i]) : Math.min(0, v + ba[i]))) : null; };
+  const after = (a, b, s) => { const ab = X24(b, a), ba = X24(a, b); return (ab || ba) ? s.map((v, i) => v == null || ((v > 0 ? ab : ba) || [])[i] == null ? null : r2(v > 0 ? Math.max(0, v - ab[i]) : Math.min(0, v + ba[i]))) : null; };
   const r2 = v => v == null ? null : Math.round(v * 100) / 100, S2 = v => v == null ? '—' : Math.abs(v) < .005 ? '0,00 €' : G.sgn(v, 2) + ' €';
   const val = (z, d, k) => { const e = (D.days[d] || {})[z]; if (!e || !e[k]) return null; return z === 'UA' ? e[k].map((x,i) => r2(G.toEUR(D,d,i,x))) : e[k]; };
   function draw() {
