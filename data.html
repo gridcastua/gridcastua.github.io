@@ -56,7 +56,7 @@
     if (ds === 'dam' || ds === 'fc') { const e = (F.days[d] || {})[key]; const v = e && e[ds === 'dam' ? 'fa' : 'fc']; return v && key === 'UA' ? v.map((x,i) => G.toEUR(F,d,i,x)) : v || null; }
     if (ds === 'err') { const e = (F.days[d] || {})[key]; if (!e || !e.fc || !e.fa) return null; return e.fc.map((x, i) => x == null || e.fa[i] == null ? null : key==='UA' ? G.toEUR(F,d,i,x-e.fa[i]) : x-e.fa[i]); }
     if (ds === 'wind' || ds === 'sun') { const e = ((M.res || {})[d] || {})[base]; if (!e) return null; return e[(ds === 'wind' ? 'w' : 's') + (fact ? 'a' : '')] || null; }
-    if (ds === 'cross') return ((C[d] || {})[key] || {}).p || null;
+    if (ds === 'cross') { const e = (C[d] || {})[key]; return e && e.p ? e.p.map((v, i) => (e.q || [])[i] > 0 ? v : null) : null; }      // (31.12) година без потужності — немає ціни, не 0 €
     if (ds === 'ex') return (((X.ex || {})[key] || {})[d] || {}).net || null;
     if (ds === 'fuel') { const r = (M.fuel || []).find(x => x[0] === d); if (!r) return null; return key === 'TTF' ? r[1] : key === 'CO₂' ? r[2] : (r[1] != null && r[2] != null ? 2 * r[1] + 0.37 * r[2] : null); }
   }
