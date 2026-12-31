@@ -237,7 +237,7 @@ G.load('forecast').then(data=>{
    let series=kind==='two'?data.horizons?.[d]?.[z]:row?.[kind]
    if(!series||series.length<23||series.length>25)return null
    if(z==='UA'&&kind!=='two'){
-     const first=kind==='fc'?row.k1:data.days[G.addDays(d,-1)]?.UA?.fa?.at(-1)
+     const first=kind==='fc'?row.k1:data.days[G.addDays(d,-1)]?.UA?.fa?.at(-1)??row.fa0
      series=[first,...series.slice(0,-1)]
    }
    if(!series.every(Number.isFinite))return null
