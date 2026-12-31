@@ -74,7 +74,7 @@
     let end = X.length; while (end && !act.some(k => at(k, X[end - 1]) != null)) end--;
     if (end) X.length = end;
     const ser = act.map(k => ({ k, vals: X.map(x => { const v = get(S.ds, k, x.d); if (v == null) return null; if (!Array.isArray(v)) return v;
-      if (x.h) return v[x.h - 1] ?? null; const q = v.filter(y => y != null); return q.length ? (S.ds === 'wind' || S.ds === 'sun' || S.ds === 'ex' ? q.reduce((a, b) => a + b, 0) / 1000 : q.reduce((a, b) => a + b, 0) / q.length) : null; }) }));
+      if (x.h) return v[x.h - 1] ?? null; const q = v.filter(y => y != null), tot = S.ds === 'wind' || S.ds === 'sun' || S.ds === 'ex'; return q.length && (!tot || q.length === v.length) ? (tot ? q.reduce((a, b) => a + b, 0) / 1000 : q.reduce((a, b) => a + b, 0) / q.length) : null; }) }));
     return { ds, X, ser, daily };
   }
   function datesAvailable(){
