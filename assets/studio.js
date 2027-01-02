@@ -162,7 +162,7 @@ if(page==='spreads'){
  new MutationObserver(sync).observe($('dates'),{childList:true});sync()
  mirror.onchange=()=>{const src=q('#dates input');if(src&&mirror.value){src.value=mirror.value;src.dispatchEvent(new Event('change'))}sync()}
  $('xh').textContent='Ціни перетинів';row.append($('xh'),mirror);b.prepend(row)
- const net=$('net'),pair=q('.pair-row'),legend=q('.spread-head'),desk=matchMedia('(min-width:981px)')
+ const net=$('net'),pair=q('.pair-row'),legend=q('.spread-head'),desk=matchMedia('(min-width:971px)')
  const resize=()=>{(desk.matches?legend:pair).append(net)}
  resize();desk.addEventListener('change',resize)
  tabs(top,[['Спреди',a],['Перетин',b]],'Між ринками')
@@ -212,25 +212,29 @@ if(page==='battery'){
    const controls=q('.primary-controls'),result=$('view-1')
    const extra=document.createElement('div');extra.id='rangeResult'
    result.prepend(extra)
+   const rail=node('div','fr-totals'),wide=matchMedia('(min-width:971px)')
+   const place=()=>{if(wide.matches)extra.append(rail);else $('dd').closest('.chart').after(rail)}
+   wide.addEventListener('change',place)
    const sync=()=>{
     const row=q('#pt tr.on')
-    if(!row){extra.replaceChildren();return}
+    if(!row){extra.replaceChildren();rail.remove();return}
     const readTotal=r=>r.cells[2]?.firstChild?.textContent.trim()||'—'
     const total=readTotal(row)
-    const focused=extra.contains(document.activeElement)?document.activeElement.value:null
+    const focused=rail.contains(document.activeElement)?document.activeElement.value:null
     extra.textContent=''
     const headline=node('div','fr-muted','Результат за період · 1 МВт')
     const amount=node('strong','',total.trim())
-    const rail=node('div','fr-totals')
+    rail.replaceChildren()
     rail.append(node('h3','','Ринки'))
     for(const tr of $('pt').querySelectorAll('tr[data-z]')){
      const btn=node('button');btn.type='button';btn.value=tr.dataset.z
      btn.setAttribute('aria-pressed',tr===row)
      btn.append(node('span','',tr.cells[0].textContent),node('b','',readTotal(tr)))
+     btn.lastElementChild.insertAdjacentHTML('beforebegin',G.profile($('pt').profits?.[btn.value]||[]))
      btn.onclick=()=>$('zs').querySelector('[data-k="'+btn.value+'"]').click()
      rail.append(btn)
     }
-    extra.append(headline,amount,rail)
+    extra.append(headline,amount);place()
     if(focused)rail.querySelector('button[value="'+focused+'"]')?.focus({preventScroll:true})
    }
    new MutationObserver(sync).observe($('pt'),{childList:true});sync()

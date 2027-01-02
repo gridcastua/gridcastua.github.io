@@ -602,7 +602,7 @@ body[data-screen] main .chart :is(#pr-price,#plot-price,#chart-plot,#chart-two,#
 
 main .chart-stage{min-width:0}
 body main .chart-stage[hidden],body main .chart[hidden]{display:none}
-main .market-list{display:none}
+
 main .chart-dock .numbers summary{min-height:32px;cursor:pointer}
 main .chart-dock:has(.numbers[open])+.table-scroll{width:100%;min-width:0}
 main .table-scroll .t{width:100%}
@@ -628,12 +628,13 @@ main .table-scroll .t{width:100%}
  body main.home aside #markets .market-item button[data-z]{padding-block:7px}
  body main.home aside #markets .market-item{padding-block:0}
 }
-@media(min-width:981px){
+@media(min-width:971px){
  body[data-screen] main.wrap{--rail-width:clamp(268px,23vw,396px);--rail-gap:clamp(20px,2.2vw,44px)}
  body main .chart-stage,body main.home .layout{display:grid;grid-template-columns:minmax(0,1fr) var(--rail-width);gap:0 var(--rail-gap);align-items:start}
  body main .chart-stage>.chart{width:100%;min-width:0}
  body main .chart-stage>.topic{grid-column:1}
  body main .market-list{grid-column:2;grid-row:1;display:block;padding:9px 0 0 clamp(14px,1.5vw,26px);min-width:0;border:0;border-left:1px solid var(--line)}
+}
  body main .market-list h3{font-size:16px;line-height:1.25;letter-spacing:-.03em;margin:0 0 4px;font-weight:600}
  body main .market-list p{font-size:12px;line-height:1.4;color:var(--mut);margin:0 0 11px}
  body main .market-list button{
@@ -656,6 +657,7 @@ main .table-scroll .t{width:100%}
  body main [data-source=ser] .market-list button{min-height:40px}
  body main [data-source=ser] .market-list button[aria-pressed=true]{background:transparent;color:var(--ink);border-left-color:transparent}
  body main [data-source=ser] .market-list button:hover{background:var(--hover)}
+@media(min-width:971px){
  body main .chart-stage[data-source=ser] .chart:has(#dataset)>.row{grid-column:1/-1;min-height:32px}
  body main:has(.chart-stage[data-source=tabs]) #tabs,
  body main:has(.chart-stage[data-source=zs]) #zs,
@@ -757,7 +759,7 @@ body main .day-name,body main #view-period{display:none}
   font-size:13px;font-weight:500;padding:3px var(--mode-side);min-height:29px;flex:none
  }
 }
-@media(min-width:981px){
+@media(min-width:971px){
  body[data-screen=spreads] main.wrap>section:first-child>.pair-row:has(~.chart-stage){display:none}
  body main.wrap .view-strip :is(#select-tabs,#select-zs,#select-rz,#country-picker){
   display:block;width:109px;flex:none;min-width:0;font:inherit;font-size:17px;font-weight:580;height:36px;
@@ -805,7 +807,7 @@ body main .day-name,body main #view-period{display:none}
  body[data-screen] main.wrap .view-strip :is(#dc,#dates) input[type=date]{width:104px;font-size:12px}
 }
 
- @media(min-width:981px){
+ @media(min-width:971px){
  body main .market-list .rail-score,#quality #marketsList .rail-score{padding:0 0 12px;margin:0 0 12px;border-bottom:1px solid var(--line);color:var(--mut);font-size:13px;line-height:1.4;letter-spacing:normal;text-align:left}
  body main .market-list .rail-score .figure,#quality #marketsList .rail-score .figure{font-size:12px;line-height:1.4;white-space:nowrap;margin:0}
  body main .market-list .rail-score strong,#quality #marketsList .rail-score strong{font-size:clamp(26px,2.2vw,33px);letter-spacing:-.045em;font-weight:620;color:var(--ink);margin-right:3px;font-variant-numeric:tabular-nums}
@@ -909,13 +911,12 @@ body main .table-scroll .t{overflow:visible}
 body main .table-scroll .t thead{position:sticky;top:0;z-index:3;background:var(--bg)}
 body main .table-scroll .t tbody th:first-child{position:sticky;left:0;background:var(--bg)}
 body main .table-scroll .t tbody tr.selected th:first-child{background:var(--sel)}
-@media(max-width:980px){
+@media(max-width:970px){
 .fr-layout,.fr-about article{display:flex;flex-direction:column;gap:12px}
-.fr-layout .fr-rail{order:-1;padding:0;border:0}
-.fr-rail h3,.fr-rail .fr-muted{display:none}
-#demandMarkets{display:flex;margin:0;gap:4px}
-body main.fr-site #demandMarkets button{justify-content:center;min-height:36px;font-size:13px;padding-inline:4px;border-left:0}
-#demandMarkets b{display:none}
+.fr-layout .fr-rail{padding:0;border:0}
+.fr-rail h3{margin:0}
+#demandMarkets{margin:6px 0 0}
+
 .fr-about article{padding:20px 0}
 .fr-about .fr-faq{margin-top:12px}
 body main.fr-site .fr-top{gap:10px}
@@ -976,7 +977,7 @@ body[data-screen=battery] main.fr-site #view-1 #pn{font-size:12px}
 body[data-screen=spreads] main.fr-site #view-0>.pair-row:has(~.chart-stage){margin:0}
 body[data-screen=spreads] main.fr-site #view-0 .primary-controls{justify-content:space-between}
 body[data-screen=supply] main.fr-site #view-1 .row{margin-top:0}
-@media(min-width:981px){
+@media(min-width:971px){
  body[data-screen=spreads] main.fr-site #view-0>.pair-row:has(~.chart-stage){display:none}
  body[data-screen=battery] main.fr-site .primary-controls #cfg{margin-inline:auto}
  body[data-screen=battery] main.fr-site .primary-controls #select-zs{margin-right:auto}
@@ -992,7 +993,7 @@ body[data-screen=supply] main.fr-site #view-1 .row{margin-top:0}
  body main.fr-site .fr-water .water>p{margin:0}
  body main.fr-site .fr-water .water .wv-chart{height:clamp(270px,calc(100svh - 350px),505px)}
 }
-@media(max-width:980px){
+@media(max-width:970px){
  body main.fr-site #sumBattery{display:block;padding-top:4px;font-size:13px;font-weight:550;color:var(--acc)}
  body[data-screen=battery] main.fr-site .primary-controls{display:grid!important;grid-template-columns:1fr auto;gap:1px}
  body[data-screen=battery] main.fr-site .primary-controls #cfg{grid-column:1/-1;grid-row:2;justify-content:space-between}
@@ -1034,14 +1035,14 @@ body[data-screen=battery] main.fr-site #view-1>section>.row h2{display:none}
 body main.fr-site #view-1 #pn{margin:0!important}
 body[data-screen=battery] main.fr-site #view-1 #dt{font-size:16px!important}
 body[data-screen=battery] main.fr-site #view-1 #dt+.legend{margin-left:0}
-@media(min-width:981px){
+@media(min-width:971px){
  body[data-screen=battery] main.fr-site #view-1{display:grid;grid-template-columns:minmax(0,1fr) var(--rail-width);gap:0 var(--rail-gap)}
  body[data-screen=battery] main.fr-site #rangeResult{grid-column:2;grid-row:1;padding:12px 0 0 20px;border-left:1px solid var(--line);margin-top:0}
  body[data-screen=battery] main.fr-site #view-1>section{grid-column:1;grid-row:1;padding-top:0}
  body[data-screen=battery] main.fr-site #view-1 #chart-dd{height:clamp(235px,calc(100svh - 365px),495px)!important}
  body[data-screen=battery] main.fr-site #view-1>.fr-more{grid-column:1}
 }
-@media(max-width:980px){
+@media(max-width:970px){
  body main.fr-site :is(#gz,#xz){display:none!important}
  body main.fr-site :is(#select-gz,#select-xz){display:block!important;border:0;min-height:35px;background-color:var(--bg);font-size:13px;padding:3px 20px 3px 0;max-width:122px;color:var(--acc)}
  body main.fr-site .fr-flow #xd .ghost{display:none}
@@ -1050,8 +1051,7 @@ body[data-screen=battery] main.fr-site #view-1 #dt+.legend{margin-left:0}
  body main.fr-site .fr-flow{gap:1px}
  body main.fr-site .fr-flow>div:first-child{width:100%}
  body main.fr-site .fr-flow #xd button{padding-inline:5px;min-width:20px}
- body main.fr-site #demandMarkets button{font-size:13px}
- body main.fr-site #demandMarkets button[aria-pressed=true]{border-bottom:2px solid var(--acc)}
+
  body main.fr-site .fr-flow h2,body main.fr-site .fr-gas h2{font-size:14px}
  body main.fr-site .fr-flow p{font-size:12px}
  body[data-screen=market] main.fr-site #fuel .card{padding:7px 5px;gap:2px}
@@ -1073,8 +1073,8 @@ body[data-screen=battery] main.fr-site #view-1 #dt+.legend{margin-left:0}
 .fr-totals button b{font-weight:560;font-variant-numeric:tabular-nums}
 .fr-totals button[aria-pressed=true]{border-left-color:var(--acc);background:var(--sel);color:var(--acc)}
 .fr-totals button:hover{background:var(--hover)}
-@media(max-width:980px){.fr-totals{display:none}}
-@media(min-width:981px){
+
+@media(min-width:971px){
  body[data-screen=battery] main.fr-site[data-view="1"] .primary-controls #zs{display:none!important}
  body[data-screen=battery] main.fr-site[data-view="1"] .primary-controls #select-zs{display:block!important}
 }
@@ -1091,3 +1091,36 @@ body main.fr-site #samplePlot .chart-dock summary{font-size:13px}
 
 /* Між результатом і довідкою лишаємо тільки межу графіка. */
 body[data-screen=battery] main .price-view > details.topic:has(#k){border-bottom:0;padding-bottom:0}
+
+.fr-totals button svg{min-width:24px;max-width:80px;flex:1;margin-inline:10px;color:var(--mut)}
+.fr-totals button[aria-pressed=true] svg{color:var(--acc)}
+#demandChoice{display:none}
+body main .market-list button svg+b{margin-left:0}
+body main .market-list button b{flex:none}
+body main .market-list button:focus-visible,.fr-totals button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+@media(min-width:971px){
+ body main .chart-stage:not([data-source=pairs],[data-source=xtab]) .list-heading p{display:none}
+ body main .market-list button svg{max-width:70px}
+ body main [data-source=pairs] .market-list button svg{max-width:56px}
+}
+@media(max-width:970px){
+ body main .market-list{min-width:0;margin:14px 0 0;text-align:left;border:0;padding:0}
+ body main.fr-site .fr-totals{border-top:0}
+ body main .market-list button b,#quality #zones button span:last-child{min-width:clamp(64px,19vw,84px)}
+ body main.fr-site .fr-totals button b{min-width:95px;text-align:right}
+ body main.fr-site .fr-totals button svg{margin-left:auto}
+ body main [data-source=xtab] .market-list button{font-size:13px}
+ body main [data-source=xtab] #xpanel{min-height:44px}
+ body main .market-list .rail-score{display:none}
+ body main .market-list .list-heading{display:flex;align-items:baseline;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;margin:0 0 6px}
+ body main .market-list .list-heading :is(h3,p){margin:0}
+ body main .market-list .list-heading p{flex:1 1 130px;text-align:right;overflow-wrap:anywhere}
+ body main .market-list button,body main .market-list.dense button,body main [data-source=ser] .market-list button{min-height:52px;font-size:14px;padding:7px 8px;gap:7px}
+ body main .market-list button svg{max-width:80px}
+ body main .market-list button small{font-size:12px}
+ body main .market-list button b,body main .market-list.dense button b{font-size:15px}
+ body main .chart-stage[data-source=pairs] .market-list button{font-size:13px}
+ body main .chart-stage[data-source=pairs] .market-list button svg{max-width:60px}
+ body main #demandChoice{display:block;align-self:start;background:var(--bg);color:var(--acc);font:inherit;font-weight:560;border:0;min-height:38px;max-width:100%}
+ body main.fr-site .fr-layout .fr-rail{width:100%}
+}

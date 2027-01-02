@@ -7,11 +7,11 @@
 <meta name="description" content="Перевірте середню похибку прогнозів цін РДН за 7, 14 або 30 днів. Порівнюйте D+1 та D+2 з фактичними цінами за годинами.">
 <link rel="canonical" href="https://gridcast.com.ua/accuracy">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r77"><link rel="stylesheet" href="assets/font.css?v=r77"><link rel="stylesheet" href="assets/app.css?v=r77"><link rel="stylesheet" href="assets/atlas.css?v=r77">
+<link rel="stylesheet" href="assets/theme.css?v=r79"><link rel="stylesheet" href="assets/font.css?v=r79"><link rel="stylesheet" href="assets/app.css?v=r79"><link rel="stylesheet" href="assets/atlas.css?v=r79">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 96x96" type="image/x-icon">
 <link rel="icon" href="/favicon-96x96.png" sizes="96x96" type="image/png">
 
-<link rel="stylesheet" href="assets/edition.css?v=r77"><link rel="stylesheet" href="assets/charts.css?v=r77"><link rel="stylesheet" href="assets/studio.css?v=r77"><style>#quality{display:block;--shade:color-mix(in srgb,var(--acc) 43%,var(--bg));font-variant-numeric:tabular-nums}
+<link rel="stylesheet" href="assets/edition.css?v=r79"><link rel="stylesheet" href="assets/charts.css?v=r79"><link rel="stylesheet" href="assets/studio.css?v=r79"><style>#quality{display:block;--shade:color-mix(in srgb,var(--acc) 43%,var(--bg));font-variant-numeric:tabular-nums}
 #quality button{color:inherit;font:inherit;border:0;background:none;cursor:pointer;padding:0}
 #quality button:disabled{opacity:.45;cursor:default}
 #quality :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -62,7 +62,10 @@
 #quality #marketTime{font-size:13px;color:var(--mut);margin:3px 0 14px}
 #quality #zones button{display:flex;align-items:center;gap:6px;justify-content:space-between;border-bottom:1px solid var(--line);border-left:3px solid transparent;width:100%;min-height:54px;padding:6px 10px;font-size:15px}
 #quality #zones button[aria-pressed=true]{background:var(--sel);color:var(--acc);border-left-color:var(--acc);font-weight:590}
-#quality #zones b{font-weight:560}
+#quality .list-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 5px}
+#quality #zones svg{flex:1;max-width:76px;min-width:24px;margin-left:auto;color:var(--mut)}
+#quality #zones [aria-pressed=true] svg{color:var(--acc)}
+#quality #zones b{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:560}
 #quality #zones small{font-weight:400;display:block;font-size:12px;color:var(--mut)}
 #quality #zones button:hover{background:var(--hover)}
 #quality details{margin:0;padding:0 0 1px;border-bottom:1px solid var(--line);font-size:14px}
@@ -74,9 +77,12 @@
 #quality th,#quality td{font-weight:420;text-align:right;padding:6px;border-bottom:1px solid var(--line)}
 #quality th:first-child{text-align:left}
 #quality #explain p{margin:5px 0}
-@media(max-width:980px){
+@media(max-width:970px){
  #quality .columns{display:block}
- #quality #marketsList{display:none}
+ #quality #marketsList{border:0;padding:0;margin:14px 0 0}
+ #quality #marketsList h2{font-size:16px}
+ #quality #marketTime{margin:0;text-align:right;font-size:12px}
+ #quality #zones button{font-size:14px;padding:7px 8px;min-height:54px}
  #quality .source-info{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:10px 0;color:var(--mut)}
  #quality .source-info :is(h1,.upd){display:flex;font-size:12px!important;font-weight:450;letter-spacing:0;border:0;padding:0;line-height:1.6}
  #quality .filters{grid-template-columns:1fr auto 1fr;gap:4px;min-height:40px}
@@ -166,9 +172,9 @@
 }
 
 #quality #readout.hourly .outcome{display:block;min-height:0}
-@media(max-width:980px){#quality .duration{display:none}}
+@media(max-width:970px){#quality .duration{display:none}}
 </style><style>
- @media(min-width:981px){
+ @media(min-width:971px){
  #quality #marketsList{padding-top:9px}
  #quality .summary{min-height:36px;padding:0;font-size:13px}
  #quality .context{display:flex;align-items:center;justify-content:space-between;width:100%}
@@ -179,7 +185,7 @@
  #quality #marketsList h2{font-size:16px;margin-bottom:10px}
  }
  </style><style>
- @media(min-width:981px){
+ @media(min-width:971px){
  body main .market-list .rail-score,#quality #marketsList .rail-score{padding:0 0 12px;margin:0 0 12px;border-bottom:1px solid var(--line);color:var(--mut);font-size:13px;line-height:1.4;letter-spacing:normal;text-align:left}
  body main .market-list .rail-score .figure,#quality #marketsList .rail-score .figure{font-size:12px;line-height:1.4;white-space:nowrap;margin:0}
  body main .market-list .rail-score strong,#quality #marketsList .rail-score strong{font-size:clamp(26px,2.2vw,33px);letter-spacing:-.045em;font-weight:620;color:var(--ink);margin-right:3px;font-variant-numeric:tabular-nums}
@@ -216,10 +222,10 @@
    <details id="tableBox" hidden><summary>Таблиця за годинами</summary><div class="tabwrap"></div></details>
    <details id="method"><summary>Що означає середня похибка?</summary><div id="explain"></div><a href="./">Погодинний прогноз РДН</a></details>
   </div>
-  <aside id="marketsList"><h2>Ринки</h2><div id="marketTime"></div><div id="zones"></div></aside>
+  <aside id="marketsList"><div class="list-heading"><h2>Ринки</h2><div id="marketTime"></div></div><div id="zones"></div></aside>
  </div>
 </main>
-<script src="assets/app.js?v=r77"></script>
+<script src="assets/app.js?v=r79"></script>
 <script>
 G.shell('accuracy.html');
 G.load('forecast').then(data=>{
@@ -418,6 +424,9 @@ G.load('forecast').then(data=>{
      const series=day?[byDay(key,day.d,state.lead)]:records(key)
      const score=meanError(series),count=series.filter(Boolean).length
      b.setAttribute('aria-pressed',key===z)
+     const values=day?(series[0]?.errors.map(Math.abs)??[]):series.map(r=>r?.mae??null)
+     b.querySelector('svg')?.remove()
+     b.lastElementChild.insertAdjacentHTML('beforebegin',G.profile(values))
      b.lastElementChild.innerHTML=`<b>${score==null?'—':money(score,key)+' '+units(key)}</b>`+(count<series.length?`<small>${count} із ${series.length} діб</small>`:'')
    }
    document.querySelector('.navday').hidden=!day
@@ -436,11 +445,13 @@ G.load('forecast').then(data=>{
    method()
    graph(day)
  }
- const score=el('metric').parentElement,summary=document.querySelector('.summary'),desktop=matchMedia('(min-width:981px)')
+ const score=el('metric').parentElement,summary=document.querySelector('.summary'),desktop=matchMedia('(min-width:971px)')
  score.className='rail-score'
  const heading=document.querySelector('#quality h1'),stamp=document.querySelector('#hdr .upd')
  function placeScore(){
-   (desktop.matches?el('marketsList'):summary).prepend(score)
+   if(desktop.matches)document.querySelector('#quality .columns').append(el('marketsList'))
+   else el('method').before(el('marketsList'))
+   ;(desktop.matches?el('marketsList'):summary).prepend(score)
    if(desktop.matches){
      document.querySelector('#quality .filters').prepend(heading)
      document.querySelector('#hdr nav').after(stamp)

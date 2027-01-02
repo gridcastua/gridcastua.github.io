@@ -7,10 +7,10 @@
 <meta name="description" content="Порівняйте ціни електроенергії на РДН України, Угорщини та інших ринків за годинами. Перевірте, як ціна перетину впливає на спред.">
 <link rel="canonical" href="https://gridcast.com.ua/spreads">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r77"><link rel="stylesheet" href="assets/font.css?v=r77"><link rel="stylesheet" href="assets/app.css?v=r77"><link rel="stylesheet" href="assets/atlas.css?v=r77">
+<link rel="stylesheet" href="assets/theme.css?v=r79"><link rel="stylesheet" href="assets/font.css?v=r79"><link rel="stylesheet" href="assets/app.css?v=r79"><link rel="stylesheet" href="assets/atlas.css?v=r79">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 96x96" type="image/x-icon">
 <link rel="icon" href="/favicon-96x96.png" sizes="96x96" type="image/png">
-<link rel="stylesheet" href="assets/edition.css?v=r77"><link rel="stylesheet" href="assets/charts.css?v=r77"><link rel="stylesheet" href="assets/studio.css?v=r77"><style>body[data-screen=spreads] main #panel{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px;align-items:baseline;line-height:1.5;padding:10px 0 6px;color:var(--mut);font-variant-numeric:tabular-nums}
+<link rel="stylesheet" href="assets/edition.css?v=r79"><link rel="stylesheet" href="assets/charts.css?v=r79"><link rel="stylesheet" href="assets/studio.css?v=r79"><style>body[data-screen=spreads] main #panel{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px;align-items:baseline;line-height:1.5;padding:10px 0 6px;color:var(--mut);font-variant-numeric:tabular-nums}
 #panel>div{display:flex;align-items:baseline;gap:6px 20px}
 #panel .resultline{order:0;color:var(--ink)}
 #panel b{font-weight:590;color:var(--ink)}
@@ -85,7 +85,7 @@ body[data-screen=spreads] #netnote:not([hidden]),body[data-screen=spreads] #noti
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r77"></script>
+<script src="assets/app.js?v=r79"></script>
 <script>
 {
   G.shell('spreads.html');
@@ -117,9 +117,11 @@ body[data-screen=spreads] #netnote:not([hidden]),body[data-screen=spreads] #noti
     $('pair-choice').onchange=e=>{S.p=+e.target.value;G.memo.set('pair',PK[S.p]);S.h=null;draw()}
     const [a, b] = P[S.p], raw = sp[S.p], nt0 = after(a, b, raw), none = nt0 && nt0.every(v => v == null), nt = none ? null : nt0, s = S.net && nt ? nt : raw;
     const on = S.net && !!nt, hv = S.h == null ? Math.max(0, G.imax(s.map(v => v == null ? null : Math.abs(v)))) : S.h;
-    G.marketList('two','pairs','Пари ринків','Піки без перетину, €/МВт·год',key=>{
-      const [left,right]=P[key],vals=sp[key],peak=G.imax(vals.map(x=>x==null?null:Math.abs(x)))
-      return {label:G.NAME[left]+' − '+G.NAME[right],value:G.sgn(vals[peak],2),note:peak<0?'Немає даних':G.tick(peak,vals.length)+' CET'}
+    G.marketList('two','pairs','Пари ринків',on?'Середній після перетину, €/МВт·год':'Середній без перетину, €/МВт·год',key=>{
+      const [left,right]=P[key],vals=sp[key],series=on?(after(left,right,vals)||[]):vals
+      const prices=series.filter(Number.isFinite),count=prices.length
+      return {label:G.NAME[left]+' − '+G.NAME[right],series,value:count?G.sgn(G.sum(prices)/count,2):'—',
+        note:!count?'Немає даних':count<vals.length?count+' із '+vals.length+' год':''}
     },S.p,(()=>{const peak=G.imax(s.map(x=>x==null?null:Math.abs(x)));return {value:peak<0?'—':G.sgn(s[peak],2),title:on?'Спред після перетину':'Спред без перетину',detail:peak<0?'Немає даних':'Найбільша різниця · '+G.tick(peak,s.length)+' CET'}})())
     $('net').hidden = !nt; $('net').setAttribute('aria-checked', on); $('net').onclick = () => { S.net = !S.net; S.h = hv; draw(); };
     $('netnote').hidden=!on
@@ -159,23 +161,27 @@ body[data-screen=spreads] #netnote:not([hidden]),body[data-screen=spreads] #noti
   function cross() {
     const E = C[S.d] || {}, ks = ['HU-UA', 'UA-HU', 'SK-UA', 'UA-SK', 'PL-UA', 'UA-PL', 'RO-UA', 'UA-RO', 'MD-UA', 'UA-MD', 'HU-RS', 'RS-HU'].filter(k => E[k]), nm = k => k.split('-').map(z => G.NAME[z]).join(' → ');
     $('xh').textContent = 'Ціни перетинів';
-    $('xplot').closest('.chart').hidden=!ks.length; $('xh').parentElement.querySelector('.empty-auction')?.remove();
+    const auction=$('xplot').closest('.chart-stage')||$('xplot').closest('.chart')
+    auction.hidden=!ks.length; $('xh').parentElement.querySelector('.empty-auction')?.remove();
     if (!ks.length) { $('xh').insertAdjacentHTML('afterend','<p class="note empty-auction">'+(G.failed('cross')?'Ціни перетинів не завантажилися.':'Результатів аукціонів на цю дату немає.')+'</p>'); $('xtab').innerHTML = '<tbody><tr><td>' + (G.failed('cross') ? 'Ціни перетинів не завантажились.' : 'Результатів аукціонів на цю дату немає.') + '</td></tr></tbody>'; $('xplot').innerHTML = ''; $('xpanel').innerHTML = ''; $('auctionStatus').hidden=true; return; }
     if (!E[S.x]) S.x = ks[0];
     $('xtab').innerHTML = '<thead><tr><th scope="col">Напрямок</th><th scope="col">Найдорожча година</th><th scope="col">Годин із ціною &gt; 0</th><th scope="col">Потужність, МВт</th></tr></thead><tbody>' + ks.map(k => { const q=E[k].q,p=X24(...k.split('-')), i = G.imax(p), w = p.filter(v => v > 0).length, f = q.filter(v => v != null), lo = Math.min(...f), hi = Math.max(...f);
       return `<tr data-k="${k}" style="cursor:pointer;${k === S.x ? 'background:var(--line)' : ''}"><th scope="row"><button style="all:unset;cursor:pointer" aria-pressed="${k === S.x}">${nm(k)}</button></th><td>${p[i] > 0 ? G.fmt(p[i], 2) + ' €, ' + G.tick(i,p.length) : i<0?'—':'0'}</td><td>${w} з ${p.length}</td><td>${!f.length ? '—' : hi === 0 ? 'не пропонували' : lo === hi ? G.fmt(hi) : G.fmt(lo) + '–' + G.fmt(hi)}</td></tr>`; }).join('') + '</tbody>';
     $('xtab').querySelectorAll('tbody tr').forEach(r => r.onclick = () => { S.x = r.dataset.k; S.xi = null; cross(); });
+    G.marketList('xplot','xtab','Напрямки','Найвища ціна, €/МВт·год',key=>{
+      const series=X24(...key.split('-')),peak=G.imax(series)
+      const note=peak>=0?G.tick(peak,series.length)+' CET':E[key].q.every(v=>v===0)?'Без потужності':'Немає ціни'
+      return {label:nm(key),value:peak>=0?G.fmt(series[peak],2):'—',series,note}
+    },S.x)
     const q=E[S.x].q,p=X24(...S.x.split('-')),valid=p.some(Number.isFinite),off=q.every(v=>v===0)
     const i=S.xi==null?Math.max(0,G.imax(p)):Math.min(S.xi,p.length-1)
-    $('xplot').hidden=$('xpanel').hidden=!valid
-    $('auctionStatus').hidden=valid&&q[i]!==0&&Number.isFinite(p[i])
+    $('auctionStatus').hidden=!valid||q[i]!==0&&Number.isFinite(p[i])
     $('auctionStatus').textContent=off?'На цю добу потужність не пропонували.':!valid?'Немає цін аукціону.':q[i]===0?'У цю годину потужність не пропонували.':'Немає ціни за цю годину.'
-    if(!valid)return
     G.panel($('xpanel'),G.tick(i,p.length)+' CET',[['Ціна',p[i]==null?'—':G.fmt(p[i],2)+' €','var(--acc)'],['Потужність',q[i]==null?'—':G.fmt(q[i])+' МВт']])
-    G.bars($('xplot'),{hours:true,digits:2,markEmpty:true,title:'Ціна перетину, €/МВт·год, CET',labels:p.map((_,k)=>G.tick(k,p.length)),series:[{name:'Ціна',vals:p,color:'var(--acc)'}],tableRows:[{name:'Ціна, €/МВт·год',vals:p},{name:'Потужність, МВт',vals:q,precision:0}],sel:i,onSel:k=>{S.xi=k;cross()}})
+    G.bars($('xplot'),{emptyText:off?'Потужність не пропонували':'Немає цін аукціону',hours:true,digits:2,markEmpty:true,title:'Ціна перетину, €/МВт·год, CET',labels:p.map((_,k)=>G.tick(k,p.length)),series:[{name:'Ціна',vals:p,color:'var(--acc)'}],tableRows:[{name:'Ціна, €/МВт·год',vals:p},{name:'Потужність, МВт',vals:q,precision:0}],sel:i,onSel:k=>{S.xi=k;cross()}})
   }
   Promise.all([G.load('forecast'), G.load('cross').catch(() => ({ days: {} }))]).then(([j, c]) => { D = j; C = c.days || {}; days = Object.keys(D.days).filter(d => (D.days[d].HU || {}).fc); S.d = days[days.length - 1]; draw(); }).catch(e => G.err($('pairs'), e));
 }
 </script>
-<script src="assets/explore.js?v=r77"></script><script src="assets/studio.js?v=r77"></script></body>
+<script src="assets/explore.js?v=r79"></script><script src="assets/studio.js?v=r79"></script></body>
 </html>

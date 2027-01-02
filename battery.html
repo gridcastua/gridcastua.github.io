@@ -7,7 +7,7 @@
 <meta name="description" content="Коли заряджати та розряджати батарею потужністю 1 МВт? Перевірте погодинний розклад за прогнозом РДН і результат за фактичними цінами після витрат.">
 <link rel="canonical" href="https://gridcast.com.ua/battery">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r77"><link rel="stylesheet" href="assets/font.css?v=r77"><link rel="stylesheet" href="assets/app.css?v=r77"><link rel="stylesheet" href="assets/atlas.css?v=r77">
+<link rel="stylesheet" href="assets/theme.css?v=r79"><link rel="stylesheet" href="assets/font.css?v=r79"><link rel="stylesheet" href="assets/app.css?v=r79"><link rel="stylesheet" href="assets/atlas.css?v=r79">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 96x96" type="image/x-icon">
 <link rel="icon" href="/favicon-96x96.png" sizes="96x96" type="image/png">
 <style>
@@ -17,7 +17,7 @@
 .t tr[data-z]{cursor:pointer}.t tr.on{background:var(--line)}.t td{white-space:nowrap}.mut{color:var(--mut)}.inp{display:flex;flex-wrap:wrap;gap:12px}.inp label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}.inp input,.inp select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:44px;width:220px}.inp select{width:300px;max-width:100%}
 .pos{color:var(--ok)}.neg{color:var(--risk)}.ch{color:var(--cool)}.ds{color:var(--acc)}
 </style>
-<link rel="stylesheet" href="assets/edition.css?v=r77"><link rel="stylesheet" href="assets/charts.css?v=r77"><link rel="stylesheet" href="assets/studio.css?v=r77"></head>
+<link rel="stylesheet" href="assets/edition.css?v=r79"><link rel="stylesheet" href="assets/charts.css?v=r79"><link rel="stylesheet" href="assets/studio.css?v=r79"></head>
 <body data-screen="battery">
 <div id="hdr"></div>
 <main class="wrap">
@@ -60,7 +60,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r77"></script>
+<script src="assets/app.js?v=r79"></script>
 <script>
 {
   G.shell('battery.html');
@@ -186,6 +186,7 @@
     const all = days.filter(d => Z.some(z => full(rec(z, d)))), P = S.per ? all.slice(-S.per) : all;
     if (!P.length) { $('pt').innerHTML = $('p2').innerHTML = $('dd').innerHTML = ''; $('pn').textContent = 'Ще немає діб із фактичними цінами.'; return; }
     $('pn').textContent = G.dShort(P[0])+' – '+G.dShort(P.at(-1))+' · '+(S.z==='UA'?'Після витрат':'Без плати за мережу');
+    $('pt').profits=Object.fromEntries(Z.map(z=>[z,P.map(d=>{const r=rec(z,d);return full(r)?r.real:null})]))
     $('pt').innerHTML = HEAD + '<tbody>' + Z.map(z => { const R = P.map(d => rec(z, d)).filter(full); return R.length ? line(z, { n: R.length, fc: G.sum(R.map(r => r.real)), yday: G.sum(R.map(r => r.yday)), ideal: G.sum(R.map(r => r.ideal)), fc_loss: R.filter(r => r.real < 0).length }) : ''; }).join('') + '</tbody>'; pick($('pt'));
     const D = P.filter(d => full(rec(S.z, d))); $('dt').textContent = G.NAME[S.z] + ' по добах, ' + (S.z === 'UA' ? 'грн' : '€') + ' на 1 МВт'; if (!D.length) { $('p2').innerHTML = $('dd').innerHTML = ''; return; }
     const i = S.i == null || S.i >= D.length ? D.length - 1 : S.i, r = rec(S.z, D[i]);
@@ -222,5 +223,5 @@
   }).catch(e => G.err($('pr'), e));
 }
 </script>
-<script src="assets/explore.js?v=r77"></script><script src="assets/studio.js?v=r77"></script></body>
+<script src="assets/explore.js?v=r79"></script><script src="assets/studio.js?v=r79"></script></body>
 </html>

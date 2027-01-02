@@ -7,10 +7,10 @@
 <meta name="description" content="Історія цін на електроенергію в Україні та сусідніх країнах. Порівняйте погодинні ціни РДН за період, завантажте прогнози та похибки у CSV.">
 <link rel="canonical" href="https://gridcast.com.ua/data">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r77"><link rel="stylesheet" href="assets/font.css?v=r77"><link rel="stylesheet" href="assets/app.css?v=r77"><link rel="stylesheet" href="assets/atlas.css?v=r77">
+<link rel="stylesheet" href="assets/theme.css?v=r79"><link rel="stylesheet" href="assets/font.css?v=r79"><link rel="stylesheet" href="assets/app.css?v=r79"><link rel="stylesheet" href="assets/atlas.css?v=r79">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 96x96" type="image/x-icon">
 <link rel="icon" href="/favicon-96x96.png" sizes="96x96" type="image/png">
-<link rel="stylesheet" href="assets/edition.css?v=r77"><link rel="stylesheet" href="assets/charts.css?v=r77"><link rel="stylesheet" href="assets/studio.css?v=r77"></head>
+<link rel="stylesheet" href="assets/edition.css?v=r79"><link rel="stylesheet" href="assets/charts.css?v=r79"><link rel="stylesheet" href="assets/studio.css?v=r79"></head>
 <body data-screen="data">
 <div id="hdr"></div>
 <main class="wrap">
@@ -32,7 +32,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r77"></script>
+<script src="assets/app.js?v=r79"></script>
 <script>
 {
   G.shell('data.html');
@@ -121,7 +121,7 @@
     G.marketList('dataset','ser','Ряди даних',full[hv]||'Немає даних',key=>{
       const item=ser.find(s=>s.k===key)
       const digits=['dam','fc','err'].includes(S.ds)?2:S.ds==='fuel'||daily?1:0
-      return {label:label(key),value:S.on[key]?G.fmt(item?.vals[hv],digits):'Приховано',color:color(key)}
+      return {label:label(key),series:item?.vals,value:S.on[key]?G.fmt(item?.vals[hv],digits):'Приховано',color:color(key)}
     })
     G.graph($('dataset'),{digits:['dam','fc','err'].includes(S.ds)?2:undefined,fixedPrice:['dam','fc'].includes(S.ds),title:ds.name,kind:'line',labels,full,sel:hv,onSel:i=>{S.h=i;draw()},series:ser.map(s=>({name:label(s.k),color:color(s.k),dashed:s.k.endsWith('·ф'),vals:s.vals}))})
     const x = X[hv] || {};
@@ -158,5 +158,5 @@
   }).catch(e => G.err($('tab'), e));
 }
 </script>
-<script src="assets/explore.js?v=r77"></script><script src="assets/studio.js?v=r77"></script></body>
+<script src="assets/explore.js?v=r79"></script><script src="assets/studio.js?v=r79"></script></body>
 </html>

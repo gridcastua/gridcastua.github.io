@@ -193,7 +193,7 @@ const G = (() => {
     const em=parseFloat(getComputedStyle(svg).fontSize)
     const {labels,series,band,kind}=o,n=labels.length,bar=['columns','stack','balance'].includes(kind)
     const values=series.flatMap(s=>s.vals).concat(band?.lo||[],band?.hi||[]).filter(Number.isFinite)
-    if(!n||!values.length){svg.priceAxis=null;svg.innerHTML=svgText(w/2,H/2,'Немає значень за цей період');return}
+    if(!n||!values.length){svg.priceAxis=null;svg.plotBox=null;const message=o.emptyText||'Немає значень за цей період';svg.setAttribute('aria-valuetext',message);svg.innerHTML=svgText(w/2,H/2,message);return}
     if(kind==='stack')values.push(...labels.map((_,i)=>sum(series.map(s=>s.vals[i]))))
     const compact=o.hours&&n>=23&&n<=25&&labels.every(t=>/^Година \d{1,2}[AB]?$/.test(t))
     const [low,high,step]=priceAxis(svg,o,Math.min(...values),Math.max(...values))||scaleTicks(Math.min(...values),Math.max(...values),bar)
@@ -454,11 +454,9 @@ const G = (() => {
       aside.setAttribute('aria-label',title)
       chart.before(stage)
       stage.append(chart,aside)
-      const media=matchMedia('(min-width:981px)')
       const update=()=>{
-        if(!media.matches)return
         const {caption,describe,selected}=el.rail
-        const buttons=[...controls.querySelectorAll('button[data-k]')]
+        const buttons=[...controls.querySelectorAll('button[data-k],tr[data-k]')]
         const multi=source==='ser', dense=buttons.length>7
         let focusRow={}
         const rows=buttons.map(b=>{
@@ -469,7 +467,7 @@ const G = (() => {
           const icon=multi?'<i style="--key:'+esc(color)+'"></i>':''
           return '<button type="button" aria-pressed="'+active+'" data-choice="'+esc(k)+'">'+icon+
             '<span>'+esc(name)+(note?'<small>'+esc(note)+'</small>':'')+'</span>'+
-            (series&&!dense?profile(series):'')+'<b>'+esc(value??'—')+'</b></button>'
+            (series?profile(series):'')+'<b>'+esc(value??'—')+'</b></button>'
         }).join('')
         const props={
           zs:['Очікуваний результат за добу','', (focusRow.note||'')+' · 1 МВт'],
@@ -479,6 +477,7 @@ const G = (() => {
           oz:['Недоступна потужність','МВт',caption],
           nz:['Виробіток АЕС','ГВт·год',caption.split(' · ')[0]+(focusRow.note?' · '+focusRow.note:'')],
           ser:['Вибрано на графіку','',document.getElementById('unit')?.textContent||''],
+          xtab:['Найвища ціна перетину','€/МВт·год',focusRow.note||''],
           pairs:['Піковий спред','€/МВт·год','']
         }[source]
         if(!props)return
@@ -486,8 +485,9 @@ const G = (() => {
         let number=multi?caption:focusRow.value??'—'
         if(source==='zs'){const m=number.match(/ (грн|€)$/);if(m){unit=m[1];number=number.slice(0,-m[0].length)}}
         if(el.rail.override){const info=el.rail.override;number=info.value;heading=info.title;detail=info.detail}
-        const group=multi?title:source==='pairs'?title:'Ринки'
-        const html='<div class="rail-score"><div>'+esc(heading)+'</div><div class="figure"><strong>'+esc(number)+'</strong> '+esc(unit)+'</div>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</div><h3>'+esc(group)+'</h3>'+(source==='pairs'?'<p>'+esc(caption)+'</p>':'')+rows
+        const group=multi||source==='pairs'||source==='xtab'?title:'Ринки'
+        const hint=multi?[caption,detail].filter(Boolean).join(' · '):source==='zs'?'Очікувано · 1 МВт':source==='oz'?caption+' · МВт':caption
+        const html='<div class="rail-score"><div>'+esc(heading)+'</div><div class="figure"><strong>'+esc(number)+'</strong> '+esc(unit)+'</div>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</div><div class="list-heading"><h3>'+esc(group)+'</h3><p>'+esc(hint)+'</p></div>'+rows
         if(aside.content===html)return
         const key=aside.contains(document.activeElement)?document.activeElement.dataset.choice:null
         aside.content=html
@@ -499,20 +499,21 @@ const G = (() => {
         const button=e.target.closest('button[data-choice]')
         if(!button)return
         const key=button.dataset.choice
-        const original=[...controls.querySelectorAll('button[data-k]')].find(b=>b.dataset.k===key)
+        const original=[...controls.querySelectorAll('button[data-k],tr[data-k]')].find(b=>b.dataset.k===key)
         original?.click()
       }
       el.rail={update}
-      media.addEventListener('change',update)
     }
     Object.assign(el.rail,{caption,describe,selected,override})
     el.rail.update()
   }
   function profile(values){
     const valid=values.filter(Number.isFinite)
-    if(valid.length<2||values.length>480)return ''
+    if(valid.length<2)return ''
     const min=Math.min(...valid),span=Math.max(...valid)-min
+    const stride=Math.ceil(values.length/160)
     const line=values.map((v,i)=>{
+      if(i%stride&&v!==min&&v!==min+span&&i!==values.length-1&&Number.isFinite(values[i-1])&&Number.isFinite(values[i+1]))return ''
       if(!Number.isFinite(v))return ''
       const cmd=Number.isFinite(values[i-1])?'L':'M'
       return cmd+(i*80/(values.length-1)).toFixed(1)+' '+(span?25-22*(v-min)/span:14).toFixed(1)
@@ -571,7 +572,7 @@ const G = (() => {
   function err(el, e) { el.innerHTML = `<div class="stub">Дані тимчасово недоступні. Спробуйте оновити сторінку пізніше.</div>`; console.error(e); }
   const SRC = { UA: 'АТ «Оператор ринку»', HU: 'HUPX', RO: 'OPCOM', RS: 'SEEPEX', PL: 'TGE', SK: 'OKTE', DE: 'EPEX SPOT' };
   const src = zs => 'Фактичні ціни — ' + zs.filter(z => SRC[z]).map(z => SRC[z] + ' (' + NAME[z] + ')').join(', ') + '.';
-  return { marketList,memo,status,failed,graph,tick,hourNumber,hourLabel,priceChart,priceModes,src, stack, updown, band, lastI, WX, weekAxis, wkName, NAME, COL, esc, fmt, pct, sgn, dLong, dWd, dShort, addDays, sameHour, todayKyiv, kyivH, sum, imax, imin, shell, load, bars, panel, seg, dateCtl, err, niceMax };
+  return { marketList,profile,memo,status,failed,graph,tick,hourNumber,hourLabel,priceChart,priceModes,src, stack, updown, band, lastI, WX, weekAxis, wkName, NAME, COL, esc, fmt, pct, sgn, dLong, dWd, dShort, addDays, sameHour, todayKyiv, kyivH, sum, imax, imin, shell, load, bars, panel, seg, dateCtl, err, niceMax };
 })();
 (() => {
   const CODE = 'gridcast';

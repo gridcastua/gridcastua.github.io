@@ -7,10 +7,10 @@
 <meta name="description" content="Порівняйте прогноз генерації ВЕС і СЕС, попит на електроенергію, ціни на газ TTF та квоти CO₂, запаси газу й обміни між країнами.">
 <link rel="canonical" href="https://gridcast.com.ua/market">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('gc-theme')==='dark'?'dark':'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/theme.css?v=r77"><link rel="stylesheet" href="assets/font.css?v=r77"><link rel="stylesheet" href="assets/app.css?v=r77"><link rel="stylesheet" href="assets/atlas.css?v=r77">
+<link rel="stylesheet" href="assets/theme.css?v=r79"><link rel="stylesheet" href="assets/font.css?v=r79"><link rel="stylesheet" href="assets/app.css?v=r79"><link rel="stylesheet" href="assets/atlas.css?v=r79">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 96x96" type="image/x-icon">
 <link rel="icon" href="/favicon-96x96.png" sizes="96x96" type="image/png">
-<link rel="stylesheet" href="assets/edition.css?v=r77"><link rel="stylesheet" href="assets/charts.css?v=r77"><link rel="stylesheet" href="assets/studio.css?v=r77"></head>
+<link rel="stylesheet" href="assets/edition.css?v=r79"><link rel="stylesheet" href="assets/charts.css?v=r79"><link rel="stylesheet" href="assets/studio.css?v=r79"></head>
 <body data-screen="market">
 <div id="hdr"></div>
 <main class="wrap">
@@ -44,7 +44,7 @@
 </section>
 </main>
 <div id="ftr"></div>
-<script src="assets/app.js?v=r77"></script>
+<script src="assets/app.js?v=r79"></script>
 <script>
 {
   G.shell('market.html');
@@ -74,7 +74,7 @@ if(!days.length){out.textContent='Немає добових прогнозів �
 let d=days.at(-1),z=get(d)[0].key
 const v=n=>n==null?'—':G.fmt(n,1)
 out.innerHTML=`<div class="fr-date"><div class="fr-kicker">Прогноз на добу · ГВт·год</div><div id="dayBtns" class="fr-range"></div></div>
-<div class="fr-layout"><div class="balance"><div id="balanceBody"></div>
+<select id="demandChoice" aria-label="Ринок попиту"></select><div class="fr-layout"><div class="balance"><div id="balanceBody"></div>
 <details id="sample"><summary>Погодинний приклад · демо</summary>
 <div class="samplehead"><strong>Демо · умовні дані</strong><span>МВт · CET</span></div>
 <p>Це вигаданий приклад для пояснення графіка. Він не стосується вибраної країни чи дати.</p>
@@ -103,6 +103,10 @@ function render(){
  if(focus)Array.from(holder.children).find(b=>b.value===focus)?.focus({preventScroll:true})
  }
  group('dayBtns',days,'date',d,G.dLong,val=>{d=val;render()})
+ const choice=$('demandChoice')
+ choice.replaceChildren(...rows.map(o=>new Option(G.NAME[o.key],o.key)))
+ choice.value=z
+ choice.onchange=()=>{z=choice.value;render()}
  group('demandMarkets',rows.map(o=>o.key),'zone',z,key=>'<span>'+G.NAME[key]+'</span><b>'+v(rows.find(r=>r.key===key).net)+'</b>',val=>{z=val;render()})
 }
 render()
@@ -179,7 +183,7 @@ $('sample').ontoggle=()=>{if($('sample').open)demo(12)}
     const D = X.gas || {}, zs = ['eu', 'HU', 'RO', 'SK', 'AT', 'PL', 'DE', 'CZ', 'BG'].filter(z => D[z]); if (!zs.length) { $('gplot').innerHTML = '<div class="stub">Немає даних.</div>'; return; }
     if (!zs.includes(S.gz)) S.gz = zs[0];
     G.seg($('gz'), zs.map(z => [z, z === 'eu' ? 'ЄС' : G.NAME[z]]), S.gz, k => { S.gz = k; S.gi = null; gas(); });
-    G.marketList('gplot','gz','Газосховища','Остання заповненість, %',key=>({value:G.fmt(D[key].last,1)}))
+    G.marketList('gplot','gz','Газосховища','Остання заповненість, %',key=>({series:D[key].cur.slice(0,G.lastI(D[key].cur)+1).slice(-30),value:G.fmt(D[key].last,1)}))
     const q = D[S.gz], yr = q.year || Number(X.made.slice(0,4)), li = Math.max(0,G.lastI(q.cur)), i = S.gi == null ? li : S.gi, n7 = q.net7;
     {const header=$('gh'),title='Запаси газу, '+G.NAME[S.gz],desc=document.createElement('span');desc.className='in-rail';desc.textContent=('Запаси газу, ' + G.NAME[S.gz] + ' ' + G.fmt(q.last, 1) + ' %').slice(title.length);header.replaceChildren(title,desc)}
     G.panel($('gpanel'), 'тиждень з ' + G.wkName(i,yr), [[String(yr), q.cur[i] == null ? '—' : G.fmt(q.cur[i], 1) + ' %', 'var(--acc)'], [String(yr-1), G.fmt(q.prev[i], 1) + ' %'], ...(q.lo[i] != null ? [['Межі ' + q.yrs.join('–'), G.fmt(q.lo[i], 1) + '–' + G.fmt(q.hi[i], 1) + ' %']] : []), ...(n7 != null ? [['За 7 діб', (n7 < 0 ? 'відібрано ' : 'закачано ') + G.fmt(Math.abs(n7) / 1000, 1) + ' ТВт·год']] : [])]);
@@ -208,5 +212,5 @@ $('sample').ontoggle=()=>{if($('sample').open)demo(12)}
   }).catch(e => G.err($('fuel'), e));
 }
 </script>
-<script src="assets/explore.js?v=r77"></script><script src="assets/studio.js?v=r77"></script></body>
+<script src="assets/explore.js?v=r79"></script><script src="assets/studio.js?v=r79"></script></body>
 </html>
